@@ -1,0 +1,383 @@
+/* Blur the home page whenever the modal is displayed */
+
+body:has(.modal.show) .home-container {
+    filter: blur(8px);
+    pointer-events: none;
+}
+/* Main */
+
+.home-container {
+    min-height: 100vh;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+}
+
+.home-main {
+    flex: 1;
+    padding: 35px 0 55px;
+}
+
+/* Navbar */
+
+.erp-navbar {
+    height: 76px;
+    background: #ffffff;
+    border-bottom: 1px solid #e8eaf0;
+}
+
+.brand-icon {
+    width: 43px;
+    height: 43px;
+    background: #4338ca;
+    color: #ffffff;
+    border-radius: 11px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.brand-title {
+    color: #1e293b;
+    font-weight: 700;
+    font-size: 19px;
+    margin: 0;
+}
+
+.brand-subtitle {
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.navbar-right {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.navbar-divider {
+    height: 35px;
+    width: 1px;
+    background: #e2e8f0;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-avatar {
+    color: #4338ca;
+    display: flex;
+}
+
+.user-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.user-text span {
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+.user-text strong {
+    font-size: 13px;
+    color: #334155;
+}
+
+/* Welcome section */
+
+.welcome-section {
+    min-height: 245px;
+    padding: 40px 45px;
+
+    background: linear-gradient(
+        110deg,
+        #eef2ff 0%,
+        #f5f6ff 60%,
+        #e8edff 100%
+    );
+
+    border: 1px solid #e0e7ff;
+    border-radius: 17px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    position: relative;
+    overflow: hidden;
+
+    margin-bottom: 45px;
+}
+
+.welcome-content {
+    max-width: 650px;
+    position: relative;
+    z-index: 1;
+}
+
+.welcome-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    color: #4338ca;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+
+    margin-bottom: 17px;
+}
+
+.welcome-content h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 13px;
+}
+
+.welcome-content h1 span {
+    color: #4338ca;
+}
+
+.welcome-content p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #64748b;
+    max-width: 550px;
+    margin-bottom: 18px;
+}
+
+.welcome-note {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    font-size: 12px;
+    font-weight: 600;
+    color: #4338ca;
+}
+
+.welcome-dot {
+    height: 8px;
+    width: 8px;
+    border-radius: 50%;
+    background: #6366f1;
+}
+
+/* Welcome decoration */
+
+.welcome-decoration {
+    width: 220px;
+    height: 180px;
+    position: relative;
+    margin-right: 45px;
+}
+
+.decoration-circle {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+.circle-one {
+    width: 145px;
+    height: 145px;
+    background: #4338ca;
+    color: #ffffff;
+    top: 10px;
+    right: 20px;
+    box-shadow: 0 15px 35px #4338ca30;
+}
+
+.circle-two {
+    width: 75px;
+    height: 75px;
+    background: #ffffff;
+    color: #4338ca;
+    font-weight: 700;
+    font-size: 17px;
+    bottom: 0;
+    left: 0;
+    border: 5px solid #e0e7ff;
+}
+
+/* Reports */
+
+.reports-section {
+    padding-bottom: 10px;
+}
+
+.reports-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 23px;
+}
+
+.reports-heading h4 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 6px;
+}
+
+.reports-heading p {
+    font-size: 13px;
+    color: #94a3b8;
+    margin: 0;
+}
+
+.report-count {
+    padding: 8px 13px;
+    background: #eef2ff;
+    color: #4338ca;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 20px;
+}
+
+/* Report cards */
+
+.report-card {
+    border: 1px solid #e8eaf0 !important;
+    border-radius: 13px !important;
+    background: #ffffff !important;
+    cursor: pointer;
+
+    transition: all 0.25s ease;
+}
+
+.report-card:hover {
+    transform: translateY(-5px);
+    border-color: #c7d2fe !important;
+
+    box-shadow: 0 12px 28px
+        rgba(67, 56, 202, 0.08);
+}
+
+.report-card .card-body {
+    padding: 22px;
+    min-height: 165px;
+    display: flex;
+    flex-direction: column;
+}
+
+.report-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.report-icon {
+    height: 46px;
+    width: 46px;
+    border-radius: 11px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #eef2ff;
+    color: #4338ca;
+}
+
+.report-arrow {
+    color: #cbd5e1;
+    transition: all 0.2s ease;
+}
+
+.report-card:hover .report-arrow {
+    color: #4338ca;
+    transform: translate(3px, -3px);
+}
+
+.report-card-details h5 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 8px;
+}
+
+.report-card-details p {
+    font-size: 12px;
+    color: #94a3b8;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Footer */
+
+.home-footer {
+    padding: 18px 6%;
+    background: #ffffff;
+    border-top: 1px solid #e8eaf0;
+
+    display: flex;
+    justify-content: space-between;
+
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+
+    .welcome-section {
+        padding: 30px 25px;
+    }
+
+    .welcome-content h1 {
+        font-size: 25px;
+    }
+
+    .welcome-decoration {
+        display: none;
+    }
+
+    .reports-heading {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+}
+
+@media (max-width: 576px) {
+
+    .navbar-right {
+        display: none;
+    }
+
+    .home-main {
+        padding-top: 25px;
+    }
+
+    .welcome-section {
+        min-height: auto;
+        padding: 28px 22px;
+        margin-bottom: 32px;
+    }
+
+    .welcome-content h1 {
+        font-size: 23px;
+    }
+
+    .reports-heading {
+        flex-direction: column;
+    }
+
+    .home-footer {
+        flex-direction: column;
+        gap: 5px;
+        text-align: center;
+    }
+
+}

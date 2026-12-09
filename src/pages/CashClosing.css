@@ -1,0 +1,424 @@
+
+/* =====================================
+   MAIN PAGE
+===================================== */
+
+.cash-closing-page {
+    min-height: 100vh;
+    background: #f8fafc;
+    color: #1e293b;
+}
+
+/* =====================================
+   HEADER
+===================================== */
+
+.cash-closing-header {
+    background: #ffffff;
+    color: #1e293b;
+    padding: 20px 0;
+    border-bottom: 1px solid #e2e8f0;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.cash-closing-header h4 {
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    letter-spacing: 0.2px;
+    color: #1e1b4b;
+}
+
+.cash-closing-header span {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.cash-back-button {
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #4338ca;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.cash-back-button:hover {
+    background: #eef2ff;
+    border-color: #c7d2fe;
+}
+
+/* =====================================
+   CONTENT
+===================================== */
+
+.cash-closing-content {
+    padding-top: 28px;
+    padding-bottom: 45px;
+}
+
+/* =====================================
+   FILTER CARD
+===================================== */
+
+.cash-filter-card {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    background: #ffffff;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.cash-filter-card .card-body {
+    padding: 22px;
+}
+
+.cash-filter-card .form-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 9px;
+}
+
+.cash-filter-card .form-label svg {
+    color: #4f46e5;
+}
+
+.cash-filter-card .form-control {
+    height: 45px;
+    border: 1px solid #dbe1eb;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #334155;
+    background: #ffffff;
+    transition: all 0.2s ease;
+}
+
+.cash-filter-card .form-control:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.10);
+}
+
+/* DatePicker */
+
+.cash-filter-card .react-datepicker-wrapper,
+.cash-filter-card .react-datepicker__input-container {
+    width: 100%;
+}
+
+/* =====================================
+   GENERATE BUTTON
+===================================== */
+
+.cash-generate-btn {
+    width: 100%;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    background: #4f46e5 !important;
+    border: none !important;
+    border-radius: 8px !important;
+
+    font-size: 13px;
+    font-weight: 600;
+    color: #ffffff;
+    transition: all 0.2s ease;
+}
+
+.cash-generate-btn:hover {
+    background: #4338ca !important;
+}
+
+.cash-generate-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* =====================================
+   REPORT INFORMATION
+===================================== */
+
+.cash-report-info {
+    margin-bottom: 0;
+    background: #ffffff;
+    padding: 17px 20px 0;
+    border: 1px solid #e2e8f0;
+    border-bottom: none;
+    border-radius: 12px 12px 0 0;
+}
+
+.cash-report-info h5 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #312e81;
+    margin: 0;
+    padding-bottom: 13px;
+}
+
+.cash-report-dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    background: #eef2ff;
+    margin: 0 -20px;
+    padding: 12px 20px;
+}
+
+.cash-report-dates span {
+    color: #4338ca;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* =====================================
+   STATEMENT CARD
+===================================== */
+
+.cash-statement-card {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 0 0 12px 12px !important;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.03);
+}
+
+/* =====================================
+   TABLE
+===================================== */
+
+.cash-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.cash-statement-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+/* Table Header */
+
+.cash-statement-table th {
+    background: #eef2ff;
+    color: #312e81;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 17px 20px;
+    text-align: left;
+    height: 60px;
+    border-bottom: 1px solid #e0e7ff;
+}
+
+.cash-statement-table th:nth-child(1) {
+    width: 48%;
+}
+
+.cash-statement-table th:nth-child(2) {
+    width: 24%;
+    text-align: right;
+}
+
+.cash-statement-table th:nth-child(3) {
+    width: 28%;
+    text-align: right;
+}
+
+/* Table Cells */
+
+.cash-statement-table td {
+    padding: 16px 20px;
+    height: 58px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 500;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.cash-statement-table td:nth-child(2),
+.cash-statement-table td:nth-child(3) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* =====================================
+   NORMAL TRANSACTION ROWS
+===================================== */
+
+.cash-statement-table .cash-normal {
+    background: #ffffff;
+}
+
+.cash-statement-table .cash-normal:hover {
+    background: #f8faff;
+}
+
+/* =====================================
+   CASH IN / CASH OUT SECTIONS
+===================================== */
+
+.cash-statement-table .cash-section td {
+    background: #4f46e5;
+    color: #ffffff;
+    text-align: center !important;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 14px;
+    height: 55px;
+    text-decoration: none;
+    letter-spacing: 0.3px;
+}
+
+/* =====================================
+   SUBSECTIONS
+===================================== */
+
+.cash-statement-table .cash-subsection td {
+    background: #f1f5ff;
+    color: #3730a3;
+    font-size: 13px;
+    font-weight: 700;
+    height: 55px;
+    border-bottom: 1px solid #e0e7ff;
+}
+
+/* =====================================
+   SUMMARY ROWS
+===================================== */
+
+.cash-statement-table .cash-summary td {
+    background: #eef2ff;
+    color: #312e81;
+    font-weight: 700;
+    border-top: 1px solid #e0e7ff;
+    border-bottom: 1px solid #e0e7ff;
+}
+
+/* =====================================
+   FINAL CASH TOTALS
+===================================== */
+
+.cash-statement-table .cash-total td {
+    background: #ffffff;
+    color: #312e81;
+    font-weight: 700;
+    font-size: 14px;
+    border-top: 1px solid #c7d2fe;
+    border-bottom: 1px solid #c7d2fe;
+}
+
+.cash-statement-table .cash-total:last-child td {
+    background: #eef2ff;
+    color: #3730a3;
+}
+
+/* =====================================
+   LOADING
+===================================== */
+
+.cash-loading {
+    min-height: 250px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    color: #4f46e5;
+}
+
+.cash-loading .spinner-border {
+    color: #4f46e5;
+}
+
+.cash-loading p {
+    font-size: 13px;
+    color: #64748b;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 768px) {
+
+    .cash-closing-content {
+        padding-top: 18px;
+    }
+
+    .cash-filter-card .card-body {
+        padding: 17px;
+    }
+
+    .cash-statement-table th {
+        font-size: 13px;
+        padding: 14px 12px;
+    }
+
+    .cash-statement-table td {
+        font-size: 12px;
+        padding: 15px 12px;
+        height: 55px;
+    }
+
+    .cash-statement-table th:nth-child(1) {
+        width: 48%;
+    }
+
+    .cash-statement-table th:nth-child(2) {
+        width: 23%;
+    }
+
+    .cash-statement-table th:nth-child(3) {
+        width: 29%;
+    }
+
+    .cash-report-dates {
+        gap: 8px;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .cash-closing-header h4 {
+        font-size: 18px;
+    }
+
+    .cash-closing-header span {
+        font-size: 11px;
+    }
+
+    .cash-statement-table th {
+        font-size: 11px;
+        padding: 13px 9px;
+    }
+
+    .cash-statement-table td {
+        font-size: 11px;
+        padding: 14px 9px;
+        overflow-wrap: anywhere;
+    }
+
+    .cash-statement-table .cash-section td {
+        font-size: 13px;
+    }
+
+    .cash-report-info h5 {
+        font-size: 16px;
+    }
+
+    .cash-report-dates span {
+        font-size: 12px;
+    }
+
+}

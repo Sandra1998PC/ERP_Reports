@@ -1,0 +1,1 @@
+export const serverURL = "https://reports.pensoft.in"
