@@ -7,7 +7,7 @@ import DatabaseModal from "./components/DatabaseModal";
 
 import { Container, Row, Col } from "react-bootstrap";
 
-import "./Home.css";
+import "./Homepage.css";
 import { useNavigate } from "react-router-dom";
 
 const reports = [
@@ -45,7 +45,7 @@ const reports = [
     }
 ];
 
-const Home = () => {
+const HomePage = () => {
 
     const [showModal, setShowModal] = useState(false);
     const [databaseCode, setDatabaseCode] = useState("");
@@ -148,4 +148,4 @@ const Home = () => {
     );
 };
 
-export default Home;
+export default HomePage;
