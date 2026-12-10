@@ -1,0 +1,509 @@
+.daybook-page {
+    min-height: 100vh;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    color: #1e293b;
+}
+
+.daybook-page.has-total {
+    padding-bottom: 72px;
+}
+
+.daybook-header {
+    background: #203e68;
+    color: #ffffff;
+    padding: 22px 0;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.10);
+}
+
+.daybook-header-title {
+    min-width: 0;
+}
+
+.daybook-header-title h4 {
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0 0 5px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+
+.daybook-header-title span {
+    font-size: 12px;
+    color: #dbeafe;
+}
+
+.daybook-back-button {
+    border: none;
+    background: transparent;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    padding: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.daybook-back-button:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.daybook-content {
+    flex: 1;
+    padding-top: 30px;
+    padding-bottom: 36px;
+}
+
+.daybook-filter-card {
+    border: 1px solid #e8eaf0 !important;
+    border-radius: 13px !important;
+    background: #ffffff;
+    margin-bottom: 28px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.03);
+}
+
+.daybook-filter-card .card-body {
+    padding: 22px;
+}
+
+.daybook-filter-card .form-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 9px;
+}
+
+.daybook-filter-card .form-label svg {
+    color: #4338ca;
+}
+
+.daybook-filter-card .react-datepicker-wrapper,
+.daybook-filter-card .react-datepicker__input-container {
+    width: 100%;
+}
+
+.daybook-filter-card .react-datepicker__input-container input,
+.daybook-filter-card .form-control {
+    width: 100%;
+    height: 46px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: #334155;
+    background: #ffffff;
+}
+
+.daybook-filter-card .react-datepicker__input-container input:focus,
+.daybook-filter-card .form-control:focus {
+    border-color: #4338ca;
+    box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.09);
+    outline: none;
+}
+
+.daybook-report-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.daybook-report-heading h5 {
+    font-size: 19px;
+    font-weight: 700;
+    font-style: italic;
+    color: #1e293b;
+    margin: 0 0 5px;
+}
+
+.daybook-report-heading p {
+    font-size: 13px;
+    color: #94a3b8;
+    margin: 0;
+}
+
+.daybook-count {
+    background: #eef2ff;
+    color: #4338ca;
+    padding: 8px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.daybook-donut {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    position: relative;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.daybook-donut::after {
+    content: "";
+    position: absolute;
+    inset: 13px;
+    background: #f8fafc;
+    border-radius: 50%;
+}
+
+.daybook-list-card,
+.daybook-statement-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.03);
+}
+
+.daybook-branch-row {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid #f1f5f9;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    padding: 16px 18px;
+    min-height: 58px;
+    cursor: pointer;
+    color: inherit;
+}
+
+.daybook-branch-row:last-child {
+    border-bottom: none;
+}
+
+.daybook-branch-row:nth-child(even) {
+    background: #eef2ff;
+}
+
+.daybook-branch-row:hover {
+    background: #e0e7ff;
+}
+
+.daybook-branch-row:focus-visible {
+    outline: 2px solid #4338ca;
+    outline-offset: -2px;
+}
+
+.daybook-branch-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    text-transform: uppercase;
+    color: #1e3a5f;
+}
+
+.daybook-branch-amount {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.daybook-branch-row svg {
+    color: #94a3b8;
+    flex-shrink: 0;
+}
+
+.daybook-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.daybook-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.daybook-table th {
+    background: #eef2ff;
+    color: #312e81;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 16px 18px;
+    text-align: left;
+    border-bottom: 1px solid #e0e7ff;
+}
+
+.daybook-table th:nth-child(2),
+.daybook-table th:nth-child(3) {
+    text-align: right;
+    width: 18%;
+}
+
+.daybook-table th:nth-child(3) {
+    width: 24%;
+}
+
+.daybook-table td {
+    padding: 14px 18px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 500;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+}
+
+.daybook-table td:nth-child(2),
+.daybook-table td:nth-child(3) {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.daybook-table tbody tr:hover td {
+    background: #f8faff;
+}
+
+.daybook-context {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin: -6px 0 16px;
+}
+
+.daybook-context h6 {
+    margin: 0;
+    color: #1e3a5f;
+    font-size: 18px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.daybook-context-stack {
+    display: block;
+}
+
+.daybook-context-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 6px;
+}
+
+.daybook-group-label {
+    color: #2563eb;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.daybook-inline-total {
+    color: #f97316;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.daybook-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 18px;
+    padding: 11px 16px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.daybook-search svg {
+    color: #94a3b8;
+    flex-shrink: 0;
+}
+
+.daybook-search input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #334155;
+    font-size: 14px;
+}
+
+.daybook-search input::-webkit-search-cancel-button {
+    cursor: pointer;
+}
+
+.daybook-drill-table th {
+    background: #f3c4fb;
+    color: #1e1b4b;
+    font-style: italic;
+    border-bottom: none;
+}
+
+.daybook-drill-table tbody td:first-child {
+    color: #1e3a5f;
+    font-weight: 600;
+    font-style: italic;
+}
+
+.daybook-drill-table tbody tr:nth-child(odd) td {
+    background: #ffffff;
+}
+
+.daybook-drill-table tbody tr:nth-child(even) td {
+    background: #d9f6f8;
+}
+
+.daybook-drill-table tbody tr.daybook-clickable {
+    cursor: pointer;
+}
+
+.daybook-drill-table tbody tr.daybook-clickable:hover td,
+.daybook-drill-table tbody tr.daybook-clickable:focus-visible td {
+    background: #c9eef2;
+}
+
+.daybook-drill-table tbody tr.daybook-clickable:focus-visible {
+    outline: 2px solid #4338ca;
+    outline-offset: -2px;
+}
+
+.daybook-empty {
+    text-align: center !important;
+    color: #64748b !important;
+    font-style: normal !important;
+    font-weight: 500 !important;
+    padding: 22px 18px !important;
+}
+
+.daybook-group td {
+    background: #eef2ff;
+    color: #312e81;
+    font-size: 13px;
+    font-weight: 700;
+    border-bottom: 1px solid #e0e7ff;
+}
+
+.daybook-group:hover td {
+    background: #eef2ff;
+}
+
+.daybook-product-name {
+    display: block;
+    color: #1e293b;
+    font-weight: 600;
+}
+
+.daybook-product-code {
+    display: block;
+    margin-top: 3px;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.daybook-loading {
+    min-height: 250px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    color: #4338ca;
+}
+
+.daybook-loading .spinner-border {
+    color: #4338ca;
+}
+
+.daybook-loading p {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0;
+}
+
+.daybook-total-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: #203e68;
+    color: #ffffff;
+    padding: 16px 22px calc(16px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.12);
+}
+
+.daybook-total-bar span {
+    font-style: italic;
+    font-weight: 500;
+    font-size: 15px;
+}
+
+.daybook-total-bar strong {
+    font-style: normal;
+    font-weight: 700;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 576px) {
+    .daybook-header {
+        padding: 20px 0;
+    }
+
+    .daybook-header-title h4 {
+        font-size: 17px;
+    }
+
+    .daybook-content {
+        padding-top: 20px;
+    }
+
+    .daybook-filter-card {
+        margin-bottom: 22px;
+    }
+
+    .daybook-filter-card .card-body {
+        padding: 17px;
+    }
+
+    .daybook-branch-row {
+        padding: 14px 12px;
+        gap: 10px;
+    }
+
+    .daybook-branch-name,
+    .daybook-branch-amount {
+        font-size: 13px;
+    }
+
+    .daybook-table th,
+    .daybook-table td {
+        padding: 13px 12px;
+        font-size: 12px;
+    }
+
+    .daybook-total-bar {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .daybook-total-bar span,
+    .daybook-total-bar strong {
+        font-size: 14px;
+    }
+}

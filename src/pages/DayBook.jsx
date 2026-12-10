@@ -1,0 +1,694 @@
+import { useState, useEffect, useCallback } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+
+import {
+    Container,
+    Row,
+    Col,
+    Card,
+    Form,
+    Spinner,
+    Alert
+} from "react-bootstrap";
+
+import {
+    ArrowLeft,
+    CalendarDays,
+    ChevronRight,
+    Search
+} from "lucide-react";
+
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+
+import "./DayBook.css";
+import { getDayBookFirstPageDataAPI } from "../services/allAPIs";
+
+const CHART_COLORS = [
+    "#818cf8",
+    "#38bdf8",
+    "#fb923c",
+    "#f472b6",
+    "#34d399",
+    "#facc15",
+    "#a78bfa",
+    "#f87171"
+];
+
+const getToday = () => {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+};
+
+const toIsoDate = (date) => {
+    if (!date) return "";
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+};
+
+const getDateObject = (date) => {
+    return date ? new Date(`${date}T00:00:00`) : null;
+};
+
+// Sales Day Book uses the same DD/Mon/YYYY values shown on the report.
+const formatApiDate = (date) => {
+    if (!date) return "";
+
+    const [year, month, day] = date.split("-");
+    const monthNames = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    ];
+
+    return `${day}/${monthNames[Number(month) - 1]}/${year}`;
+};
+
+const formatAmount = (value) => {
+    return new Intl.NumberFormat("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }).format(Number(value) || 0);
+};
+
+const formatQty = (value) => {
+    return new Intl.NumberFormat("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }).format(Number(value) || 0);
+};
+
+const buildBranches = (rows) => {
+    const order = [];
+    const branches = new Map();
+
+    rows.forEach((row) => {
+        const id = row.COMPID;
+
+        if (!branches.has(id)) {
+            branches.set(id, {
+                COMPID: id,
+                COMPNAME: row.COMPNAME || "Unknown Branch",
+                COMPCODE: row.COMPCODE || "",
+                QTY: 0,
+                AMOUNT: 0,
+                items: []
+            });
+            order.push(id);
+        }
+
+        const branch = branches.get(id);
+        branch.QTY += Number(row.QTY) || 0;
+        branch.AMOUNT += Number(row.AMOUNT) || 0;
+        branch.items.push(row);
+    });
+
+    return order.map((id) => branches.get(id));
+};
+
+const buildGroups = (items) => {
+    const order = [];
+    const groups = new Map();
+
+    items.forEach((row) => {
+        const groupId = row.PGID ?? row.PGNAME ?? "other";
+
+        if (!groups.has(groupId)) {
+            groups.set(groupId, {
+                PGID: row.PGID,
+                PGNAME: row.PGNAME || "Other",
+                QTY: 0,
+                AMOUNT: 0,
+                products: new Map()
+            });
+            order.push(groupId);
+        }
+
+        const group = groups.get(groupId);
+        const productId = row.PRDID ?? row.PRDNAME;
+
+        if (!group.products.has(productId)) {
+            group.products.set(productId, {
+                PRDID: row.PRDID,
+                PRDCODE: row.PRDCODE,
+                PRDNAME: row.PRDNAME || "Product",
+                QTY: 0,
+                AMOUNT: 0
+            });
+        }
+
+        const product = group.products.get(productId);
+        const qty = Number(row.QTY) || 0;
+        const amount = Number(row.AMOUNT) || 0;
+
+        product.QTY += qty;
+        product.AMOUNT += amount;
+        group.QTY += qty;
+        group.AMOUNT += amount;
+    });
+
+    return order.map((groupId) => {
+        const group = groups.get(groupId);
+
+        return {
+            PGID: group.PGID,
+            PGNAME: group.PGNAME,
+            QTY: group.QTY,
+            AMOUNT: group.AMOUNT,
+            products: Array.from(group.products.values())
+        };
+    });
+};
+
+const buildDonutGradient = (branches) => {
+    const total = branches.reduce(
+        (sum, branch) => sum + Math.max(Number(branch.AMOUNT) || 0, 0),
+        0
+    );
+
+    if (total <= 0) {
+        return "conic-gradient(#e2e8f0 0% 100%)";
+    }
+
+    let cursor = 0;
+
+    const stops = branches.map((branch, index) => {
+        const share = (Math.max(Number(branch.AMOUNT) || 0, 0) / total) * 100;
+        const start = cursor;
+        cursor += share;
+        const color = CHART_COLORS[index % CHART_COLORS.length];
+
+        return `${color} ${start}% ${cursor}%`;
+    });
+
+    return `conic-gradient(${stops.join(", ")})`;
+};
+
+function DayBook() {
+
+    const location = useLocation();
+    const navigate = useNavigate();
+    console.log("DayBook Location State:", location.state);
+
+    // Values received from Home page
+    const reportName = location.state?.reportName || "DayBook";
+    const dbCode = location.state?.dbCode;
+
+    // Date states
+    const today = getToday();
+
+    const [fromDate, setFromDate] = useState(today);
+    const [toDate, setToDate] = useState(today);
+
+    // Report states
+    const [dayBookData, setDayBookData] = useState([]);
+    const [selectedBranch, setSelectedBranch] = useState(null);
+    const [selectedGroup, setSelectedGroup] = useState(null);
+    const [groupSearch, setGroupSearch] = useState("");
+    const [productSearch, setProductSearch] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
+
+    // Fetch Day Book Report
+    const fetchDayBook = useCallback(async (from, to) => {
+
+        try {
+
+            setLoading(true);
+            setError("");
+            setDayBookData([]);
+            setSelectedBranch(null);
+            setSelectedGroup(null);
+            setGroupSearch("");
+            setProductSearch("");
+
+            // API request body
+            const reqBody = {
+                FromDate: formatApiDate(from),
+                ToDate: formatApiDate(to),
+                PRDID: "0",
+                COMPID: "0"
+            };
+
+            console.log("Day Book Request:", reqBody);
+
+            const response = await getDayBookFirstPageDataAPI(
+                dbCode,
+                reqBody
+            );
+
+            console.log("Day Book Response:", response);
+
+            // Extract API response
+            const result = response?.data ?? response;
+
+            const rows = Array.isArray(result)
+                ? result
+                : Array.isArray(result?.data)
+                    ? result.data
+                    : Array.isArray(result?.Data)
+                        ? result.Data
+                        : [];
+
+            setDayBookData(rows);
+
+            if (rows.length === 0) {
+                setError("No Day Book records found for the selected dates.");
+            }
+
+        } catch (err) {
+
+            console.error("Day Book API Error:", err);
+
+            setError(
+                err.response?.data?.message ||
+                err.message ||
+                "Unable to generate Day Book Report."
+            );
+
+        } finally {
+
+            setLoading(false);
+
+        }
+
+    }, [dbCode]);
+
+    // Automatically generate today's report on page load
+    useEffect(() => {
+
+        if (dbCode) {
+            fetchDayBook(today, today);
+        } else {
+            setError("Database code not found. Please return to the home page.");
+        }
+
+    }, [dbCode, fetchDayBook, today]);
+
+    const branches = buildBranches(dayBookData);
+
+    const grandTotal = branches.reduce(
+        (sum, branch) => sum + branch.AMOUNT,
+        0
+    );
+
+    const productGroups = selectedBranch
+        ? buildGroups(selectedBranch.items)
+        : [];
+
+    const groupQuery = groupSearch.trim().toLowerCase();
+    const visibleGroups = productGroups.filter((group) =>
+        group.PGNAME.toLowerCase().includes(groupQuery)
+    );
+
+    const productQuery = productSearch.trim().toLowerCase();
+    const visibleProducts = (selectedGroup?.products || []).filter((product) =>
+        (product.PRDNAME || "").toLowerCase().includes(productQuery)
+    );
+
+    const groupDonut = buildDonutGradient(
+        productGroups.map(() => ({ AMOUNT: 1 }))
+    );
+
+    const showTotal = !loading && !selectedBranch && branches.length > 0;
+
+    const handleBack = () => {
+        if (selectedGroup) {
+            setSelectedGroup(null);
+            setProductSearch("");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+        }
+
+        if (selectedBranch) {
+            setSelectedBranch(null);
+            setGroupSearch("");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+        }
+
+        navigate("/");
+    };
+
+    const openBranch = (branch) => {
+        setSelectedBranch(branch);
+        setSelectedGroup(null);
+        setGroupSearch("");
+        setProductSearch("");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    const openGroup = (group) => {
+        setSelectedGroup(group);
+        setProductSearch("");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    // Generate report for the selected dates
+    const handleFromDate = (date) => {
+
+        const nextFromDate = toIsoDate(date);
+        setFromDate(nextFromDate);
+
+        if (!nextFromDate || !toDate) {
+            setError("Please select both From Date and To Date.");
+            return;
+        }
+
+        if (nextFromDate > toDate) {
+            setError("From Date cannot be greater than To Date.");
+            setDayBookData([]);
+            return;
+        }
+
+        fetchDayBook(nextFromDate, toDate);
+
+    };
+
+    const handleToDate = (date) => {
+
+        const nextToDate = toIsoDate(date);
+        setToDate(nextToDate);
+
+        if (!fromDate || !nextToDate) {
+            setError("Please select both From Date and To Date.");
+            return;
+        }
+
+        if (fromDate > nextToDate) {
+            setError("From Date cannot be greater than To Date.");
+            setDayBookData([]);
+            return;
+        }
+
+        fetchDayBook(fromDate, nextToDate);
+
+    };
+
+    return (
+        <div className={`daybook-page ${showTotal ? "has-total" : ""}`}>
+
+            <div className="daybook-header">
+                <Container fluid className="px-3 px-lg-5">
+                    <div className="d-flex align-items-center gap-3">
+                        <button
+                            type="button"
+                            className="daybook-back-button"
+                            onClick={handleBack}
+                            aria-label={
+                                selectedGroup
+                                    ? "Back to product groups"
+                                    : selectedBranch
+                                        ? "Back to branches"
+                                        : "Back to home"
+                            }
+                        >
+                            <ArrowLeft size={23} />
+                        </button>
+
+                        <div className="daybook-header-title">
+                            <h4>{reportName}</h4>
+                            <span>
+                                {selectedGroup
+                                    ? "Product wise report"
+                                    : selectedBranch
+                                        ? "Product group wise report"
+                                        : "Branch wise sales report"}
+                            </span>
+                        </div>
+                    </div>
+                </Container>
+            </div>
+
+            <Container fluid className="daybook-content px-3 px-lg-5">
+
+                {!selectedBranch && (
+                    <Card className="daybook-filter-card">
+                        <Card.Body>
+                            <Row className="align-items-end g-3">
+                                <Col xs={12} md={4} lg={3}>
+                                    <Form.Group>
+                                        <Form.Label>
+                                            <CalendarDays size={15} />
+                                            From Date
+                                        </Form.Label>
+
+                                        <DatePicker
+                                            selected={getDateObject(fromDate)}
+                                            onChange={handleFromDate}
+                                            dateFormat="dd/MMM/yyyy"
+                                            maxDate={getDateObject(toDate)}
+                                            className="form-control"
+                                            placeholderText="Select From Date"
+                                            showMonthDropdown
+                                            showYearDropdown
+                                            dropdownMode="select"
+                                        />
+                                    </Form.Group>
+                                </Col>
+
+                                <Col xs={12} md={4} lg={3}>
+                                    <Form.Group>
+                                        <Form.Label>
+                                            <CalendarDays size={15} />
+                                            To Date
+                                        </Form.Label>
+
+                                        <DatePicker
+                                            selected={getDateObject(toDate)}
+                                            onChange={handleToDate}
+                                            dateFormat="dd/MMM/yyyy"
+                                            minDate={getDateObject(fromDate)}
+                                            className="form-control"
+                                            placeholderText="Select To Date"
+                                            showMonthDropdown
+                                            showYearDropdown
+                                            dropdownMode="select"
+                                        />
+                                    </Form.Group>
+                                </Col>
+                            </Row>
+                        </Card.Body>
+                    </Card>
+                )}
+
+                {!selectedBranch && (
+                    <div className="daybook-report-heading">
+                        <div>
+                            <h5>Branch Wise Report</h5>
+                            <p>
+                                {branches.length > 0
+                                    ? `${branches.length} ${branches.length === 1 ? "branch" : "branches"}`
+                                    : "Sales summary of each branch"}
+                            </p>
+                        </div>
+                    </div>
+                )}
+
+                {selectedBranch && !selectedGroup && (
+                    <>
+                        <div className="daybook-report-heading">
+                            <div>
+                                <h5>Product Group Wise Report</h5>
+                            </div>
+
+                            {productGroups.length > 0 && (
+                                <div
+                                    className="daybook-donut"
+                                    style={{ background: groupDonut }}
+                                    aria-hidden="true"
+                                />
+                            )}
+                        </div>
+
+                        <div className="daybook-context">
+                            <h6>{selectedBranch.COMPNAME}</h6>
+                            <span className="daybook-inline-total">
+                                Total: {formatAmount(selectedBranch.AMOUNT)}
+                            </span>
+                        </div>
+
+                        <label className="daybook-search">
+                            <Search size={18} />
+                            <input
+                                type="search"
+                                value={groupSearch}
+                                onChange={(event) => setGroupSearch(event.target.value)}
+                                placeholder="Search Groups"
+                                aria-label="Search Groups"
+                            />
+                        </label>
+                    </>
+                )}
+
+                {selectedGroup && (
+                    <>
+                        <div className="daybook-report-heading">
+                            <div>
+                                <h5>Product Wise Report</h5>
+                            </div>
+                        </div>
+
+                        <div className="daybook-context daybook-context-stack">
+                            <h6>{selectedBranch.COMPNAME}</h6>
+                            <div className="daybook-context-row">
+                                <span className="daybook-group-label">
+                                    {selectedGroup.PGNAME}
+                                </span>
+                                <span className="daybook-inline-total">
+                                    Total: {formatAmount(selectedGroup.AMOUNT)}
+                                </span>
+                            </div>
+                        </div>
+
+                        <label className="daybook-search">
+                            <Search size={18} />
+                            <input
+                                type="search"
+                                value={productSearch}
+                                onChange={(event) => setProductSearch(event.target.value)}
+                                placeholder="Search Products"
+                                aria-label="Search Products"
+                            />
+                        </label>
+                    </>
+                )}
+
+                {loading && (
+                    <div className="daybook-loading">
+                        <Spinner animation="border" variant="primary" />
+                        <p>Generating Day Book Report...</p>
+                    </div>
+                )}
+
+                {!loading && error && (
+                    <Alert variant="warning">
+                        {error}
+                    </Alert>
+                )}
+
+                {!loading && !selectedBranch && branches.length > 0 && (
+                    <div className="daybook-list-card">
+                        {branches.map((branch) => (
+                            <button
+                                type="button"
+                                key={branch.COMPID}
+                                className="daybook-branch-row"
+                                onClick={() => openBranch(branch)}
+                            >
+                                <span className="daybook-branch-name">
+                                    {branch.COMPNAME}
+                                </span>
+
+                                <span className="daybook-branch-amount">
+                                    ₹ {formatAmount(branch.AMOUNT)}
+                                </span>
+
+                                <ChevronRight size={18} />
+                            </button>
+                        ))}
+                    </div>
+                )}
+
+                {!loading && selectedBranch && !selectedGroup && (
+                    <div className="daybook-statement-card">
+                        <div className="daybook-table-wrapper">
+                            <table className="daybook-table daybook-drill-table">
+                                <thead>
+                                    <tr>
+                                        <th>Product Group Name</th>
+                                        <th>Qty</th>
+                                        <th>Amount</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {visibleGroups.map((group) => (
+                                        <tr
+                                            key={group.PGID ?? group.PGNAME}
+                                            className="daybook-clickable"
+                                            onClick={() => openGroup(group)}
+                                            onKeyDown={(event) => {
+                                                if (event.key === "Enter" || event.key === " ") {
+                                                    event.preventDefault();
+                                                    openGroup(group);
+                                                }
+                                            }}
+                                            tabIndex={0}
+                                            role="button"
+                                            aria-label={`View ${group.PGNAME}`}
+                                        >
+                                            <td>{group.PGNAME}</td>
+                                            <td>{formatQty(group.QTY)}</td>
+                                            <td>₹ {formatAmount(group.AMOUNT)}</td>
+                                        </tr>
+                                    ))}
+
+                                    {visibleGroups.length === 0 && (
+                                        <tr>
+                                            <td className="daybook-empty" colSpan={3}>
+                                                No product groups found.
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                )}
+
+                {!loading && selectedGroup && (
+                    <div className="daybook-statement-card">
+                        <div className="daybook-table-wrapper">
+                            <table className="daybook-table daybook-drill-table">
+                                <thead>
+                                    <tr>
+                                        <th>Product Name</th>
+                                        <th>Qty</th>
+                                        <th>Amount</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {visibleProducts.map((product) => (
+                                        <tr key={product.PRDID ?? product.PRDNAME}>
+                                            <td>{product.PRDNAME}</td>
+                                            <td>{formatQty(product.QTY)}</td>
+                                            <td>₹ {formatAmount(product.AMOUNT)}</td>
+                                        </tr>
+                                    ))}
+
+                                    {visibleProducts.length === 0 && (
+                                        <tr>
+                                            <td className="daybook-empty" colSpan={3}>
+                                                No products found.
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                )}
+
+            </Container>
+
+            {showTotal && (
+                <div className="daybook-total-bar">
+                    <span>Total Amount:</span>
+                    <strong>₹ {formatAmount(grandTotal)}</strong>
+                </div>
+            )}
+
+        </div>
+    );
+}
+
+export default DayBook;
