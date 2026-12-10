@@ -16,7 +16,8 @@ import {
 import {
     ArrowLeft,
     CalendarDays,
-    RefreshCw
+    RefreshCw,
+    Store
 } from "lucide-react";
 
 import DatePicker from "react-datepicker";
@@ -180,7 +181,17 @@ function CashClosing() {
 
     };
 
-    // Identify row types for styling
+    const formatAmount = (value) => {
+    if (value === "" || value == null) return "";
+
+    const number = Number(value);
+
+    if (!Number.isFinite(number)) return "";
+
+    return number.toFixed(2);
+};
+
+// Identify row types for styling
     const getRowType = (description) => {
 
         const value = description?.trim().toLowerCase();
@@ -231,9 +242,9 @@ function CashClosing() {
                             <ArrowLeft size={23} />
                         </button>
 
-                        <div>
+                        <div className="cash-header-title">
                             <h4>{reportName.toUpperCase()}</h4>
-                            <span>Financial Cash Closing Statement</span>
+                            <span>{compName}</span>
                         </div>
 
                     </div>
@@ -369,7 +380,12 @@ function CashClosing() {
 
                     <div className="cash-report-info">
 
-                        <h5>{compName.toUpperCase()}</h5>
+                        <h5 className="cash-shop-name">
+                            <span className="cash-shop-mark" aria-hidden="true">
+                                <Store size={16} />
+                            </span>
+                            {compName.toUpperCase()}
+                        </h5>
 
                         <div className="cash-report-dates">
 
@@ -441,21 +457,25 @@ function CashClosing() {
                                                 className={rowType}
                                             >
 
-                                                <td>
-                                                    {item.DESCRIPTION}
-                                                </td>
+                                                {rowType === "cash-section" ? (
+                                                    <td colSpan={3}>
+                                                        {item.DESCRIPTION}
+                                                    </td>
+                                                ) : (
+                                                    <>
+                                                        <td>
+                                                            {item.DESCRIPTION}
+                                                        </td>
 
-                                                <td>
-                                                    {item.AMOUNT !== ""
-                                                        ? Number(item.AMOUNT || 0).toFixed(2)
-                                                        : ""}
-                                                </td>
+                                                        <td>
+                                                            {formatAmount(item.AMOUNT)}
+                                                        </td>
 
-                                                <td>
-                                                    {item.CASH !== ""
-                                                        ? Number(item.CASH || 0).toFixed(2)
-                                                        : ""}
-                                                </td>
+                                                        <td>
+                                                            {formatAmount(item.CASH)}
+                                                        </td>
+                                                    </>
+                                                )}
 
                                             </tr>
 
