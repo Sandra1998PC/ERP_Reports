@@ -226,7 +226,7 @@ function CashClosing() {
 
                         <button
                             className="cash-back-button"
-                            onClick={() => navigate('/shop-status', { state: { reportName: reportName, dbCode: dbCode } })}
+                            onClick={() => navigate('/shop-status', { state: { reportName: 'Shop Status', dbCode: dbCode } })}
                         >
                             <ArrowLeft size={23} />
                         </button>

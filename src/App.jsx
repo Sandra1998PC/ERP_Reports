@@ -4,15 +4,17 @@ import { Route, Routes } from 'react-router-dom'
 import ShopStatus from './pages/ShopStatus'
 import CashClosing from './pages/CashClosing'
 import HomePage from './Homepage'
+import NotFound from './pages/NotFound'
 
 function App() {
 
   return (
     <>
       <Routes>
-        <Route path="/*" element={<HomePage />} />
+        <Route path="/" element={<HomePage />} />
         <Route path="/shop-status" element={<ShopStatus />} />
         <Route path="/cash-closing" element={<CashClosing />} />
+        <Route path="/*" element={<NotFound />} />
       </Routes>
     </>
   )

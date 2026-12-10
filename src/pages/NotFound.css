@@ -1,0 +1,115 @@
+
+.not-found-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f8fc;
+  padding: 20px;
+}
+
+.not-found-content {
+  text-align: center;
+  max-width: 550px;
+  width: 100%;
+}
+
+.error-illustration {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.error-illustration > span {
+  font-size: 110px;
+  font-weight: 800;
+  color: #244b78;
+  line-height: 1;
+}
+
+.error-circle {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: #e4effb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #3979b9;
+  font-size: 42px;
+}
+
+.not-found-content h2 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #24364b;
+  margin-bottom: 12px;
+}
+
+.not-found-content p {
+  color: #748397;
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 30px;
+}
+
+.error-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-home,
+.btn-back {
+  padding: 11px 22px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.btn-home {
+  background: #245b91;
+  color: white;
+  border: 1px solid #245b91;
+}
+
+.btn-home:hover {
+  background: #194571;
+}
+
+.btn-back {
+  background: white;
+  color: #34495e;
+  border: 1px solid #d6dee8;
+}
+
+.btn-back:hover {
+  background: #edf2f7;
+}
+
+.error-footer {
+  margin-top: 65px;
+  font-size: 12px;
+  color: #9aa7b5;
+}
+
+@media (max-width: 576px) {
+  .error-illustration > span {
+    font-size: 80px;
+  }
+
+  .error-circle {
+    width: 75px;
+    height: 75px;
+    font-size: 32px;
+  }
+
+  .not-found-content h2 {
+    font-size: 23px;
+  }
+}

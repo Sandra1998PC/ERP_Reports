@@ -13,35 +13,43 @@ import { useNavigate } from "react-router-dom";
 const reports = [
     {
         name: "DayBook",
-        description: "View and analyse daily transactions."
+        description: "View and analyse daily transactions.",
+        path: "/daybook"
     },
     {
         name: "Shop Status",
-        description: "Monitor shop-wise business status."
+        description: "Monitor shop-wise business status.",
+        path: "/shop-status"
     },
     {
         name: "Stocks",
-        description: "Explore available stock information."
+        description: "Explore available stock information.",
+        path: "/stocks"
     },
     {
         name: "Sales Statement",
-        description: "View detailed sales transactions."
+        description: "View detailed sales transactions.",
+        path: "/sales-statement"
     },
     {
         name: "Bank Cash",
-        description: "Monitor bank and cash activities."
+        description: "Monitor bank and cash activities.",
+        path: "/bank-cash"
     },
     {
         name: "GRN Statement",
-        description: "View goods receipt information."
+        description: "View goods receipt information.",
+        path: "/grn-statement"
     },
     {
         name: "Products",
-        description: "Explore product details and records."
+        description: "Explore product details and records.",
+        path: "/products"
     },
     {
         name: "About",
-        description: "Information about ERP Reports."
+        description: "Information about ERP Reports.",
+        path: "/about"
     }
 ];
 
@@ -60,7 +68,7 @@ const HomePage = () => {
     const handleReportClick = (report) => {
         console.log("Selected Report:", report.name);
         console.log("Database Code:", databaseCode);
-        navigate('/shop-status', { state: { reportName: report.name, dbCode: databaseCode } });
+        navigate(`${report.path}`, { state: { reportName: report.name, dbCode: databaseCode } });
         // Report navigation can be added here.
     };
 
