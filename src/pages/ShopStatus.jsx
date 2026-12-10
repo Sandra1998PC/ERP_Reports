@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import {
@@ -20,8 +20,7 @@ import {
     ChevronRight,
     RefreshCw
 } from "lucide-react";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
+import ReportDatePicker from "../components/ReportDatePicker";
 
 import "./ShopStatus.css";
 import { getShopStatusAPI } from "../services/allAPIs";
@@ -33,6 +32,16 @@ const getToday = () => {
     const year = today.getFullYear();
     const month = String(today.getMonth() + 1).padStart(2, "0");
     const day = String(today.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+};
+
+const toIsoDate = (date) => {
+    if (!date) return "";
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
 
     return `${year}-${month}-${day}`;
 };
@@ -62,6 +71,7 @@ function ShopStatus() {
 
     const [fromDate, setFromDate] = useState(today);
     const [toDate, setToDate] = useState(today);
+    const toDatePickerRef = useRef(null);
 
     // Report states
     const [shopData, setShopData] = useState([]);
@@ -149,6 +159,46 @@ function ShopStatus() {
         fetchShopStatus(fromDate, toDate);
     };
 
+    const handleFromDate = (date) => {
+        const nextFromDate = toIsoDate(date);
+        setFromDate(nextFromDate);
+
+        if (nextFromDate) {
+            window.setTimeout(() => toDatePickerRef.current?.open(), 0);
+        }
+
+        if (!nextFromDate || !toDate) {
+            setError("Please select both From Date and To Date.");
+            return;
+        }
+
+        if (nextFromDate > toDate) {
+            setError("From Date cannot be greater than To Date.");
+            return;
+        }
+
+        setError("");
+        fetchShopStatus(nextFromDate, toDate);
+    };
+
+    const handleToDate = (date) => {
+        const nextToDate = toIsoDate(date);
+        setToDate(nextToDate);
+
+        if (!fromDate || !nextToDate) {
+            setError("Please select both From Date and To Date.");
+            return;
+        }
+
+        if (fromDate > nextToDate) {
+            setError("From Date cannot be greater than To Date.");
+            return;
+        }
+
+        setError("");
+        fetchShopStatus(fromDate, nextToDate);
+    };
+
     // Report fields
     const reportFields = [
         { label: "Cash In", key: "CASHIN" },
@@ -205,31 +255,16 @@ function ShopStatus() {
                                         From Date
                                     </Form.Label>
 
-                                    <DatePicker
+                                    <ReportDatePicker
+                                        dialogTitle="Select From Date"
                                         selected={
                                             fromDate
                                                 ? new Date(`${fromDate}T00:00:00`)
                                                 : null
                                         }
-                                        onChange={(date) =>
-                                            {
-                                                setFromDate(
-                                                date
-                                                    ? date.getFullYear() + "-" +
-                                                    String(date.getMonth() + 1).padStart(2, "0") + "-" +
-                                                    String(date.getDate()).padStart(2, "0")
-                                                    : ""
-                                            );
-                                            handleGenerateReport()
-                                        }
-                                        }
-                                        dateFormat="dd/MMM/yyyy"
+                                        onConfirm={handleFromDate}
                                         maxDate={toDate ? new Date(`${toDate}T00:00:00`) : null}
-                                        className="form-control"
                                         placeholderText="Select From Date"
-                                        showMonthDropdown
-                                        showYearDropdown
-                                        dropdownMode="select"
                                     />
 
                                 </Form.Group>
@@ -245,29 +280,17 @@ function ShopStatus() {
                                         To Date
                                     </Form.Label>
 
-                                    <DatePicker
+                                    <ReportDatePicker
+                                        ref={toDatePickerRef}
+                                        dialogTitle="Select To Date"
                                         selected={
                                             toDate
                                                 ? new Date(`${toDate}T00:00:00`)
                                                 : null
                                         }
-                                        onChange={(date) =>
-                                            {setToDate(
-                                                date
-                                                    ? date.getFullYear() + "-" +
-                                                    String(date.getMonth() + 1).padStart(2, "0") + "-" +
-                                                    String(date.getDate()).padStart(2, "0")
-                                                    : ""
-                                            );
-                                            handleGenerateReport()}
-                                        }
-                                        dateFormat="dd/MMM/yyyy"
+                                        onConfirm={handleToDate}
                                         minDate={fromDate ? new Date(`${fromDate}T00:00:00`) : null}
-                                        className="form-control"
                                         placeholderText="Select To Date"
-                                        showMonthDropdown
-                                        showYearDropdown
-                                        dropdownMode="select"
                                     />
 
                                 </Form.Group>

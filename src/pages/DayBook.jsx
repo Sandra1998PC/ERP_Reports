@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import {
@@ -18,8 +18,7 @@ import {
     Search
 } from "lucide-react";
 
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
+import ReportDatePicker from "../components/ReportDatePicker";
 
 import "./DayBook.css";
 import { getDayBookFirstPageDataAPI } from "../services/allAPIs";
@@ -206,6 +205,7 @@ function DayBook() {
 
     const [fromDate, setFromDate] = useState(today);
     const [toDate, setToDate] = useState(today);
+    const toDatePickerRef = useRef(null);
 
     // Report states
     const [dayBookData, setDayBookData] = useState([]);
@@ -357,6 +357,10 @@ function DayBook() {
         const nextFromDate = toIsoDate(date);
         setFromDate(nextFromDate);
 
+        if (nextFromDate) {
+            window.setTimeout(() => toDatePickerRef.current?.open(), 0);
+        }
+
         if (!nextFromDate || !toDate) {
             setError("Please select both From Date and To Date.");
             return;
@@ -440,16 +444,12 @@ function DayBook() {
                                             From Date
                                         </Form.Label>
 
-                                        <DatePicker
+                                        <ReportDatePicker
+                                            dialogTitle="Select From Date"
                                             selected={getDateObject(fromDate)}
-                                            onChange={handleFromDate}
-                                            dateFormat="dd/MMM/yyyy"
+                                            onConfirm={handleFromDate}
                                             maxDate={getDateObject(toDate)}
-                                            className="form-control"
                                             placeholderText="Select From Date"
-                                            showMonthDropdown
-                                            showYearDropdown
-                                            dropdownMode="select"
                                         />
                                     </Form.Group>
                                 </Col>
@@ -461,16 +461,13 @@ function DayBook() {
                                             To Date
                                         </Form.Label>
 
-                                        <DatePicker
+                                        <ReportDatePicker
+                                            ref={toDatePickerRef}
+                                            dialogTitle="Select To Date"
                                             selected={getDateObject(toDate)}
-                                            onChange={handleToDate}
-                                            dateFormat="dd/MMM/yyyy"
+                                            onConfirm={handleToDate}
                                             minDate={getDateObject(fromDate)}
-                                            className="form-control"
                                             placeholderText="Select To Date"
-                                            showMonthDropdown
-                                            showYearDropdown
-                                            dropdownMode="select"
                                         />
                                     </Form.Group>
                                 </Col>
