@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import ReportDatePicker from "../components/ReportDatePicker";
+import DayBookChartModal from "../components/DayBookChartModal";
 
 import "./DayBook.css";
 import { getDayBookFirstPageDataAPI } from "../services/allAPIs";
@@ -166,6 +167,42 @@ const buildGroups = (items) => {
     });
 };
 
+const buildProducts = (rows) => {
+    const order = [];
+    const products = new Map();
+
+    rows.forEach((row) => {
+        const productId = row.PRDID ?? row.PRDNAME ?? "product";
+
+        if (!products.has(productId)) {
+            products.set(productId, {
+                PRDID: row.PRDID,
+                PRDCODE: row.PRDCODE,
+                PRDNAME: row.PRDNAME || "Product",
+                QTY: 0,
+                AMOUNT: 0
+            });
+            order.push(productId);
+        }
+
+        const product = products.get(productId);
+        product.QTY += Number(row.QTY) || 0;
+        product.AMOUNT += Number(row.AMOUNT) || 0;
+    });
+
+    return order.map((productId) => products.get(productId));
+};
+
+const extractRows = (response) => {
+    const result = response?.data ?? response;
+
+    if (Array.isArray(result)) return result;
+    if (Array.isArray(result?.data)) return result.data;
+    if (Array.isArray(result?.Data)) return result.Data;
+
+    return [];
+};
+
 const buildDonutGradient = (branches) => {
     const total = branches.reduce(
         (sum, branch) => sum + Math.max(Number(branch.AMOUNT) || 0, 0),
@@ -209,53 +246,64 @@ function DayBook() {
 
     // Report states
     const [dayBookData, setDayBookData] = useState([]);
+    const [groupRows, setGroupRows] = useState([]);
+    const [productRows, setProductRows] = useState([]);
     const [selectedBranch, setSelectedBranch] = useState(null);
     const [selectedGroup, setSelectedGroup] = useState(null);
     const [groupSearch, setGroupSearch] = useState("");
     const [productSearch, setProductSearch] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const [showBranchChart, setShowBranchChart] = useState(false);
+    const loadSeq = useRef(0);
 
-    // Fetch Day Book Report
+    const reportError = (err) => {
+        return err.response?.data?.message ||
+            err.message ||
+            "Unable to generate Day Book Report.";
+    };
+
+    // Each level uses the same procedure with a different company and group id.
+    const fetchDayBookLevel = useCallback(async (from, to, compId = "0", prdId = "0") => {
+        const reqBody = {
+            FromDate: formatApiDate(from),
+            ToDate: formatApiDate(to),
+            PRDID: String(prdId ?? "0"),
+            COMPID: String(compId ?? "0")
+        };
+
+        console.log("Day Book Request:", reqBody);
+
+        const response = await getDayBookFirstPageDataAPI(
+            dbCode,
+            reqBody
+        );
+
+        console.log("Day Book Response:", response);
+
+        return extractRows(response);
+    }, [dbCode]);
+
+    // Branch wise report: PRDID 0, COMPID 0
     const fetchDayBook = useCallback(async (from, to) => {
+        const seq = ++loadSeq.current;
 
         try {
 
             setLoading(true);
             setError("");
             setDayBookData([]);
+            setGroupRows([]);
+            setProductRows([]);
             setSelectedBranch(null);
             setSelectedGroup(null);
             setGroupSearch("");
             setProductSearch("");
+            setShowBranchChart(false);
 
-            // API request body
-            const reqBody = {
-                FromDate: formatApiDate(from),
-                ToDate: formatApiDate(to),
-                PRDID: "0",
-                COMPID: "0"
-            };
+            const rows = await fetchDayBookLevel(from, to, "0", "0");
 
-            console.log("Day Book Request:", reqBody);
-
-            const response = await getDayBookFirstPageDataAPI(
-                dbCode,
-                reqBody
-            );
-
-            console.log("Day Book Response:", response);
-
-            // Extract API response
-            const result = response?.data ?? response;
-
-            const rows = Array.isArray(result)
-                ? result
-                : Array.isArray(result?.data)
-                    ? result.data
-                    : Array.isArray(result?.Data)
-                        ? result.Data
-                        : [];
+            if (seq !== loadSeq.current) return;
 
             setDayBookData(rows);
 
@@ -265,21 +313,20 @@ function DayBook() {
 
         } catch (err) {
 
-            console.error("Day Book API Error:", err);
+            if (seq !== loadSeq.current) return;
 
-            setError(
-                err.response?.data?.message ||
-                err.message ||
-                "Unable to generate Day Book Report."
-            );
+            console.error("Day Book API Error:", err);
+            setError(reportError(err));
 
         } finally {
 
-            setLoading(false);
+            if (seq === loadSeq.current) {
+                setLoading(false);
+            }
 
         }
 
-    }, [dbCode]);
+    }, [fetchDayBookLevel]);
 
     // Automatically generate today's report on page load
     useEffect(() => {
@@ -300,7 +347,7 @@ function DayBook() {
     );
 
     const productGroups = selectedBranch
-        ? buildGroups(selectedBranch.items)
+        ? buildGroups(groupRows)
         : [];
 
     const groupQuery = groupSearch.trim().toLowerCase();
@@ -309,8 +356,13 @@ function DayBook() {
     );
 
     const productQuery = productSearch.trim().toLowerCase();
-    const visibleProducts = (selectedGroup?.products || []).filter((product) =>
+    const products = selectedGroup ? buildProducts(productRows) : [];
+    const visibleProducts = products.filter((product) =>
         (product.PRDNAME || "").toLowerCase().includes(productQuery)
+    );
+    const productTotal = productRows.reduce(
+        (sum, row) => sum + (Number(row.AMOUNT) || 0),
+        0
     );
 
     const groupDonut = buildDonutGradient(
@@ -320,8 +372,13 @@ function DayBook() {
     const showTotal = !loading && !selectedBranch && branches.length > 0;
 
     const handleBack = () => {
+        loadSeq.current += 1;
+        setLoading(false);
+        setError("");
+
         if (selectedGroup) {
             setSelectedGroup(null);
+            setProductRows([]);
             setProductSearch("");
             window.scrollTo({ top: 0, behavior: "smooth" });
             return;
@@ -329,6 +386,7 @@ function DayBook() {
 
         if (selectedBranch) {
             setSelectedBranch(null);
+            setGroupRows([]);
             setGroupSearch("");
             window.scrollTo({ top: 0, behavior: "smooth" });
             return;
@@ -337,18 +395,84 @@ function DayBook() {
         navigate("/");
     };
 
-    const openBranch = (branch) => {
+    const openBranch = async (branch) => {
+        const seq = ++loadSeq.current;
+
         setSelectedBranch(branch);
         setSelectedGroup(null);
+        setGroupRows([]);
+        setProductRows([]);
         setGroupSearch("");
         setProductSearch("");
+        setError("");
+        setLoading(true);
         window.scrollTo({ top: 0, behavior: "smooth" });
+
+        try {
+            // Product group wise report: PRDID 0, COMPID of the branch
+            const rows = await fetchDayBookLevel(
+                fromDate,
+                toDate,
+                branch.COMPID,
+                "0"
+            );
+
+            if (seq !== loadSeq.current) return;
+
+            setGroupRows(rows);
+        } catch (err) {
+            if (seq !== loadSeq.current) return;
+
+            console.error("Day Book API Error:", err);
+            setError(reportError(err));
+        } finally {
+            if (seq === loadSeq.current) {
+                setLoading(false);
+            }
+        }
     };
 
-    const openGroup = (group) => {
+    const openGroup = async (group) => {
+        const seq = ++loadSeq.current;
+        const groupId = group.PGID == null || group.PGID === ""
+            ? "0"
+            : String(group.PGID);
+
         setSelectedGroup(group);
+        setProductRows([]);
         setProductSearch("");
+        setError("");
+        setLoading(true);
         window.scrollTo({ top: 0, behavior: "smooth" });
+
+        try {
+            // Product wise report: PRDID is the product group id
+            const rows = await fetchDayBookLevel(
+                fromDate,
+                toDate,
+                selectedBranch?.COMPID,
+                groupId
+            );
+
+            if (seq !== loadSeq.current) return;
+
+            // The procedure returns the group's products for this PRDID.
+            // If it returns none, use the branch rows already loaded for that group.
+            const groupLines = groupRows.filter(
+                (row) => String(row.PGID) === groupId
+            );
+
+            setProductRows(rows.length > 0 ? rows : groupLines);
+        } catch (err) {
+            if (seq !== loadSeq.current) return;
+
+            console.error("Day Book API Error:", err);
+            setError(reportError(err));
+        } finally {
+            if (seq === loadSeq.current) {
+                setLoading(false);
+            }
+        }
     };
 
     // Generate report for the selected dates
@@ -486,6 +610,15 @@ function DayBook() {
                                     : "Sales summary of each branch"}
                             </p>
                         </div>
+
+                        {branches.length > 0 && (
+                            <button
+                                type="button"
+                                className="daybook-chart-button"
+                                aria-label="Show branch sales chart"
+                                onClick={() => setShowBranchChart(true)}
+                            />
+                        )}
                     </div>
                 )}
 
@@ -542,7 +675,13 @@ function DayBook() {
                                 </span>
                                 <span className="daybook-inline-total">
                                     <span>Total</span>
-                                    <strong>₹ {formatAmount(selectedGroup.AMOUNT)}</strong>
+                                    <strong>
+                                        ₹ {formatAmount(
+                                            productRows.length
+                                                ? productTotal
+                                                : selectedGroup.AMOUNT
+                                        )}
+                                    </strong>
                                 </span>
                             </div>
                         </div>
@@ -683,6 +822,12 @@ function DayBook() {
                 )}
 
             </Container>
+
+            <DayBookChartModal
+                branches={branches}
+                show={showBranchChart}
+                onClose={() => setShowBranchChart(false)}
+            />
 
             {showTotal && (
                 <div className="daybook-total-bar">

@@ -1,0 +1,247 @@
+.daybook-chart-dialog {
+    max-width: 760px;
+}
+
+.daybook-chart-dialog .modal-content {
+    border: none;
+    border-radius: 22px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    box-shadow: 0 24px 70px rgba(15, 23, 42, 0.22);
+    animation: daybook-chart-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.daybook-chart-body {
+    padding: 22px;
+}
+
+.daybook-chart-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.daybook-chart-top h5 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.daybook-chart-top span {
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.daybook-chart-close {
+    width: 34px;
+    height: 34px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #334155;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+}
+
+.daybook-chart-close:hover {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #ffffff;
+}
+
+.daybook-chart-layout {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.daybook-chart-stage {
+    position: relative;
+    width: 240px;
+    height: 240px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+}
+
+.daybook-chart-stage::before {
+    content: "";
+    position: absolute;
+    inset: 16px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 58%, #f8fafc 100%);
+    box-shadow: 0 16px 34px rgba(15, 23, 42, 0.08);
+}
+
+.daybook-chart-svg {
+    position: relative;
+    z-index: 1;
+    width: 220px;
+    height: 220px;
+    overflow: visible;
+}
+
+.daybook-chart-track,
+.daybook-chart-slice {
+    fill: none;
+    stroke-width: 18;
+    transform: rotate(-90deg);
+    transform-origin: 60px 60px;
+}
+
+.daybook-chart-track {
+    stroke: #e8edf7;
+}
+
+.daybook-chart-slice {
+    cursor: pointer;
+    transition:
+        stroke-dasharray 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.2s ease;
+}
+
+.daybook-chart-svg.is-focused .daybook-chart-slice {
+    opacity: 0.28;
+}
+
+.daybook-chart-svg.is-focused .daybook-chart-slice.is-active {
+    opacity: 1;
+}
+
+.daybook-chart-center {
+    position: absolute;
+    z-index: 2;
+    width: 90px;
+    text-align: center;
+    pointer-events: none;
+    animation: daybook-chart-center 0.55s 0.2s both;
+}
+
+.daybook-chart-center strong,
+.daybook-chart-center span {
+    display: block;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.daybook-chart-legend {
+    flex: 1;
+    min-width: 0;
+    max-height: 280px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.daybook-chart-legend-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 8px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    animation: daybook-chart-row 0.4s both;
+}
+
+.daybook-chart-legend-row:hover,
+.daybook-chart-legend-row.is-active {
+    background: #f1f5f9;
+}
+
+.daybook-chart-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.daybook-chart-name {
+    flex: 1;
+    min-width: 0;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.daybook-chart-legend-row strong {
+    color: #0f172a;
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+@keyframes daybook-chart-pop {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes daybook-chart-center {
+    from {
+        opacity: 0;
+        transform: scale(0.86);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes daybook-chart-row {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .daybook-chart-layout {
+        flex-direction: column;
+    }
+
+    .daybook-chart-legend {
+        width: 100%;
+        max-height: 220px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .daybook-chart-dialog .modal-content,
+    .daybook-chart-center,
+    .daybook-chart-legend-row {
+        animation: none;
+    }
+
+    .daybook-chart-slice {
+        transition: none;
+    }
+}
