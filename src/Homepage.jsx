@@ -1,14 +1,13 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Container, Row, Col } from "react-bootstrap";
 
 import AppNavbar from "./components/Navbar";
 import WelcomeSection from "./components/WelcomeSection";
 import ReportCard from "./components/ReportCard";
 import DatabaseModal from "./components/DatabaseModal";
 
-import { Container, Row, Col } from "react-bootstrap";
-
 import "./Homepage.css";
-import { useNavigate } from "react-router-dom";
 
 const reports = [
     {
@@ -54,7 +53,6 @@ const reports = [
 ];
 
 const HomePage = () => {
-
     const [showModal, setShowModal] = useState(false);
     const [databaseCode, setDatabaseCode] = useState("");
     const navigate = useNavigate();
@@ -66,84 +64,75 @@ const HomePage = () => {
     };
 
     const handleReportClick = (report) => {
-        console.log("Selected Report:", report.name);
-        console.log("Database Code:", databaseCode);
-        navigate(`${report.path}`, { state: { reportName: report.name, dbCode: databaseCode } });
-        // Report navigation can be added here.
+        navigate(`${report.path}`, {
+            state: { reportName: report.name, dbCode: databaseCode }
+        });
     };
 
     useEffect(() => {
         const storedDbCode = localStorage.getItem("dbCode");
         if (storedDbCode) {
             setDatabaseCode(JSON.parse(storedDbCode));
-        }
-        else {
+        } else {
             setShowModal(true);
         }
-    },[]);
-
+    }, []);
 
     return (
         <div className="home-container">
-
-            <AppNavbar />
+            <AppNavbar
+                databaseCode={databaseCode}
+                onSwitchDatabase={() => setShowModal(true)}
+            />
 
             <main className="home-main">
-
-                <Container fluid>
-
+                <Container fluid className="home-content-wrapper">
                     <WelcomeSection />
 
                     <section className="reports-section">
-
                         <div className="reports-heading">
-
                             <div>
                                 <h4>Explore Reports</h4>
-
-                                <p>
-                                    Select a report to view its details.
-                                </p>
+                                <p>Select a report to view its details and analytics.</p>
                             </div>
 
-                            <span className="report-count">
-                                {reports.length} Reports Available
-                            </span>
+                            <div className="reports-meta">
+                                {databaseCode && (
+                                    <button
+                                        type="button"
+                                        className="db-status-badge"
+                                        onClick={() => setShowModal(true)}
+                                        title="Click to switch database"
+                                    >
+                                        <span className="db-status-dot" />
+                                        DB: <strong>{databaseCode}</strong>
+                                    </button>
+                                )}
 
+                                <span className="report-count">
+                                    {reports.length} Reports Available
+                                </span>
+                            </div>
                         </div>
 
                         <Row className="g-4">
-
                             {reports.map((report) => (
-
-                                <Col
-                                    key={report.name}
-                                    xs={12}
-                                    sm={6}
-                                    lg={3}
-                                >
-
+                                <Col key={report.name} xs={12} sm={6} lg={3}>
                                     <ReportCard
                                         report={report}
-                                        onClick={() =>
-                                            handleReportClick(report)
-                                        }
+                                        onClick={() => handleReportClick(report)}
                                     />
-
                                 </Col>
-
                             ))}
-
                         </Row>
-
                     </section>
-
                 </Container>
-
             </main>
 
             <footer className="home-footer">
-                ERP_Reports © {new Date().getFullYear()}
+                <span>
+                    <strong>ERP_Reports</strong> © {new Date().getFullYear()}
+                </span>
                 <span>Business Reporting Portal</span>
             </footer>
 
@@ -151,7 +140,6 @@ const HomePage = () => {
                 show={showModal}
                 onContinue={handleDatabaseContinue}
             />
-
         </div>
     );
 };
