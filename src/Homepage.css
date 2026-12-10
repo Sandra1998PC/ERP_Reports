@@ -46,11 +46,10 @@ body:has(.modal.show) .home-container {
 
 /* Navbar */
 .erp-navbar {
-    height: 74px;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--border-subtle);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    height: 76px;
+    background: linear-gradient(120deg, #ffffff 0%, #eef2ff 100%) !important;
+    border-bottom: 1px solid var(--primary-border);
+    box-shadow: 0 8px 24px rgba(67, 56, 202, 0.06);
     position: sticky;
     top: 0;
     z-index: 1020;
@@ -98,12 +97,17 @@ body:has(.modal.show) .home-container {
     display: flex;
     align-items: center;
     gap: 10px;
+    padding: 5px 14px 5px 5px;
+    background: #ffffff;
+    border: 1px solid var(--primary-border);
+    border-radius: 999px;
+    box-shadow: var(--shadow-sm);
 }
 
 .user-avatar {
-    color: var(--primary);
-    background: var(--primary-soft);
-    padding: 8px;
+    color: #ffffff;
+    background: linear-gradient(135deg, #4f46e5 0%, var(--primary) 100%);
+    padding: 6px;
     border-radius: 50%;
     display: flex;
 }
@@ -408,13 +412,39 @@ body:has(.modal.show) .home-container {
 /* Footer */
 .home-footer {
     padding: 18px clamp(16px, 4vw, 40px);
-    background: var(--bg-surface);
-    border-top: 1px solid var(--border-subtle);
+    background: linear-gradient(120deg, #ffffff 0%, #eef2ff 55%, #e0e7ff 100%);
+    border-top: 1px solid var(--primary-border);
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
     font-size: 13px;
-    color: var(--text-muted);
+    color: var(--text-secondary);
+}
+
+.footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.footer-brand strong {
+    color: var(--text-main);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.footer-tagline {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    background: #ffffff;
+    border: 1px solid var(--primary-border);
+    border-radius: 999px;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
 }
 
 /* Responsive Breakpoints */

@@ -130,10 +130,11 @@ const HomePage = () => {
             </main>
 
             <footer className="home-footer">
-                <span>
-                    <strong>ERP_Reports</strong> © {new Date().getFullYear()}
+                <span className="footer-brand">
+                    <strong>ERP_Reports</strong>
+                    <span>© {new Date().getFullYear()}</span>
                 </span>
-                <span>Business Reporting Portal</span>
+                <span className="footer-tagline">Business Reporting Portal</span>
             </footer>
 
             <DatabaseModal

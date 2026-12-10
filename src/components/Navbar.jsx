@@ -4,7 +4,7 @@ import { ChartNoAxesCombined, UserCircle } from "lucide-react";
 const AppNavbar = () => {
     return (
         <Navbar className="erp-navbar">
-            <Container fluid className="px-4 px-lg-5">
+            <Container fluid className="home-content-wrapper">
 
                 <Navbar.Brand className="d-flex align-items-center gap-3">
 
