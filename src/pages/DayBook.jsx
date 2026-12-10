@@ -25,14 +25,14 @@ import "./DayBook.css";
 import { getDayBookFirstPageDataAPI } from "../services/allAPIs";
 
 const CHART_COLORS = [
+    "#4338ca",
+    "#6366f1",
     "#818cf8",
-    "#38bdf8",
-    "#fb923c",
-    "#f472b6",
-    "#34d399",
-    "#facc15",
-    "#a78bfa",
-    "#f87171"
+    "#312e81",
+    "#4f46e5",
+    "#a5b4fc",
+    "#3730a3",
+    "#c7d2fe"
 ];
 
 const getToday = () => {
@@ -499,19 +499,20 @@ function DayBook() {
                                 <h5>Product Group Wise Report</h5>
                             </div>
 
-                            {productGroups.length > 0 && (
+                            {/* {productGroups.length > 0 && (
                                 <div
                                     className="daybook-donut"
                                     style={{ background: groupDonut }}
                                     aria-hidden="true"
                                 />
-                            )}
+                            )} */}
                         </div>
 
                         <div className="daybook-context">
                             <h6>{selectedBranch.COMPNAME}</h6>
                             <span className="daybook-inline-total">
-                                Total: {formatAmount(selectedBranch.AMOUNT)}
+                                <span>Total</span>
+                                <strong>₹ {formatAmount(selectedBranch.AMOUNT)}</strong>
                             </span>
                         </div>
 
@@ -543,7 +544,8 @@ function DayBook() {
                                     {selectedGroup.PGNAME}
                                 </span>
                                 <span className="daybook-inline-total">
-                                    Total: {formatAmount(selectedGroup.AMOUNT)}
+                                    <span>Total</span>
+                                    <strong>₹ {formatAmount(selectedGroup.AMOUNT)}</strong>
                                 </span>
                             </div>
                         </div>
@@ -627,7 +629,12 @@ function DayBook() {
                                         >
                                             <td>{group.PGNAME}</td>
                                             <td>{formatQty(group.QTY)}</td>
-                                            <td>₹ {formatAmount(group.AMOUNT)}</td>
+                                            <td>
+                                                <span className="daybook-amount-cell">
+                                                    <span>₹ {formatAmount(group.AMOUNT)}</span>
+                                                    <ChevronRight size={16} />
+                                                </span>
+                                            </td>
                                         </tr>
                                     ))}
 
