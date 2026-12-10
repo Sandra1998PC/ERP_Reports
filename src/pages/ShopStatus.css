@@ -221,38 +221,99 @@
     line-height: 1.3;
 }
 
-.shop-card-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
-    color: #ffffff;
+.shop-card-marks {
     display: flex;
     align-items: center;
-    justify-content: center;
+    gap: 10px;
     flex-shrink: 0;
-    box-shadow: 0 10px 18px rgba(67, 56, 202, 0.24);
 }
 
-.shop-card-arrow {
-    width: 34px;
-    height: 34px;
+.shop-card-donut {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: conic-gradient(
+        #f43f5e 0 26%,
+        #fb923c 26% 54%,
+        #3b82f6 54% 80%,
+        #e5e7eb 80% 100%
+    );
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.shop-card-donut:hover {
+    transform: scale(1.08);
+}
+
+.shop-card-donut:focus-visible {
+    outline: 2px solid #4338ca;
+    outline-offset: 3px;
+}
+
+.shop-card-donut::after {
+    content: "";
+    position: absolute;
+    inset: 10px;
     border-radius: 50%;
     background: #ffffff;
-    border: 1px solid #c7d2fe;
-    color: #4338ca;
+}
+
+.shop-card-share {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+    color: #ffffff;
+    cursor: pointer;
+    box-shadow:
+        0 8px 16px rgba(15, 23, 42, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
-.shop-status-card:hover .shop-card-arrow {
-    background: #4338ca;
-    border-color: #4338ca;
-    color: #ffffff;
+.shop-card-share::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1px solid rgba(15, 23, 42, 0.08);
 }
+
+.shop-card-share:hover,
+.shop-card-share:focus-visible {
+    transform: translateY(-2px);
+    background: linear-gradient(160deg, #4f46e5 0%, #4338ca 100%);
+    box-shadow:
+        0 12px 22px rgba(67, 56, 202, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.shop-card-share:hover .shop-card-turn,
+.shop-card-share:focus-visible .shop-card-turn {
+    transform: translate(2px, 2px);
+}
+
+.shop-card-share:focus-visible {
+    outline: 2px solid #4338ca;
+    outline-offset: 4px;
+}
+
+.shop-card-turn {
+    color: currentColor;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
 
 /* Financial details */
 

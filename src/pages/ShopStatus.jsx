@@ -15,12 +15,13 @@ import {
 
 import {
     ArrowLeft,
-    ChartPie,
     CalendarDays,
-    ChevronRight,
+    CornerDownRight,
     RefreshCw
 } from "lucide-react";
 import ReportDatePicker from "../components/ReportDatePicker";
+import ShopChartModal from "../components/ShopChartModal";
+import ShopShareSheet from "../components/ShopShareSheet";
 
 import "./ShopStatus.css";
 import { getShopStatusAPI } from "../services/allAPIs";
@@ -56,6 +57,26 @@ const formatCurrency = (value) => {
     }).format(Number(value) || 0);
 };
 
+const formatShareAmount = (value) => {
+    const amount = Number(value);
+    return Number.isFinite(amount) ? amount.toFixed(1) : "0.0";
+};
+
+const buildShareMessage = (shop) => {
+    const branchName = shop?.COMPNAME || "";
+
+    return `Hello Sir/Madam,
+Report Branch Name is ${branchName} 
+CashIn ${formatShareAmount(shop?.CASHIN)}
+CashOut ${formatShareAmount(shop?.CASHOUT)}
+Cash Balance ${formatShareAmount(shop?.BALANCE)}
+Sales ${formatShareAmount(shop?.SALES)}
+Sales Order ${formatShareAmount(shop?.SALESORDER)}
+
+
+Thank You.`;
+};
+
 function ShopStatus() {
 
     const location = useLocation();
@@ -77,6 +98,8 @@ function ShopStatus() {
     const [shopData, setShopData] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const [chartShop, setChartShop] = useState(null);
+    const [shareTarget, setShareTarget] = useState(null);
 
     // Fetch Shop Status Report
     const fetchShopStatus = useCallback(async (from, to) => {
@@ -86,6 +109,7 @@ function ShopStatus() {
             setLoading(true);
             setError("");
             setShopData([]);
+            setChartShop(null);
 
             const reqBody = {
                 "FromDate": from,
@@ -179,6 +203,29 @@ function ShopStatus() {
 
         setError("");
         fetchShopStatus(nextFromDate, toDate);
+    };
+
+    const shareShop = async (event, shop) => {
+        event.stopPropagation();
+
+        const message = buildShareMessage(shop);
+        const payload = {
+            title: `Shop Status - ${shop.COMPNAME || "Branch"}`,
+            text: message
+        };
+
+        if (navigator.share && (!navigator.canShare || navigator.canShare(payload))) {
+            try {
+                await navigator.share(payload);
+                return;
+            } catch (err) {
+                if (err?.name === "AbortError") {
+                    return;
+                }
+            }
+        }
+
+        setShareTarget(shop);
     };
 
     const handleToDate = (date) => {
@@ -397,17 +444,33 @@ function ShopStatus() {
                                         {/* Shop Name and Icon */}
                                         <div className="shop-card-header">
 
-                                            <div className="shop-card-icon">
-                                                <ChartPie size={22} />
-                                            </div>
-
                                             <div className="shop-card-title">
                                                 <h5>{shop.COMPNAME}</h5>
                                             </div>
 
-                                            <span className="shop-card-arrow" aria-hidden="true">
-                                                <ChevronRight size={18} />
-                                            </span>
+                                            <div className="shop-card-marks">
+                                                <button
+                                                    type="button"
+                                                    className="shop-card-donut"
+                                                    aria-label={`Show chart for ${shop.COMPNAME}`}
+                                                    onClick={(event) => {
+                                                        event.stopPropagation();
+                                                        setChartShop(shop);
+                                                    }}
+                                                />
+                                                <button
+                                                    type="button"
+                                                    className="shop-card-share"
+                                                    aria-label={`Share ${shop.COMPNAME}`}
+                                                    onClick={(event) => shareShop(event, shop)}
+                                                >
+                                                    <CornerDownRight
+                                                        className="shop-card-turn"
+                                                        size={20}
+                                                        strokeWidth={2.6}
+                                                    />
+                                                </button>
+                                            </div>
 
                                         </div>
 
@@ -450,6 +513,19 @@ function ShopStatus() {
                 )}
 
             </Container>
+
+            <ShopChartModal
+                shop={chartShop}
+                show={Boolean(chartShop)}
+                onClose={() => setChartShop(null)}
+            />
+
+            <ShopShareSheet
+                shop={shareTarget}
+                message={shareTarget ? buildShareMessage(shareTarget) : ""}
+                show={Boolean(shareTarget)}
+                onClose={() => setShareTarget(null)}
+            />
 
         </div>
     );
