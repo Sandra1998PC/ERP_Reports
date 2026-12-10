@@ -350,6 +350,11 @@ function DayBook() {
         ? buildGroups(groupRows)
         : [];
 
+    const groupTotal = groupRows.reduce(
+        (sum, row) => sum + (Number(row.AMOUNT) || 0),
+        0
+    );
+
     const groupQuery = groupSearch.trim().toLowerCase();
     const visibleGroups = productGroups.filter((group) =>
         group.PGNAME.toLowerCase().includes(groupQuery)
@@ -642,7 +647,11 @@ function DayBook() {
                             <h6>{selectedBranch.COMPNAME}</h6>
                             <span className="daybook-inline-total">
                                 <span>Total</span>
-                                <strong>₹ {formatAmount(selectedBranch.AMOUNT)}</strong>
+                                <strong>
+                                    ₹ {formatAmount(
+                                        loading ? selectedBranch.AMOUNT : groupTotal
+                                    )}
+                                </strong>
                             </span>
                         </div>
 
