@@ -24,17 +24,6 @@ import DayBookChartModal from "../components/DayBookChartModal";
 import "./DayBook.css";
 import { getDayBookFirstPageDataAPI } from "../services/allAPIs";
 
-const CHART_COLORS = [
-    "#4338ca",
-    "#6366f1",
-    "#818cf8",
-    "#312e81",
-    "#4f46e5",
-    "#a5b4fc",
-    "#3730a3",
-    "#c7d2fe"
-];
-
 const getToday = () => {
     const today = new Date();
     const year = today.getFullYear();
@@ -203,30 +192,6 @@ const extractRows = (response) => {
     return [];
 };
 
-const buildDonutGradient = (branches) => {
-    const total = branches.reduce(
-        (sum, branch) => sum + Math.max(Number(branch.AMOUNT) || 0, 0),
-        0
-    );
-
-    if (total <= 0) {
-        return "conic-gradient(#e2e8f0 0% 100%)";
-    }
-
-    let cursor = 0;
-
-    const stops = branches.map((branch, index) => {
-        const share = (Math.max(Number(branch.AMOUNT) || 0, 0) / total) * 100;
-        const start = cursor;
-        cursor += share;
-        const color = CHART_COLORS[index % CHART_COLORS.length];
-
-        return `${color} ${start}% ${cursor}%`;
-    });
-
-    return `conic-gradient(${stops.join(", ")})`;
-};
-
 function DayBook() {
 
     const location = useLocation();
@@ -254,7 +219,7 @@ function DayBook() {
     const [productSearch, setProductSearch] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
-    const [showBranchChart, setShowBranchChart] = useState(false);
+    const [chartView, setChartView] = useState(null);
     const loadSeq = useRef(0);
 
     const reportError = (err) => {
@@ -299,7 +264,7 @@ function DayBook() {
             setSelectedGroup(null);
             setGroupSearch("");
             setProductSearch("");
-            setShowBranchChart(false);
+            setChartView(null);
 
             const rows = await fetchDayBookLevel(from, to, "0", "0");
 
@@ -370,16 +335,13 @@ function DayBook() {
         0
     );
 
-    const groupDonut = buildDonutGradient(
-        productGroups.map(() => ({ AMOUNT: 1 }))
-    );
-
     const showTotal = !loading && !selectedBranch && branches.length > 0;
 
     const handleBack = () => {
         loadSeq.current += 1;
         setLoading(false);
         setError("");
+        setChartView(null);
 
         if (selectedGroup) {
             setSelectedGroup(null);
@@ -410,6 +372,7 @@ function DayBook() {
         setGroupSearch("");
         setProductSearch("");
         setError("");
+        setChartView(null);
         setLoading(true);
         window.scrollTo({ top: 0, behavior: "smooth" });
 
@@ -447,6 +410,7 @@ function DayBook() {
         setProductRows([]);
         setProductSearch("");
         setError("");
+        setChartView(null);
         setLoading(true);
         window.scrollTo({ top: 0, behavior: "smooth" });
 
@@ -621,7 +585,7 @@ function DayBook() {
                                 type="button"
                                 className="daybook-chart-button"
                                 aria-label="Show branch sales chart"
-                                onClick={() => setShowBranchChart(true)}
+                                onClick={() => setChartView("branch")}
                             />
                         )}
                     </div>
@@ -634,13 +598,14 @@ function DayBook() {
                                 <h5>Product Group Wise Report</h5>
                             </div>
 
-                            {/* {productGroups.length > 0 && (
-                                <div
-                                    className="daybook-donut"
-                                    style={{ background: groupDonut }}
-                                    aria-hidden="true"
+                            {productGroups.length > 0 && (
+                                <button
+                                    type="button"
+                                    className="daybook-chart-button"
+                                    aria-label="Show product group sales chart"
+                                    onClick={() => setChartView("group")}
                                 />
-                            )} */}
+                            )}
                         </div>
 
                         <div className="daybook-context">
@@ -833,9 +798,36 @@ function DayBook() {
             </Container>
 
             <DayBookChartModal
-                branches={branches}
-                show={showBranchChart}
-                onClose={() => setShowBranchChart(false)}
+                items={
+                    chartView === "group"
+                        ? productGroups.map((group, index) => ({
+                            id: group.PGID ?? group.PGNAME ?? index,
+                            name: group.PGNAME,
+                            amount: group.AMOUNT
+                        }))
+                        : branches.map((branch, index) => ({
+                            id: branch.COMPID ?? index,
+                            name: branch.COMPNAME,
+                            amount: branch.AMOUNT
+                        }))
+                }
+                show={chartView != null}
+                title={
+                    chartView === "group"
+                        ? "Product Group Wise Report"
+                        : "Branch Wise Report"
+                }
+                subtitle={
+                    chartView === "group"
+                        ? "Share of product group sales"
+                        : "Share of branch sales"
+                }
+                chartLabel={
+                    chartView === "group"
+                        ? "Product group sales pie chart"
+                        : "Branch wise sales pie chart"
+                }
+                onClose={() => setChartView(null)}
             />
 
             {showTotal && (

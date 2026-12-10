@@ -30,13 +30,13 @@ const formatAmount = (value) => {
     }).format(Number(value) || 0);
 };
 
-const buildChart = (branches) => {
-    const rows = (branches || []).map((branch, index) => {
-        const amount = Math.max(Number(branch.AMOUNT) || 0, 0);
+const buildChart = (items) => {
+    const rows = (items || []).map((item, index) => {
+        const amount = Math.max(Number(item.amount) || 0, 0);
 
         return {
-            id: branch.COMPID ?? index,
-            name: branch.COMPNAME || "Branch",
+            id: item.id ?? index,
+            name: item.name || "Item",
             amount,
             color: COLORS[index % COLORS.length]
         };
@@ -65,16 +65,29 @@ const buildChart = (branches) => {
     return { total, rows: arcs };
 };
 
-function DayBookChartModal({ branches, show, onClose }) {
-    const [displayedBranches, setDisplayedBranches] = useState(branches);
+function DayBookChartModal({
+    items,
+    show,
+    onClose,
+    title = "Branch Wise Report",
+    subtitle = "Share of branch sales",
+    chartLabel = "Sales pie chart"
+}) {
+    const [displayedItems, setDisplayedItems] = useState(items);
+    const [displayedTitle, setDisplayedTitle] = useState(title);
+    const [displayedSubtitle, setDisplayedSubtitle] = useState(subtitle);
+    const [displayedLabel, setDisplayedLabel] = useState(chartLabel);
     const [drawn, setDrawn] = useState(false);
     const [activeId, setActiveId] = useState(null);
 
     useEffect(() => {
-        if (branches?.length) {
-            setDisplayedBranches(branches);
-        }
-    }, [branches]);
+        if (!show || !items?.length) return;
+
+        setDisplayedItems(items);
+        setDisplayedTitle(title);
+        setDisplayedSubtitle(subtitle);
+        setDisplayedLabel(chartLabel);
+    }, [show, items, title, subtitle, chartLabel]);
 
     useEffect(() => {
         if (!show) {
@@ -102,9 +115,9 @@ function DayBookChartModal({ branches, show, onClose }) {
             cancelAnimationFrame(outerFrame);
             cancelAnimationFrame(innerFrame);
         };
-    }, [show, branches]);
+    }, [show, items]);
 
-    const chart = buildChart(displayedBranches);
+    const chart = buildChart(displayedItems);
     const visibleSlices = chart.rows.filter((row) => row.length > 0);
 
     return (
@@ -117,8 +130,8 @@ function DayBookChartModal({ branches, show, onClose }) {
             <Modal.Body className={`daybook-chart-body${drawn ? " is-drawn" : ""}`}>
                 <div className="daybook-chart-top">
                     <div>
-                        <h5>Branch Wise Report</h5>
-                        <span>Share of branch sales</span>
+                        <h5>{displayedTitle}</h5>
+                        <span>{displayedSubtitle}</span>
                     </div>
                     <button
                         type="button"
@@ -136,7 +149,7 @@ function DayBookChartModal({ branches, show, onClose }) {
                             className={`daybook-chart-svg${activeId != null ? " is-focused" : ""}`}
                             viewBox="0 0 120 120"
                             role="img"
-                            aria-label="Branch wise sales pie chart"
+                            aria-label={displayedLabel}
                         >
                             <circle className="daybook-chart-track" cx="60" cy="60" r={RADIUS} />
                             {visibleSlices.map((row) => (
