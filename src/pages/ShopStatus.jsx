@@ -17,6 +17,7 @@ import {
     ArrowLeft,
     ChartPie,
     CalendarDays,
+    ChevronRight,
     RefreshCw
 } from "lucide-react";
 import DatePicker from "react-datepicker";
@@ -373,16 +374,17 @@ function ShopStatus() {
                                         {/* Shop Name and Icon */}
                                         <div className="shop-card-header">
 
-                                            <div className="shop-card-title">
-                                                <h5>{shop.COMPNAME}</h5>
-                                                {/* <span>
-                                                    Shop Code: {shop.COMPCODE}
-                                                </span> */}
+                                            <div className="shop-card-icon">
+                                                <ChartPie size={22} />
                                             </div>
 
-                                            <div className="shop-card-icon">
-                                                <ChartPie size={25} />
+                                            <div className="shop-card-title">
+                                                <h5>{shop.COMPNAME}</h5>
                                             </div>
+
+                                            <span className="shop-card-arrow" aria-hidden="true">
+                                                <ChevronRight size={18} />
+                                            </span>
 
                                         </div>
 
@@ -392,7 +394,7 @@ function ShopStatus() {
                                             {reportFields.map((field) => (
 
                                                 <div
-                                                    className="shop-financial-row"
+                                                    className={`shop-financial-row${field.key === "BALANCE" ? " is-highlight" : ""}`}
                                                     key={field.key}
                                                 >
 
