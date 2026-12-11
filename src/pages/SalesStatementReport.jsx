@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Alert, Card, Col, Container, Form, Row, Spinner } from "react-bootstrap";
-import { ArrowLeft, CalendarDays, Printer, Search } from "lucide-react";
+import { ArrowLeft, CalendarDays, CornerDownRight, Printer, Search } from "lucide-react";
+import ShopShareSheet from "../components/ShopShareSheet";
 import ReportDatePicker from "../components/ReportDatePicker";
 import { getSalesStatementReportDataAPI } from "../services/allAPIs";
 import "./SalesStatementReport.css";
@@ -48,6 +49,23 @@ const formatAmount = (value) => {
     }).format(Number(value) || 0);
 };
 
+const formatShareAmount = (value) => {
+    const amount = Number(value);
+    return Number.isFinite(amount) ? amount.toFixed(2) : "0.00";
+};
+
+const buildShareMessage = (row, branchName) => {
+    return `Hello Sir/Madam,
+Branch Name ${branchName} 
+BillNo: ${row?.SABILLNO || ""}
+BillDate: ${row?.TRANSDATE || ""}
+PartyName ${row?.PARTYNAME?.trim() || ""}
+Amount ${formatShareAmount(row?.AMOUNT)}
+
+
+Thank You.`;
+};
+
 const extractRows = (response) => {
     const result = response?.data ?? response;
 
@@ -74,6 +92,7 @@ function SalesStatementReport() {
     const [search, setSearch] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const [shareTarget, setShareTarget] = useState(null);
     const toDatePickerRef = useRef(null);
     const loadSeq = useRef(0);
 
@@ -198,6 +217,27 @@ function SalesStatementReport() {
                 dbCode
             }
         });
+    };
+
+    const shareBill = async (row) => {
+        const message = buildShareMessage(row, shopName);
+        const payload = {
+            title: `Sales Statement - ${row.SABILLNO || shopName || "Bill"}`,
+            text: message
+        };
+
+        if (navigator.share && (!navigator.canShare || navigator.canShare(payload))) {
+            try {
+                await navigator.share(payload);
+                return;
+            } catch (err) {
+                if (err?.name === "AbortError") {
+                    return;
+                }
+            }
+        }
+
+        setShareTarget(row);
     };
 
     const handlePrint = () => {
@@ -342,9 +382,23 @@ function SalesStatementReport() {
                                     <strong>{row.SABILLNO || "—"}</strong>
                                     <span>{row.PARTYNAME?.trim() || "—"}</span>
                                 </div>
-                                <div className="sales-bill-side">
-                                    <strong>₹ {formatAmount(row.AMOUNT)}</strong>
-                                    <span>{row.TRANSDATE || "—"}</span>
+                                <div className="sales-bill-actions">
+                                    <div className="sales-bill-side">
+                                        <strong>₹ {formatAmount(row.AMOUNT)}</strong>
+                                        <span>{row.TRANSDATE || "—"}</span>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        className="sales-bill-share"
+                                        aria-label={`Share ${row.SABILLNO || "bill"}`}
+                                        onClick={() => shareBill(row)}
+                                    >
+                                        <CornerDownRight
+                                            className="sales-bill-turn"
+                                            size={18}
+                                            strokeWidth={2.6}
+                                        />
+                                    </button>
                                 </div>
                             </article>
                         ))}
@@ -410,6 +464,17 @@ function SalesStatementReport() {
                     </tbody>
                 </table>
             </section>
+
+            <ShopShareSheet
+                shop={shareTarget ? { COMPNAME: shareTarget.SABILLNO || shopName } : null}
+                message={shareTarget ? buildShareMessage(shareTarget, shopName) : ""}
+                heading={shareTarget ? `Share ${shareTarget.SABILLNO || "bill"}` : ""}
+                subject={shareTarget
+                    ? `Sales Statement - ${shareTarget.SABILLNO || shopName || "Bill"}`
+                    : ""}
+                show={Boolean(shareTarget)}
+                onClose={() => setShareTarget(null)}
+            />
         </div>
     );
 }

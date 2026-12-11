@@ -36,19 +36,25 @@ const copyMessage = async (message) => {
     }
 };
 
-function ShopShareSheet({ shop, message, show, onClose }) {
+function ShopShareSheet({ shop, message, show, onClose, subject, heading }) {
     const [displayedShop, setDisplayedShop] = useState(shop);
     const [displayedMessage, setDisplayedMessage] = useState(message);
+    const [displayedSubject, setDisplayedSubject] = useState(subject);
+    const [displayedHeading, setDisplayedHeading] = useState(heading);
     const [copyState, setCopyState] = useState("idle");
 
     useEffect(() => {
         if (shop) {
             setDisplayedShop(shop);
             setDisplayedMessage(message);
+            setDisplayedSubject(subject);
+            setDisplayedHeading(heading);
         }
-    }, [shop, message]);
+    }, [shop, message, subject, heading]);
 
     const branchName = displayedShop?.COMPNAME || "Branch";
+    const shareHeading = displayedHeading || `Share ${branchName}`;
+    const mailSubject = displayedSubject || `Shop Status - ${branchName}`;
 
     const handleCopy = async () => {
         try {
@@ -75,15 +81,15 @@ function ShopShareSheet({ shop, message, show, onClose }) {
     };
 
     const openEmail = () => {
-        const subject = encodeURIComponent(`Shop Status - ${branchName}`);
+        const mailSubjectText = encodeURIComponent(mailSubject);
         const body = encodeURIComponent(displayedMessage);
-        window.location.href = `mailto:?subject=${subject}&body=${body}`;
+        window.location.href = `mailto:?subject=${mailSubjectText}&body=${body}`;
     };
 
     const openGmail = () => {
-        const subject = encodeURIComponent(`Shop Status - ${branchName}`);
+        const mailSubjectText = encodeURIComponent(mailSubject);
         const body = encodeURIComponent(displayedMessage);
-        const url = `https://mail.google.com/mail/?view=cm&fs=1&su=${subject}&body=${body}`;
+        const url = `https://mail.google.com/mail/?view=cm&fs=1&su=${mailSubjectText}&body=${body}`;
         window.open(url, "_blank", "noopener,noreferrer");
     };
 
@@ -99,7 +105,7 @@ function ShopShareSheet({ shop, message, show, onClose }) {
 
                 <div className="shop-share-top">
                     <div>
-                        <h5>Share {branchName}</h5>
+                        <h5>{shareHeading}</h5>
                         <span>Send this report from your apps</span>
                     </div>
 
