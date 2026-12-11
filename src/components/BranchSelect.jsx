@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Alert, Container, Spinner } from "react-bootstrap";
-import { ArrowLeft, ArrowUpRight, Search, Store } from "lucide-react";
+import { ArrowLeft, ChevronRight, Search } from "lucide-react";
 import { getShopsDataAPI } from "../services/allAPIs";
 import "./BranchSelect.css";
 
@@ -129,13 +129,11 @@ function BranchSelect({
             </div>
 
             <Container fluid className="branch-select-content px-3 px-lg-5">
-                <div className="branch-select-toolbar">
-                    <div className="branch-select-heading">
-                        <h5>Branches</h5>
-                        <p>Choose a branch to open this report.</p>
-                    </div>
+                <div className="branch-board">
+                    <aside className="branch-board-side">
+                        <h5>Select a branch</h5>
+                        <p>The report opens for the branch you choose.</p>
 
-                    <div className="branch-select-tools">
                         <label className="branch-select-search">
                             <Search size={18} />
                             <input
@@ -154,8 +152,7 @@ function BranchSelect({
                                     : `${shops.length} ${shops.length === 1 ? "branch" : "branches"}`}
                             </span>
                         )}
-                    </div>
-                </div>
+                    </aside>
 
                 {loading && (
                     <div className="branch-select-loading">
@@ -177,35 +174,27 @@ function BranchSelect({
                 )}
 
                 {!loading && visibleShops.length > 0 && (
-                    <div className="branch-select-grid">
+                    <div className="branch-board-list">
                         {visibleShops.map((shop) => (
                             <button
                                 type="button"
                                 key={shop.SHOPID ?? shop.SHOPCODE ?? shop.SHOPNAME}
-                                className="branch-tile"
+                                className="branch-line"
                                 onClick={() => openShop(shop)}
                             >
-                                <span className="branch-tile-top">
-                                    <span className="branch-tile-icon">
-                                        <Store size={20} strokeWidth={1.8} />
-                                    </span>
-                                    <span className="branch-tile-arrow">
-                                        <ArrowUpRight size={18} />
-                                    </span>
+                                <span className="branch-line-code">
+                                    {shop.SHOPCODE || shop.SHOPID}
                                 </span>
-
-                                <span className="branch-tile-name">
-                                    {shop.SHOPNAME}
+                                <span className="branch-line-copy">
+                                    <strong>{shop.SHOPNAME}</strong>
+                                    {shop.SHOPALIAS && <em>{shop.SHOPALIAS}</em>}
                                 </span>
-
-                                <span className="branch-tile-meta">
-                                    {shop.SHOPALIAS && <span>{shop.SHOPALIAS}</span>}
-                                    {shop.SHOPCODE && <span>Code {shop.SHOPCODE}</span>}
-                                </span>
+                                <ChevronRight size={18} />
                             </button>
                         ))}
                     </div>
                 )}
+                </div>
             </Container>
         </div>
     );
