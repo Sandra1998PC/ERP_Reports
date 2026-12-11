@@ -16,7 +16,7 @@ import {
 import {
     ArrowLeft,
     CalendarDays,
-    ChartBar,
+    ChartPie,
     CornerDownRight,
     RefreshCw
 } from "lucide-react";
@@ -453,13 +453,13 @@ function ShopStatus() {
                                                 <button
                                                     type="button"
                                                     className="shop-card-chart"
-                                                    aria-label={`Show chart for ${shop.COMPNAME}`}
+                                                    aria-label={`Show pie chart for ${shop.COMPNAME}`}
                                                     onClick={(event) => {
                                                         event.stopPropagation();
                                                         setChartShop(shop);
                                                     }}
                                                 >
-                                                    <ChartBar size={18} strokeWidth={2.4} />
+                                                    <ChartPie size={18} strokeWidth={2.4} />
                                                 </button>
                                                 <button
                                                     type="button"
