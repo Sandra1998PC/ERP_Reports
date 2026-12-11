@@ -18,9 +18,6 @@ const COLORS = [
     "#e11d48"
 ];
 
-const RADIUS = 42;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-
 const formatAmount = (value) => {
     return new Intl.NumberFormat("en-IN", {
         style: "currency",
@@ -31,38 +28,19 @@ const formatAmount = (value) => {
 };
 
 const buildChart = (items) => {
-    const rows = (items || []).map((item, index) => {
-        const amount = Math.max(Number(item.amount) || 0, 0);
+    const rows = (items || []).map((item, index) => ({
+        id: item.id ?? index,
+        name: item.name || "Item",
+        amount: Math.max(Number(item.amount) || 0, 0),
+        color: COLORS[index % COLORS.length]
+    }));
 
-        return {
-            id: item.id ?? index,
-            name: item.name || "Item",
-            amount,
-            color: COLORS[index % COLORS.length]
-        };
-    });
+    const max = rows.reduce((highest, row) => Math.max(highest, row.amount), 0);
 
-    const total = rows.reduce((sum, row) => sum + row.amount, 0);
-    const activeCount = rows.filter((row) => row.amount > 0).length;
-    const gap = activeCount > 1 ? 2.4 : 0;
-    let cursor = 0;
-
-    const arcs = rows.map((row) => {
-        const percent = total > 0 ? (row.amount / total) * 100 : 0;
-        const sweep = total > 0 ? (row.amount / total) * CIRCUMFERENCE : 0;
-        const length = sweep > gap + 0.4 ? sweep - gap : sweep;
-        const arc = {
-            ...row,
-            percent,
-            length,
-            offset: cursor
-        };
-
-        cursor += sweep;
-        return arc;
-    });
-
-    return { total, rows: arcs };
+    return rows.map((row) => ({
+        ...row,
+        percent: max > 0 ? (row.amount / max) * 100 : 0
+    }));
 };
 
 function DayBookChartModal({
@@ -71,7 +49,7 @@ function DayBookChartModal({
     onClose,
     title = "Branch Wise Report",
     subtitle = "Share of branch sales",
-    chartLabel = "Sales pie chart"
+    chartLabel = "Sales bar chart"
 }) {
     const [displayedItems, setDisplayedItems] = useState(items);
     const [displayedTitle, setDisplayedTitle] = useState(title);
@@ -117,8 +95,7 @@ function DayBookChartModal({
         };
     }, [show, items]);
 
-    const chart = buildChart(displayedItems);
-    const visibleSlices = chart.rows.filter((row) => row.length > 0);
+    const rows = buildChart(displayedItems);
 
     return (
         <Modal
@@ -143,55 +120,41 @@ function DayBookChartModal({
                     </button>
                 </div>
 
-                <div className="daybook-chart-layout">
-                    <div className="daybook-chart-stage">
-                        <svg
-                            className={`daybook-chart-svg${activeId != null ? " is-focused" : ""}`}
-                            viewBox="0 0 120 120"
-                            role="img"
-                            aria-label={displayedLabel}
+                <div
+                    className={`daybook-bars${activeId != null ? " is-focused" : ""}`}
+                    role="img"
+                    aria-label={displayedLabel}
+                >
+                    {rows.map((row, index) => (
+                        <button
+                            type="button"
+                            key={row.id}
+                            className={`daybook-bar-row${activeId === row.id ? " is-active" : ""}`}
+                            style={{ animationDelay: `${index * 35}ms` }}
+                            onMouseEnter={() => setActiveId(row.id)}
+                            onMouseLeave={() => setActiveId(null)}
                         >
-                            <circle className="daybook-chart-track" cx="60" cy="60" r={RADIUS} />
-                            {visibleSlices.map((row) => (
-                                <circle
-                                    key={row.id}
-                                    className={`daybook-chart-slice${activeId === row.id ? " is-active" : ""}`}
-                                    cx="60"
-                                    cy="60"
-                                    r={RADIUS}
-                                    stroke={row.color}
-                                    strokeDasharray={`${drawn ? row.length : 0} ${CIRCUMFERENCE}`}
-                                    strokeDashoffset={-row.offset}
-                                    onMouseEnter={() => setActiveId(row.id)}
-                                    onMouseLeave={() => setActiveId(null)}
-                                />
-                            ))}
-                        </svg>
-                        <div className="daybook-chart-center">
-                            <strong>DayBook</strong>
-                            <span>Report</span>
-                        </div>
-                    </div>
-
-                    <div className="daybook-chart-legend">
-                        {chart.rows.map((row, index) => (
-                            <button
-                                type="button"
-                                className={`daybook-chart-legend-row${activeId === row.id ? " is-active" : ""}`}
-                                key={row.id}
-                                style={{ animationDelay: `${index * 40}ms` }}
-                                onMouseEnter={() => setActiveId(row.id)}
-                                onMouseLeave={() => setActiveId(null)}
-                            >
-                                <span
-                                    className="daybook-chart-swatch"
-                                    style={{ background: row.color }}
-                                />
-                                <span className="daybook-chart-name">{row.name}</span>
+                            <span className="daybook-bar-label">
+                                <span className="daybook-bar-name">
+                                    <span
+                                        className="daybook-bar-swatch"
+                                        style={{ background: row.color }}
+                                    />
+                                    {row.name}
+                                </span>
                                 <strong>{formatAmount(row.amount)}</strong>
-                            </button>
-                        ))}
-                    </div>
+                            </span>
+                            <span className="daybook-bar-track">
+                                <span
+                                    className="daybook-bar-fill"
+                                    style={{
+                                        width: drawn ? `${row.percent}%` : "0%",
+                                        background: row.color
+                                    }}
+                                />
+                            </span>
+                        </button>
+                    ))}
                 </div>
             </Modal.Body>
         </Modal>

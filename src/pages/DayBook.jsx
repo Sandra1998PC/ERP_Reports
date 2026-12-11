@@ -824,8 +824,8 @@ function DayBook() {
                 }
                 chartLabel={
                     chartView === "group"
-                        ? "Product group sales pie chart"
-                        : "Branch wise sales pie chart"
+                        ? "Product group sales bar chart"
+                        : "Branch wise sales bar chart"
                 }
                 onClose={() => setChartView(null)}
             />
