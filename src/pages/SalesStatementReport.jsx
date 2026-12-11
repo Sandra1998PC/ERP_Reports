@@ -381,6 +381,13 @@ function SalesStatementReport() {
                 </div>
 
                 <table>
+                    <colgroup>
+                        <col className="sales-print-col-no" />
+                        <col className="sales-print-col-bill" />
+                        <col className="sales-print-col-date" />
+                        <col className="sales-print-col-party" />
+                        <col className="sales-print-col-amount" />
+                    </colgroup>
                     <thead>
                         <tr>
                             <th>No.</th>

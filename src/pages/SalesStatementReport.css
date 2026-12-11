@@ -283,11 +283,11 @@
 
 .sales-print-banner {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
     gap: 20px;
-    padding: 22px 24px;
-    border-radius: 16px;
+    padding: 18px 20px;
+    border-radius: 14px;
     background: linear-gradient(120deg, #4f46e5 0%, #4338ca 100%);
     color: #ffffff;
 }
@@ -353,26 +353,35 @@
 .sales-print-sheet table {
     width: 100%;
     border-collapse: collapse;
+    table-layout: fixed;
 }
 
+.sales-print-col-no { width: 8%; }
+.sales-print-col-bill { width: 20%; }
+.sales-print-col-date { width: 28%; }
+.sales-print-col-party { width: 26%; }
+.sales-print-col-amount { width: 18%; }
+
 .sales-print-sheet th {
-    padding: 10px 12px;
+    padding: 9px 10px;
     background: #eef2ff;
     color: #312e81;
     font-size: 11px;
     font-weight: 800;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     text-align: left;
+    vertical-align: middle;
     border-bottom: 2px solid #c7d2fe;
 }
 
 .sales-print-sheet td {
-    padding: 9px 12px;
+    padding: 8px 10px;
     color: #1e293b;
     font-size: 12px;
     border-bottom: 1px solid #eef2ff;
     text-align: left;
+    vertical-align: middle;
 }
 
 .sales-print-sheet tbody tr:nth-child(even) td {
@@ -381,9 +390,16 @@
 
 .sales-print-sheet th:first-child,
 .sales-print-sheet td:first-child {
-    width: 48px;
     text-align: center;
+    white-space: nowrap;
+}
+
+.sales-print-sheet td:first-child {
     color: #64748b;
+    font-weight: 700;
+}
+
+.sales-print-sheet td:nth-child(3) {
     white-space: nowrap;
 }
 
@@ -463,7 +479,15 @@
 }
 
 @page {
-    margin: 0;
+    size: A4 portrait;
+    margin: 14mm 14mm 16mm;
+
+    @bottom-center {
+        content: "Page " counter(page);
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 10px;
+        color: #64748b;
+    }
 }
 
 @media print {
@@ -484,9 +508,19 @@
 
     .sales-print-sheet {
         display: block;
-        padding: 14mm 12mm;
+        width: 100%;
+        margin: 0;
+        padding: 0;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
+    }
+
+    .sales-print-banner,
+    .sales-print-meta,
+    .sales-print-sheet table {
+        width: 100%;
+        margin-left: 0;
+        margin-right: 0;
     }
 
     .sales-print-sheet tr,
