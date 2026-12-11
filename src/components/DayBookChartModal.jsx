@@ -49,7 +49,8 @@ function DayBookChartModal({
     onClose,
     title = "Branch Wise Report",
     subtitle = "Share of branch sales",
-    chartLabel = "Sales bar chart"
+    chartLabel = "Sales bar chart",
+    summaryLabel = "Branches"
 }) {
     const [displayedItems, setDisplayedItems] = useState(items);
     const [displayedTitle, setDisplayedTitle] = useState(title);
@@ -96,6 +97,11 @@ function DayBookChartModal({
     }, [show, items]);
 
     const rows = buildChart(displayedItems);
+    const total = rows.reduce((sum, row) => sum + row.amount, 0);
+    const top = rows.reduce(
+        (best, row) => (row.amount > best.amount ? row : best),
+        rows[0]
+    );
 
     return (
         <Modal
@@ -119,6 +125,24 @@ function DayBookChartModal({
                         <X size={18} />
                     </button>
                 </div>
+
+                {rows.length > 0 && (
+                    <div className="daybook-kpi-grid">
+                        <article className="daybook-kpi-card">
+                            <span>{summaryLabel}</span>
+                            <strong>{rows.length}</strong>
+                        </article>
+                        <article className="daybook-kpi-card">
+                            <span>Total</span>
+                            <strong>{formatAmount(total)}</strong>
+                        </article>
+                        <article className="daybook-kpi-card">
+                            <span>Highest</span>
+                            <strong>{top ? formatAmount(top.amount) : formatAmount(0)}</strong>
+                            <em>{top?.name || "—"}</em>
+                        </article>
+                    </div>
+                )}
 
                 <div
                     className={`daybook-bars${activeId != null ? " is-focused" : ""}`}

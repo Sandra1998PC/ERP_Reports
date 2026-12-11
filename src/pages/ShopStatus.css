@@ -228,38 +228,30 @@
     flex-shrink: 0;
 }
 
-.shop-card-donut {
-    position: relative;
-    width: 36px;
-    height: 36px;
+.shop-card-chart {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
     padding: 0;
     border: none;
     border-radius: 50%;
-    background: conic-gradient(
-        #f43f5e 0 26%,
-        #fb923c 26% 54%,
-        #3b82f6 54% 80%,
-        #e5e7eb 80% 100%
-    );
+    background: linear-gradient(160deg, #4f46e5 0%, #4338ca 100%);
+    color: #ffffff;
     flex-shrink: 0;
     cursor: pointer;
+    box-shadow: 0 8px 16px rgba(67, 56, 202, 0.22);
+    transition: transform 0.2s ease;
 }
 
-.shop-card-donut:hover {
+.shop-card-chart:hover {
     transform: scale(1.08);
 }
 
-.shop-card-donut:focus-visible {
+.shop-card-chart:focus-visible {
     outline: 2px solid #4338ca;
     outline-offset: 3px;
-}
-
-.shop-card-donut::after {
-    content: "";
-    position: absolute;
-    inset: 10px;
-    border-radius: 50%;
-    background: #ffffff;
 }
 
 .shop-card-share {

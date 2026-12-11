@@ -56,6 +56,54 @@
     color: #ffffff;
 }
 
+.daybook-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.daybook-kpi-card {
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid #e0e7ff;
+    border-radius: 14px;
+    background: linear-gradient(160deg, #ffffff 0%, #eef2ff 100%);
+}
+
+.daybook-kpi-card span,
+.daybook-kpi-card em {
+    display: block;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
+    font-style: normal;
+}
+
+.daybook-kpi-card em {
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.daybook-kpi-card strong {
+    display: block;
+    margin-top: 3px;
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+    .daybook-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 .daybook-bars {
     max-height: 460px;
     overflow: auto;

@@ -1,5 +1,5 @@
 .shop-chart-dialog {
-    max-width: 440px;
+    max-width: 680px;
 }
 
 .shop-chart-dialog .modal-content {
@@ -20,7 +20,7 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 8px;
+    margin-bottom: 16px;
 }
 
 .shop-chart-top h5 {
@@ -61,200 +61,134 @@
     transform: rotate(90deg);
 }
 
-.shop-chart-stage {
-    position: relative;
-    width: 220px;
-    height: 220px;
-    margin: 6px auto 4px;
+.shop-chart-kpis {
     display: grid;
-    place-items: center;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
 }
 
-.shop-chart-stage::before {
-    content: "";
-    position: absolute;
-    inset: 14px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #ffffff 56%, #eef2ff 100%);
-    box-shadow: 0 16px 34px rgba(67, 56, 202, 0.14);
-}
-
-.shop-chart-svg {
-    position: relative;
-    z-index: 1;
-    width: 200px;
-    height: 200px;
-    overflow: visible;
-}
-
-.shop-chart-track,
-.shop-chart-slice {
-    fill: none;
-    stroke-width: 14;
-    transform: rotate(-90deg);
-    transform-origin: 60px 60px;
-}
-
-.shop-chart-track {
-    stroke: #e8edf7;
-}
-
-.shop-chart-slice {
-    stroke-linecap: butt;
-    cursor: pointer;
-    transition:
-        stroke-dasharray 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.2s ease,
-        filter 0.2s ease;
-}
-
-.shop-chart-svg.is-focused .shop-chart-slice {
-    opacity: 0.28;
-}
-
-.shop-chart-svg.is-focused .shop-chart-slice.is-active {
-    opacity: 1;
-    filter: drop-shadow(0 0 4px rgba(15, 23, 42, 0.18));
-}
-
-.shop-chart-center {
-    position: absolute;
-    z-index: 2;
-    width: 92px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    pointer-events: none;
-    animation: shop-chart-center 0.55s 0.25s both;
-}
-
-.shop-chart-center strong {
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    color: #0f172a;
-    line-height: 1;
-}
-
-.shop-chart-center span {
-    margin-top: 4px;
-    font-size: 11px;
-    font-weight: 700;
-    color: #64748b;
-    line-height: 1.25;
-}
-
-.shop-chart-empty {
-    margin: 4px 0 0;
-    text-align: center;
-    font-size: 13px;
-    font-weight: 600;
-    color: #64748b;
-}
-
-.shop-chart-legend {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 16px;
-}
-
-.shop-chart-legend-row {
+.shop-chart-kpi {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 8px 10px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.72);
-    border: 1px solid transparent;
-    cursor: pointer;
-    animation: shop-chart-row 0.45s both;
-    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #e0e7ff;
+    border-radius: 14px;
+    background: linear-gradient(160deg, #ffffff 0%, #eef2ff 100%);
 }
 
-.shop-chart-legend-row:hover,
-.shop-chart-legend-row.is-active {
-    background: #eef2ff;
-    border-color: #c7d2fe;
-    transform: translateX(3px);
-}
-
-.shop-chart-swatch {
-    width: 10px;
-    height: 28px;
-    border-radius: 999px;
+.shop-chart-kpi-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
 }
 
-.shop-chart-legend-main {
-    flex: 1;
-    min-width: 0;
+.shop-chart-kpi > div span {
+    display: block;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
 }
 
-.shop-chart-legend-line {
+.shop-chart-kpi strong {
+    display: block;
+    margin-top: 2px;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.shop-chart-bars {
     display: flex;
-    align-items: center;
+    flex-direction: column;
     gap: 8px;
 }
 
-.shop-chart-label {
-    flex: 1;
-    min-width: 0;
-    font-size: 13px;
-    font-weight: 700;
-    color: #334155;
+.shop-chart-bars.is-focused .shop-chart-bar-row {
+    opacity: 0.4;
 }
 
-.shop-chart-legend-line strong {
+.shop-chart-bars.is-focused .shop-chart-bar-row.is-active {
+    opacity: 1;
+}
+
+.shop-chart-bar-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    padding: 8px 8px 10px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    animation: shop-chart-row 0.4s both;
+}
+
+.shop-chart-bar-row:hover,
+.shop-chart-bar-row.is-active {
+    background: #f8fafc;
+}
+
+.shop-chart-bar-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.shop-chart-bar-label span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.shop-chart-bar-label i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.shop-chart-bar-label strong {
+    color: #0f172a;
     font-size: 13px;
     font-weight: 800;
-    color: #0f172a;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
-.shop-chart-percent {
-    width: 48px;
-    text-align: right;
-    font-size: 12px;
-    font-weight: 700;
-    color: #64748b;
-    font-variant-numeric: tabular-nums;
-}
-
-.shop-chart-bar {
-    height: 4px;
-    margin-top: 6px;
+.shop-chart-bar-track {
+    display: block;
+    height: 12px;
     border-radius: 999px;
     background: #e8edf7;
     overflow: hidden;
 }
 
-.shop-chart-bar span {
+.shop-chart-bar-fill {
     display: block;
     height: 100%;
     width: 0;
     border-radius: inherit;
-    transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes shop-chart-pop {
     from {
         opacity: 0;
         transform: translateY(16px) scale(0.96);
-    }
-
-    to {
-        opacity: 1;
-        transform: none;
-    }
-}
-
-@keyframes shop-chart-center {
-    from {
-        opacity: 0;
-        transform: scale(0.86);
     }
 
     to {
@@ -277,14 +211,11 @@
 
 @media (prefers-reduced-motion: reduce) {
     .shop-chart-dialog .modal-content,
-    .shop-chart-center,
-    .shop-chart-legend-row {
+    .shop-chart-bar-row {
         animation: none;
     }
 
-    .shop-chart-slice,
-    .shop-chart-bar span,
-    .shop-chart-legend-row,
+    .shop-chart-bar-fill,
     .shop-chart-close {
         transition: none;
     }

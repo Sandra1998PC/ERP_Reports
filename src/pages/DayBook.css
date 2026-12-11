@@ -149,7 +149,9 @@
 }
 
 .daybook-chart-button {
-    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 42px;
     height: 42px;
     padding: 0;
@@ -157,22 +159,10 @@
     border-radius: 50%;
     flex-shrink: 0;
     cursor: pointer;
-    background: conic-gradient(
-        #f43f5e 0 26%,
-        #fb923c 26% 54%,
-        #3b82f6 54% 80%,
-        #e5e7eb 80% 100%
-    );
-    box-shadow: 0 8px 16px rgba(15, 23, 42, 0.12);
+    color: #ffffff;
+    background: linear-gradient(160deg, #4f46e5 0%, #4338ca 100%);
+    box-shadow: 0 8px 16px rgba(67, 56, 202, 0.22);
     transition: transform 0.2s ease;
-}
-
-.daybook-chart-button::after {
-    content: "";
-    position: absolute;
-    inset: 12px;
-    border-radius: 50%;
-    background: #f8fafc;
 }
 
 .daybook-chart-button:hover {
@@ -196,23 +186,6 @@
     font-weight: 700;
     white-space: nowrap;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-}
-
-.daybook-donut {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    position: relative;
-    flex-shrink: 0;
-    box-shadow: 0 8px 16px rgba(67, 56, 202, 0.16);
-}
-
-.daybook-donut::after {
-    content: "";
-    position: absolute;
-    inset: 13px;
-    background: #ffffff;
-    border-radius: 50%;
 }
 
 .daybook-list-card,

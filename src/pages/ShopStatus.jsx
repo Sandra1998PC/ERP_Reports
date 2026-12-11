@@ -16,6 +16,7 @@ import {
 import {
     ArrowLeft,
     CalendarDays,
+    ChartBar,
     CornerDownRight,
     RefreshCw
 } from "lucide-react";
@@ -66,7 +67,7 @@ const buildShareMessage = (shop) => {
     const branchName = shop?.COMPNAME || "";
 
     return `Hello Sir/Madam,
-Report Branch Name is ${branchName} 
+Report Branch Name is ${branchName}
 CashIn ${formatShareAmount(shop?.CASHIN)}
 CashOut ${formatShareAmount(shop?.CASHOUT)}
 Cash Balance ${formatShareAmount(shop?.BALANCE)}
@@ -451,13 +452,15 @@ function ShopStatus() {
                                             <div className="shop-card-marks">
                                                 <button
                                                     type="button"
-                                                    className="shop-card-donut"
+                                                    className="shop-card-chart"
                                                     aria-label={`Show chart for ${shop.COMPNAME}`}
                                                     onClick={(event) => {
                                                         event.stopPropagation();
                                                         setChartShop(shop);
                                                     }}
-                                                />
+                                                >
+                                                    <ChartBar size={18} strokeWidth={2.4} />
+                                                </button>
                                                 <button
                                                     type="button"
                                                     className="shop-card-share"

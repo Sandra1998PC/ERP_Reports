@@ -14,6 +14,7 @@ import {
 import {
     ArrowLeft,
     CalendarDays,
+    ChartBar,
     ChevronRight,
     Search
 } from "lucide-react";
@@ -586,7 +587,9 @@ function DayBook() {
                                 className="daybook-chart-button"
                                 aria-label="Show branch sales chart"
                                 onClick={() => setChartView("branch")}
-                            />
+                            >
+                                <ChartBar size={20} strokeWidth={2.4} />
+                            </button>
                         )}
                     </div>
                 )}
@@ -604,7 +607,9 @@ function DayBook() {
                                     className="daybook-chart-button"
                                     aria-label="Show product group sales chart"
                                     onClick={() => setChartView("group")}
-                                />
+                                >
+                                    <ChartBar size={20} strokeWidth={2.4} />
+                                </button>
                             )}
                         </div>
 
@@ -639,6 +644,17 @@ function DayBook() {
                             <div>
                                 <h5>Product Wise Report</h5>
                             </div>
+
+                            {products.length > 0 && (
+                                <button
+                                    type="button"
+                                    className="daybook-chart-button"
+                                    aria-label="Show product sales chart"
+                                    onClick={() => setChartView("product")}
+                                >
+                                    <ChartBar size={20} strokeWidth={2.4} />
+                                </button>
+                            )}
                         </div>
 
                         <div className="daybook-context daybook-context-stack">
@@ -799,33 +815,52 @@ function DayBook() {
 
             <DayBookChartModal
                 items={
-                    chartView === "group"
-                        ? productGroups.map((group, index) => ({
-                            id: group.PGID ?? group.PGNAME ?? index,
-                            name: group.PGNAME,
-                            amount: group.AMOUNT
+                    chartView === "product"
+                        ? products.map((product, index) => ({
+                            id: product.PRDID ?? product.PRDNAME ?? index,
+                            name: product.PRDNAME,
+                            amount: product.AMOUNT
                         }))
-                        : branches.map((branch, index) => ({
-                            id: branch.COMPID ?? index,
-                            name: branch.COMPNAME,
-                            amount: branch.AMOUNT
-                        }))
+                        : chartView === "group"
+                            ? productGroups.map((group, index) => ({
+                                id: group.PGID ?? group.PGNAME ?? index,
+                                name: group.PGNAME,
+                                amount: group.AMOUNT
+                            }))
+                            : branches.map((branch, index) => ({
+                                id: branch.COMPID ?? index,
+                                name: branch.COMPNAME,
+                                amount: branch.AMOUNT
+                            }))
                 }
                 show={chartView != null}
                 title={
-                    chartView === "group"
-                        ? "Product Group Wise Report"
-                        : "Branch Wise Report"
+                    chartView === "product"
+                        ? "Product Wise Report"
+                        : chartView === "group"
+                            ? "Product Group Wise Report"
+                            : "Branch Wise Report"
                 }
                 subtitle={
-                    chartView === "group"
-                        ? "Share of product group sales"
-                        : "Share of branch sales"
+                    chartView === "product"
+                        ? "Share of product sales"
+                        : chartView === "group"
+                            ? "Share of product group sales"
+                            : "Share of branch sales"
                 }
                 chartLabel={
-                    chartView === "group"
-                        ? "Product group sales bar chart"
-                        : "Branch wise sales bar chart"
+                    chartView === "product"
+                        ? "Product sales bar chart"
+                        : chartView === "group"
+                            ? "Product group sales bar chart"
+                            : "Branch wise sales bar chart"
+                }
+                summaryLabel={
+                    chartView === "product"
+                        ? "Products"
+                        : chartView === "group"
+                            ? "Groups"
+                            : "Branches"
                 }
                 onClose={() => setChartView(null)}
             />
