@@ -1,11 +1,9 @@
-import { ArrowRight, LayoutDashboard } from "lucide-react";
+import { ArrowRight, BarChart3, LayoutDashboard, TrendingUp } from "lucide-react";
 
 const WelcomeSection = () => {
     return (
         <section className="welcome-section">
-
             <div className="welcome-content">
-
                 <div className="welcome-label">
                     <LayoutDashboard size={15} />
                     REPORTING DASHBOARD
@@ -26,19 +24,17 @@ const WelcomeSection = () => {
                     Choose a report below to get started
                     <ArrowRight size={16} />
                 </div>
-
             </div>
 
-            <div className="welcome-decoration">
-                <div className="decoration-circle circle-one">
-                    <LayoutDashboard size={45} />
+            <div className="welcome-art" aria-hidden="true">
+                <div className="welcome-orb">ERP</div>
+                <div className="welcome-float welcome-float-trend">
+                    <TrendingUp size={16} />
                 </div>
-
-                <div className="decoration-circle circle-two">
-                    <span>ERP</span>
+                <div className="welcome-float welcome-float-bars">
+                    <BarChart3 size={16} />
                 </div>
             </div>
-
         </section>
     );
 };
