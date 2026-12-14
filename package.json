@@ -17,7 +17,8 @@
     "react-bootstrap": "^2.10.10",
     "react-datepicker": "^9.1.0",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^7.18.7",
+    "sweetalert2": "^11.26.27"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

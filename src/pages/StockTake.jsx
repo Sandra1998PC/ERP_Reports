@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Container } from "react-bootstrap";
 import {
@@ -9,8 +9,11 @@ import {
     RefreshCw,
     Save,
     Search,
+    Trash2,
     X
 } from "lucide-react";
+import Swal from "sweetalert2";
+import "sweetalert2/dist/sweetalert2.min.css";
 import ReportDatePicker from "../components/ReportDatePicker";
 import "./StockTake.css";
 
@@ -58,11 +61,18 @@ function StockTake() {
     const [notice, setNotice] = useState("");
     const [lines, setLines] = useState([blankLine(1)]);
     const [nextId, setNextId] = useState(2);
+    const [nameQuery, setNameQuery] = useState("");
+    const nameSearchRef = useRef(null);
 
     const itemCount = useMemo(
         () => lines.filter((line) => line.code.trim() || line.name.trim()).length,
         [lines]
     );
+
+    const nameSearch = nameQuery.trim().toLowerCase();
+    const visibleLines = nameSearch
+        ? lines.filter((line) => line.name.toLowerCase().includes(nameSearch))
+        : lines;
 
     const updateLine = (id, field, value) => {
         setLines((current) => current.map((line) => (
@@ -92,7 +102,32 @@ function StockTake() {
         setDescription("");
         setLines([blankLine(1)]);
         setNextId(2);
+        setNameQuery("");
         setNotice("Entry cleared.");
+    };
+
+    const removeLine = async (line) => {
+        const label = line.name.trim() || line.code.trim() || "this item";
+        const result = await Swal.fire({
+            title: "Remove item?",
+            text: `Remove ${label} from this stock take?`,
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Remove",
+            cancelButtonText: "Cancel",
+            confirmButtonColor: "#e11d48",
+            cancelButtonColor: "#64748b",
+            focusCancel: true
+        });
+
+        if (!result.isConfirmed) return;
+
+        setLines((current) => {
+            const remaining = current.filter((item) => item.id !== line.id);
+            if (remaining.length > 0) return remaining;
+            return [blankLine(line.id)];
+        });
+        setNotice("");
     };
 
     return (
@@ -147,13 +182,14 @@ function StockTake() {
                                 </select>
                             </span>
                         </label>
-                        <label>
+                        <label className="take-note">
                             <span>Description</span>
                             <span className="take-field">
-                                <input
+                                <textarea
                                     value={description}
                                     onChange={(event) => setDescription(event.target.value)}
                                     placeholder="Transaction note"
+                                    rows={2}
                                 />
                             </span>
                         </label>
@@ -163,7 +199,25 @@ function StockTake() {
                 <section className="take-card">
                     <div className="take-sheet-head">
                         <h2>Line Items</h2>
-                        <span>{itemCount} {itemCount === 1 ? "item" : "items"}</span>
+                        <label className="take-line-search">
+                            <span className="take-field">
+                                <input
+                                    ref={nameSearchRef}
+                                    value={nameQuery}
+                                    onChange={(event) => setNameQuery(event.target.value)}
+                                    placeholder="Search product name"
+                                    aria-label="Search product name"
+                                />
+                                <button
+                                    type="button"
+                                    aria-label="Search product name"
+                                    onClick={() => nameSearchRef.current?.focus()}
+                                >
+                                    <Search size={15} />
+                                </button>
+                            </span>
+                        </label>
+                        <span className="take-count">{itemCount} {itemCount === 1 ? "item" : "items"}</span>
                     </div>
                     <div className="take-sheet-scroll">
                         <table>
@@ -176,10 +230,19 @@ function StockTake() {
                                     <th>Closing Stock</th>
                                     <th>Actual Stock</th>
                                     <th>Balance</th>
+                                    <th className="take-remove-col" />
                                 </tr>
                             </thead>
                             <tbody>
-                                {lines.map((line, index) => {
+                                {visibleLines.length === 0 && (
+                                    <tr>
+                                        <td className="take-empty" colSpan={8}>
+                                            No items match this product name.
+                                        </td>
+                                    </tr>
+                                )}
+                                {visibleLines.map((line) => {
+                                    const index = lines.findIndex((item) => item.id === line.id);
                                     const balance = toNumber(line.actual) - toNumber(line.closing);
                                     const hasAmounts = line.closing !== "" || line.actual !== "";
                                     return (
@@ -196,11 +259,14 @@ function StockTake() {
                                                 </span>
                                             </td>
                                             <td>
-                                                <input
-                                                    aria-label={`Product name ${index + 1}`}
-                                                    value={line.name}
-                                                    onChange={(event) => updateLine(line.id, "name", event.target.value)}
-                                                />
+                                                <span className="take-name">
+                                                    <input
+                                                        aria-label={`Product name ${index + 1}`}
+                                                        value={line.name}
+                                                        onChange={(event) => updateLine(line.id, "name", event.target.value)}
+                                                    />
+                                                    <Search size={14} />
+                                                </span>
                                             </td>
                                             <td className="take-unit">
                                                 <input
@@ -229,6 +295,16 @@ function StockTake() {
                                             </td>
                                             <td className={`take-balance ${balance < 0 ? "is-short" : ""} ${!hasAmounts ? "is-empty" : ""}`}>
                                                 {hasAmounts ? formatQty(balance) : ""}
+                                            </td>
+                                            <td>
+                                                <button
+                                                    type="button"
+                                                    className="take-remove"
+                                                    aria-label={`Remove item ${index + 1}`}
+                                                    onClick={() => removeLine(line)}
+                                                >
+                                                    <Trash2 size={15} />
+                                                </button>
                                             </td>
                                         </tr>
                                     );
