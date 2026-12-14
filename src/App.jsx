@@ -27,7 +27,6 @@ function App() {
         <Route path="/stocks" element={<Stocks />} />
         <Route path="/stocks/branch" element={<BranchReport fallbackName="Stocks" />} />
         <Route path="/stock-take" element={<StockTake />} />
-        <Route path="/stock-take/branch" element={<BranchReport fallbackName="Stock Take" />} />
         <Route path="/sales-statement" element={<SalesStatement />} />
         <Route path="/sales-statement/branch" element={<SalesStatementReport />} />
         <Route path="/bank-cash" element={<BankCash />} />

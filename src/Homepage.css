@@ -580,6 +580,19 @@ body:has(.modal.show) .home-shell {
 .tone-amber .report-icon { background: #ffedd5; color: #c2410c; }
 .tone-teal .report-icon { background: #ccfbf1; color: #0f766e; }
 
+.report-kind {
+    display: inline-flex;
+    margin-top: 8px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #f0fdfa;
+    color: #0f766e;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
 .report-card-details h5 {
     margin-bottom: 6px;
     font-size: 17px;
@@ -783,6 +796,7 @@ body:has(.modal.show) .home-shell {
 
     .report-arrow,
     .report-card-details p,
+    .report-kind,
     .report-status,
     .report-sparkline {
         display: none;

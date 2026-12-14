@@ -48,9 +48,10 @@ const reports = [
     },
     {
         name: "Stock Take",
-        description: "Record and review physical stock counts.",
+        description: "Enter a stock take transaction.",
         path: "/stock-take",
-        tone: "teal"
+        tone: "teal",
+        kind: "Transaction"
     },
     {
         name: "Sales Statement",

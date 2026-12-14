@@ -63,6 +63,7 @@ const ReportCard = ({ report, onClick }) => {
                 <div className="report-card-details">
                     <h5>{report.name}</h5>
                     <p>{report.description}</p>
+                    {report.kind && <span className="report-kind">{report.kind}</span>}
                     {report.status && (
                         <span className="report-status">
                             <span className="report-status-dot" />

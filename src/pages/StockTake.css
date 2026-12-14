@@ -1,0 +1,359 @@
+.take-page {
+    min-height: 100vh;
+    background: #f4f6fb;
+    color: #0f172a;
+    padding: 28px 0 48px;
+}
+
+.take-wrap {
+    max-width: 1120px;
+}
+
+.take-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.take-back {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 12px;
+    background: #6d28d9;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 8px 16px rgba(109, 40, 217, 0.22);
+}
+
+.take-back:hover {
+    background: #5b21b6;
+}
+
+.take-kicker {
+    margin: 0 0 2px;
+    color: #6d28d9;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.take-heading h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.take-heading p:last-child {
+    margin: 4px 0 0;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.take-card {
+    background: #ffffff;
+    border: 1px solid #e8edf5;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+    padding: 20px 22px 18px;
+    margin-bottom: 16px;
+}
+
+.take-card h2 {
+    margin: 0 0 16px;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.take-sheet-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.take-sheet-head h2 {
+    margin: 0;
+}
+
+.take-sheet-head span {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.take-fields {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px 16px;
+}
+
+.take-fields > label > span:first-child {
+    display: block;
+    margin-bottom: 7px;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.take-field {
+    position: relative;
+    display: block;
+}
+
+.take-field input,
+.take-field select,
+.take-date .form-control,
+.take-card table input {
+    width: 100%;
+    height: 42px;
+    border: 1px solid #e6ebf2;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #0f172a;
+    padding: 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.take-date .react-datepicker-wrapper,
+.take-date .react-datepicker__input-container {
+    display: block;
+    width: 100%;
+}
+
+.take-field > button,
+.take-date > svg,
+.take-code > svg {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    pointer-events: none;
+}
+
+.take-field > button {
+    pointer-events: auto;
+}
+
+.take-field > button {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.take-field > button:hover {
+    background: #eef2ff;
+    color: #6d28d9;
+}
+
+.take-field input,
+.take-date .form-control {
+    padding-right: 36px;
+}
+
+.take-select > svg {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    right: auto;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    pointer-events: none;
+}
+
+.take-select select {
+    padding-left: 34px;
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, #94a3b8 50%), linear-gradient(135deg, #94a3b8 50%, transparent 50%);
+    background-position: calc(100% - 16px) 18px, calc(100% - 11px) 18px;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+}
+
+.take-field input:focus,
+.take-field select:focus,
+.take-date .form-control:focus,
+.take-card table input:focus {
+    outline: none;
+    border-color: #c4b5fd;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.12);
+}
+
+.take-sheet-scroll {
+    overflow-x: auto;
+}
+
+.take-card table {
+    width: 100%;
+    min-width: 860px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.take-card thead th {
+    padding: 10px 8px;
+    background: #f8fafc;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.take-card thead th:first-child {
+    border-radius: 10px 0 0 10px;
+}
+
+.take-card thead th:last-child {
+    border-radius: 0 10px 10px 0;
+}
+
+.take-card td {
+    padding: 10px 8px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+}
+
+.take-sl {
+    width: 56px;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.take-code {
+    position: relative;
+    display: block;
+}
+
+.take-code input {
+    padding-right: 30px;
+}
+
+.take-unit {
+    width: 90px;
+}
+
+.take-unit input {
+    text-align: center;
+    font-weight: 700;
+}
+
+.take-num {
+    text-align: right;
+}
+
+.take-balance {
+    min-width: 72px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: #334155;
+}
+
+.take-balance.is-short {
+    color: #e11d48;
+}
+
+.take-balance.is-empty {
+    color: transparent;
+}
+
+.take-add,
+.take-quiet,
+.take-save {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid #e6ebf2;
+    background: #ffffff;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.take-add {
+    margin-top: 8px;
+    color: #6d28d9;
+    background: #ffffff;
+    border-color: #ddd6fe;
+}
+
+.take-add:hover,
+.take-quiet:hover {
+    background: #f8fafc;
+}
+
+.take-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.take-save {
+    background: #5b21b6;
+    border-color: #5b21b6;
+    color: #ffffff;
+    box-shadow: 0 8px 16px rgba(91, 33, 182, 0.2);
+}
+
+.take-save:hover {
+    background: #4c1d95;
+}
+
+.take-notice {
+    margin: 12px 4px 0;
+    color: #6d28d9;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+@media (max-width: 980px) {
+    .take-fields {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 576px) {
+    .take-page {
+        padding-top: 18px;
+    }
+
+    .take-heading h1 {
+        font-size: 24px;
+    }
+
+    .take-fields,
+    .take-actions {
+        grid-template-columns: 1fr;
+        display: grid;
+    }
+
+    .take-quiet,
+    .take-save {
+        justify-content: center;
+    }
+}
