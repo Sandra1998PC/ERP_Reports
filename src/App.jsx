@@ -14,12 +14,13 @@ import Products from './pages/Products'
 import BranchReport from './pages/BranchReport'
 import HomePage from './Homepage'
 import NotFound from './pages/NotFound'
+import AppShell from './components/AppShell'
 
 function App() {
 
   return (
-    <>
-      <Routes>
+    <Routes>
+      <Route element={<AppShell />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/daybook" element={<DayBook />} />
         <Route path="/shop-status" element={<ShopStatus />} />
@@ -36,8 +37,8 @@ function App() {
         <Route path="/products" element={<Products />} />
         <Route path="/products/branch" element={<BranchReport fallbackName="Products" />} />
         <Route path="/*" element={<NotFound />} />
-      </Routes>
-    </>
+      </Route>
+    </Routes>
   )
 }
 

@@ -1,0 +1,199 @@
+import { createContext, useEffect, useState } from "react";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import {
+    BookOpen,
+    Boxes,
+    ChevronLeft,
+    ClipboardCheck,
+    ClipboardList,
+    Landmark,
+    LayoutDashboard,
+    Package,
+    Settings,
+    Store,
+    ChartNoAxesCombined
+} from "lucide-react";
+
+import AppNavbar from "./Navbar";
+import Footer from "./Footer";
+import DatabaseModal from "./DatabaseModal";
+import "../Homepage.css";
+
+export const AppShellContext = createContext({
+    databaseCode: "",
+    openDatabase: () => {}
+});
+
+const reportNav = [
+    { name: "Shop Status", path: "/shop-status", icon: Store },
+    { name: "DayBook", path: "/daybook", icon: BookOpen },
+    { name: "Stocks", path: "/stocks", icon: Boxes },
+    { name: "Sales Statement", path: "/sales-statement", icon: ChartNoAxesCombined },
+    { name: "Bank Cash", path: "/bank-cash", icon: Landmark },
+    { name: "GRN Statement", path: "/grn-statement", icon: ClipboardList },
+    { name: "Products", path: "/products", icon: Package }
+];
+
+const transactionNav = [
+    { name: "Stock Take", path: "/stock-take", icon: ClipboardCheck }
+];
+
+const isCurrent = (path, pathname) => {
+    if (path === "/") return pathname === "/";
+    if (path === "/shop-status" && pathname.startsWith("/cash-closing")) return true;
+    return pathname === path || pathname.startsWith(`${path}/`);
+};
+
+const AppShell = () => {
+    const [showModal, setShowModal] = useState(false);
+    const [databaseCode, setDatabaseCode] = useState("");
+    const [collapsed, setCollapsed] = useState(false);
+    const [menuOpen, setMenuOpen] = useState(false);
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    const handleDatabaseContinue = (code) => {
+        setDatabaseCode(code);
+        setShowModal(false);
+        localStorage.setItem("dbCode", JSON.stringify(code));
+        navigate(`${location.pathname}${location.search}`, {
+            replace: true,
+            state: { ...(location.state || {}), dbCode: code }
+        });
+    };
+
+    const openItem = (item) => {
+        setMenuOpen(false);
+        if (item.path === location.pathname) return;
+        navigate(item.path, {
+            state: { reportName: item.name, dbCode: databaseCode }
+        });
+    };
+
+    useEffect(() => {
+        const storedDbCode = localStorage.getItem("dbCode");
+        if (!storedDbCode) {
+            setShowModal(true);
+            return;
+        }
+
+        const code = JSON.parse(storedDbCode);
+        setDatabaseCode(code);
+
+        if (!location.state?.dbCode) {
+            navigate(`${location.pathname}${location.search}`, {
+                replace: true,
+                state: { ...(location.state || {}), dbCode: code }
+            });
+        }
+    }, []);
+
+    return (
+        <AppShellContext.Provider
+            value={{
+                databaseCode,
+                openDatabase: () => setShowModal(true)
+            }}
+        >
+            <div className={`home-shell ${collapsed ? "is-collapsed" : ""} ${menuOpen ? "menu-open" : ""}`}>
+                <aside className="home-sidebar">
+                    <button
+                        type="button"
+                        className="sidebar-collapse"
+                        onClick={() => setCollapsed((open) => !open)}
+                        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                    >
+                        <ChevronLeft size={18} />
+                    </button>
+
+                    <nav className="sidebar-nav" aria-label="Reports and transactions">
+                        <button
+                            type="button"
+                            className={`sidebar-link ${isCurrent("/", location.pathname) ? "active" : ""}`}
+                            onClick={() => openItem({ name: "Dashboard", path: "/" })}
+                            title="Dashboard"
+                        >
+                            <LayoutDashboard size={18} strokeWidth={1.9} />
+                            <span>Dashboard</span>
+                        </button>
+
+                        <p className="sidebar-label">Reports</p>
+                        {reportNav.map((item) => {
+                            const Icon = item.icon;
+                            return (
+                                <button
+                                    key={item.name}
+                                    type="button"
+                                    className={`sidebar-link ${isCurrent(item.path, location.pathname) ? "active" : ""}`}
+                                    onClick={() => openItem(item)}
+                                    title={item.name}
+                                >
+                                    <Icon size={18} strokeWidth={1.9} />
+                                    <span>{item.name}</span>
+                                </button>
+                            );
+                        })}
+
+                        <p className="sidebar-label">Transactions</p>
+                        {transactionNav.map((item) => {
+                            const Icon = item.icon;
+                            return (
+                                <button
+                                    key={item.name}
+                                    type="button"
+                                    className={`sidebar-link ${isCurrent(item.path, location.pathname) ? "active" : ""}`}
+                                    onClick={() => openItem(item)}
+                                    title={item.name}
+                                >
+                                    <Icon size={18} strokeWidth={1.9} />
+                                    <span>{item.name}</span>
+                                </button>
+                            );
+                        })}
+                    </nav>
+
+                    <button
+                        type="button"
+                        className="sidebar-link sidebar-settings"
+                        onClick={() => {
+                            setMenuOpen(false);
+                            setShowModal(true);
+                        }}
+                        title="Database settings"
+                    >
+                        <Settings size={18} strokeWidth={1.9} />
+                        <span>Settings</span>
+                    </button>
+                </aside>
+
+                {menuOpen && (
+                    <button
+                        type="button"
+                        className="sidebar-backdrop"
+                        aria-label="Close menu"
+                        onClick={() => setMenuOpen(false)}
+                    />
+                )}
+
+                <div className="home-container">
+                    <AppNavbar
+                        onAccount={() => setShowModal(true)}
+                        onMenu={() => setMenuOpen((open) => !open)}
+                    />
+
+                    <main className="home-main">
+                        <Outlet />
+                        <Footer />
+                    </main>
+
+                    <DatabaseModal
+                        show={showModal}
+                        onContinue={handleDatabaseContinue}
+                    />
+                </div>
+            </div>
+        </AppShellContext.Provider>
+    );
+};
+
+export default AppShell;
