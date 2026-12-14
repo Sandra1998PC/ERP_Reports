@@ -5,6 +5,7 @@ import {
     ArrowLeft,
     CalendarDays,
     Copy,
+    Layers,
     Plus,
     RefreshCw,
     Save,
@@ -30,6 +31,16 @@ const toIsoDate = (date) => {
     const day = String(date.getDate()).padStart(2, "0");
     return `${date.getFullYear()}-${month}-${day}`;
 };
+
+// Demonstration catalogue only. Remove when product search is connected to the API.
+const DEMO_PRODUCTS = [
+    { code: "PRD-1001", name: "Choco Fudge Cake", unit: "NOS", closing: "12" },
+    { code: "PRD-1002", name: "Vanilla Muffin", unit: "NOS", closing: "30" },
+    { code: "PRD-1003", name: "Butter Croissant", unit: "NOS", closing: "18" },
+    { code: "PRD-1004", name: "Red Velvet Slice", unit: "NOS", closing: "8" },
+    { code: "PRD-1005", name: "Chicken Puff", unit: "NOS", closing: "22" },
+    { code: "PRD-1006", name: "Black Forest Cake", unit: "KG", closing: "4" }
+];
 
 const blankLine = (id) => ({
     id,
@@ -57,12 +68,24 @@ function StockTake() {
     const [transNo, setTransNo] = useState("");
     const [transDate, setTransDate] = useState(getToday);
     const [stockType, setStockType] = useState("Running Stock");
+    const [group, setGroup] = useState("ALL");
     const [description, setDescription] = useState("");
     const [notice, setNotice] = useState("");
     const [lines, setLines] = useState([blankLine(1)]);
     const [nextId, setNextId] = useState(2);
     const [nameQuery, setNameQuery] = useState("");
+    const [lookup, setLookup] = useState(null);
     const nameSearchRef = useRef(null);
+
+    const lookupMatches = useMemo(() => {
+        if (!lookup) return [];
+        const query = lookup.query.trim().toLowerCase();
+        return DEMO_PRODUCTS.filter((product) => {
+            if (!query) return true;
+            const source = lookup.field === "code" ? product.code : product.name;
+            return source.toLowerCase().includes(query);
+        });
+    }, [lookup]);
 
     const itemCount = useMemo(
         () => lines.filter((line) => line.code.trim() || line.name.trim()).length,
@@ -99,11 +122,64 @@ function StockTake() {
         setTransNo("");
         setTransDate(getToday());
         setStockType("Running Stock");
+        setGroup("ALL");
         setDescription("");
         setLines([blankLine(1)]);
         setNextId(2);
         setNameQuery("");
+        setLookup(null);
         setNotice("Entry cleared.");
+    };
+
+    const openLookup = (line, field) => {
+        setLookup({
+            lineId: line.id,
+            field,
+            query: field === "code" ? line.code : line.name
+        });
+    };
+
+    const selectProduct = (lineId, product) => {
+        const duplicate = lines.find((line) => (
+            line.id !== lineId &&
+            line.code.trim().toLowerCase() === product.code.toLowerCase()
+        ));
+
+        setLookup(null);
+
+        if (duplicate) {
+            setLines((current) => current.map((line) => (
+                line.id === duplicate.id
+                    ? { ...line, actual: String(toNumber(line.actual) + 1) }
+                    : line
+            )));
+            Swal.fire({
+                icon: "info",
+                title: "Product already added",
+                text: `${product.name} is already added. Quantity increased by 1.`,
+                confirmButtonText: "OK",
+                confirmButtonColor: "#6d28d9"
+            });
+            return;
+        }
+
+        const sameRow = lines.find((line) => line.id === lineId);
+        if (sameRow?.code.trim().toLowerCase() === product.code.toLowerCase()) {
+            return;
+        }
+
+        setLines((current) => current.map((line) => (
+            line.id === lineId
+                ? {
+                    ...line,
+                    code: product.code,
+                    name: product.name,
+                    unit: product.unit,
+                    closing: product.closing,
+                    actual: "1"
+                }
+                : line
+        )));
     };
 
     const removeLine = async (line) => {
@@ -182,6 +258,19 @@ function StockTake() {
                                 </select>
                             </span>
                         </label>
+                        <label>
+                            <span>Group</span>
+                            <span className="take-field take-select">
+                                <Layers size={15} />
+                                <select
+                                    value={group}
+                                    onChange={(event) => setGroup(event.target.value)}
+                                    aria-label="Group"
+                                >
+                                    <option value="ALL">ALL</option>
+                                </select>
+                            </span>
+                        </label>
                         <label className="take-note">
                             <span>Description</span>
                             <span className="take-field">
@@ -249,24 +338,38 @@ function StockTake() {
                                         <tr key={line.id}>
                                             <td className="take-sl">{index + 1}</td>
                                             <td>
-                                                <span className="take-code">
-                                                    <input
-                                                        aria-label={`Product code ${index + 1}`}
-                                                        value={line.code}
-                                                        onChange={(event) => updateLine(line.id, "code", event.target.value)}
-                                                    />
-                                                    <Search size={14} />
-                                                </span>
+                                                <ProductLookup
+                                                    label={`Product code ${index + 1}`}
+                                                    field="code"
+                                                    value={line.code}
+                                                    placeholder="Search product code"
+                                                    open={lookup?.lineId === line.id && lookup?.field === "code"}
+                                                    query={lookup?.query ?? ""}
+                                                    matches={lookupMatches}
+                                                    onFocus={() => openLookup(line, "code")}
+                                                    onChange={(query) => setLookup({ lineId: line.id, field: "code", query })}
+                                                    onBlur={() => setLookup((current) => (
+                                                        current?.lineId === line.id && current?.field === "code" ? null : current
+                                                    ))}
+                                                    onPick={(product) => selectProduct(line.id, product)}
+                                                />
                                             </td>
                                             <td>
-                                                <span className="take-name">
-                                                    <input
-                                                        aria-label={`Product name ${index + 1}`}
-                                                        value={line.name}
-                                                        onChange={(event) => updateLine(line.id, "name", event.target.value)}
-                                                    />
-                                                    <Search size={14} />
-                                                </span>
+                                                <ProductLookup
+                                                    label={`Product name ${index + 1}`}
+                                                    field="name"
+                                                    value={line.name}
+                                                    placeholder="Search product name"
+                                                    open={lookup?.lineId === line.id && lookup?.field === "name"}
+                                                    query={lookup?.query ?? ""}
+                                                    matches={lookupMatches}
+                                                    onFocus={() => openLookup(line, "name")}
+                                                    onChange={(query) => setLookup({ lineId: line.id, field: "name", query })}
+                                                    onBlur={() => setLookup((current) => (
+                                                        current?.lineId === line.id && current?.field === "name" ? null : current
+                                                    ))}
+                                                    onPick={(product) => selectProduct(line.id, product)}
+                                                />
                                             </td>
                                             <td className="take-unit">
                                                 <input
@@ -339,6 +442,57 @@ function StockTake() {
                 {notice && <p className="take-notice">{notice}</p>}
             </Container>
         </div>
+    );
+}
+
+function ProductLookup({
+    label,
+    field,
+    value,
+    placeholder,
+    open,
+    query,
+    matches,
+    onFocus,
+    onChange,
+    onBlur,
+    onPick
+}) {
+    const boxClass = field === "code" ? "take-code" : "take-name";
+
+    return (
+        <span className={boxClass}>
+            <span className="take-lookup-input">
+                <input
+                    aria-label={label}
+                    value={open ? query : value}
+                    placeholder={placeholder}
+                    autoComplete="off"
+                    onFocus={onFocus}
+                    onChange={(event) => onChange(event.target.value)}
+                    onBlur={onBlur}
+                />
+                <Search size={14} />
+            </span>
+            {open && (
+                <div className="take-suggest" role="listbox">
+                    {matches.length === 0 ? (
+                        <p className="take-suggest-empty">No products found.</p>
+                    ) : matches.map((product) => (
+                        <button
+                            type="button"
+                            key={product.code}
+                            role="option"
+                            onMouseDown={(event) => event.preventDefault()}
+                            onClick={() => onPick(product)}
+                        >
+                            <strong>{field === "code" ? product.code : product.name}</strong>
+                            <span>{field === "code" ? product.name : `${product.code} · ${product.unit}`}</span>
+                        </button>
+                    ))}
+                </div>
+            )}
+        </span>
     );
 }
 
