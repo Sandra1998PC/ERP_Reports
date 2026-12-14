@@ -149,8 +149,7 @@
 }
 
 .take-field > button,
-.take-date > svg,
-.take-lookup-input > svg {
+.take-date > svg {
     position: absolute;
     top: 50%;
     right: 10px;
@@ -297,71 +296,33 @@
     font-weight: 700;
 }
 
-.take-code,
-.take-name {
-    position: relative;
-    display: block;
-}
-
-.take-code:focus-within,
-.take-name:focus-within {
-    z-index: 4;
-}
-
-.take-lookup-input {
-    position: relative;
-    display: block;
-}
-
-.take-code input,
-.take-name input {
-    padding-right: 30px;
-}
-
-.take-suggest {
-    margin-top: 6px;
+.product-dropdown {
+    top: calc(100% + 4px);
+    left: 0;
     max-height: 220px;
     overflow: auto;
-    background: #ffffff;
-    border: 1px solid #e6ebf2;
     border-radius: 12px;
     box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
-    padding: 4px;
 }
 
-.take-suggest button {
-    width: 100%;
+.product-dropdown .list-group-item {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 2px;
-    border: none;
-    border-radius: 8px;
-    background: transparent;
-    padding: 8px 10px;
-    text-align: left;
-}
-
-.take-suggest button:hover {
-    background: #f5f3ff;
-}
-
-.take-suggest strong {
-    color: #0f172a;
+    cursor: pointer;
     font-size: 13px;
     font-weight: 700;
 }
 
-.take-suggest span,
-.take-suggest-empty {
+.product-dropdown .list-group-item span {
     color: #64748b;
     font-size: 12px;
     font-weight: 600;
 }
 
-.take-suggest-empty {
-    margin: 0;
-    padding: 8px 10px;
+.take-sheet-scroll:has(.product-dropdown) {
+    overflow: visible;
 }
 
 .take-unit {
