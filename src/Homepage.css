@@ -578,6 +578,7 @@ body:has(.modal.show) .home-shell {
 .tone-pink .report-icon { background: #fce7f3; color: #be185d; }
 .tone-cyan .report-icon { background: #cffafe; color: #0e7490; }
 .tone-amber .report-icon { background: #ffedd5; color: #c2410c; }
+.tone-teal .report-icon { background: #ccfbf1; color: #0f766e; }
 
 .report-card-details h5 {
     margin-bottom: 6px;
@@ -756,6 +757,7 @@ body:has(.modal.show) .home-shell {
     .report-card.tone-pink { background: linear-gradient(180deg, #fdf2f8 0%, #ffffff 70%) !important; }
     .report-card.tone-cyan { background: linear-gradient(180deg, #ecfeff 0%, #ffffff 70%) !important; }
     .report-card.tone-amber { background: linear-gradient(180deg, #fff7ed 0%, #ffffff 70%) !important; }
+    .report-card.tone-teal { background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 70%) !important; }
 
     .report-card:hover,
     .report-card:focus-visible {
@@ -802,6 +804,7 @@ body:has(.modal.show) .home-shell {
     .tone-pink .report-icon { background: linear-gradient(160deg, #f9a8d4, #db2777); }
     .tone-cyan .report-icon { background: linear-gradient(160deg, #67e8f9, #0891b2); }
     .tone-amber .report-icon { background: linear-gradient(160deg, #fdba74, #ea580c); }
+    .tone-teal .report-icon { background: linear-gradient(160deg, #5eead4, #0f766e); }
 
     .report-card-details h5 {
         margin: 0;
@@ -831,6 +834,7 @@ body:has(.modal.show) .home-shell {
     .tone-pink .report-card-details h5::after { background: #ec4899; }
     .tone-cyan .report-card-details h5::after { background: #06b6d4; }
     .tone-amber .report-card-details h5::after { background: #f97316; }
+    .tone-teal .report-card-details h5::after { background: #0d9488; }
 
     .home-footer {
         flex-direction: column;

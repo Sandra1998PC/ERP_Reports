@@ -5,6 +5,7 @@ import {
     BookOpen,
     Boxes,
     ChevronLeft,
+    ClipboardCheck,
     ClipboardList,
     Landmark,
     LayoutDashboard,
@@ -46,6 +47,12 @@ const reports = [
         sparkLabel: "Stock levels"
     },
     {
+        name: "Stock Take",
+        description: "Record and review physical stock counts.",
+        path: "/stock-take",
+        tone: "teal"
+    },
+    {
         name: "Sales Statement",
         description: "View detailed sales transactions.",
         path: "/sales-statement",
@@ -85,6 +92,7 @@ const sidebarItems = [
     { name: "Shop Status", path: "/shop-status", icon: Store },
     { name: "DayBook", path: "/daybook", icon: BookOpen },
     { name: "Stocks", path: "/stocks", icon: Boxes },
+    { name: "Stock Take", path: "/stock-take", icon: ClipboardCheck },
     { name: "Sales Statement", path: "/sales-statement", icon: ChartNoAxesCombined },
     { name: "Bank Cash", path: "/bank-cash", icon: Landmark },
     { name: "GRN Statement", path: "/grn-statement", icon: ClipboardList },

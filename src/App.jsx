@@ -5,6 +5,7 @@ import ShopStatus from './pages/ShopStatus'
 import CashClosing from './pages/CashClosing'
 import DayBook from './pages/DayBook'
 import Stocks from './pages/Stocks'
+import StockTake from './pages/StockTake'
 import SalesStatement from './pages/SalesStatement'
 import SalesStatementReport from './pages/SalesStatementReport'
 import BankCash from './pages/BankCash'
@@ -25,6 +26,8 @@ function App() {
         <Route path="/cash-closing" element={<CashClosing />} />
         <Route path="/stocks" element={<Stocks />} />
         <Route path="/stocks/branch" element={<BranchReport fallbackName="Stocks" />} />
+        <Route path="/stock-take" element={<StockTake />} />
+        <Route path="/stock-take/branch" element={<BranchReport fallbackName="Stock Take" />} />
         <Route path="/sales-statement" element={<SalesStatement />} />
         <Route path="/sales-statement/branch" element={<SalesStatementReport />} />
         <Route path="/bank-cash" element={<BankCash />} />
