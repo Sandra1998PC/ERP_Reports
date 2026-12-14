@@ -65,6 +65,15 @@ body:has(.modal.show) .home-shell {
     gap: 4px;
 }
 
+.sidebar-label {
+    margin: 16px 14px 2px;
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
 .sidebar-link {
     width: 100%;
     display: flex;
@@ -110,7 +119,8 @@ body:has(.modal.show) .home-shell {
     align-items: center;
 }
 
-.home-shell.is-collapsed .sidebar-link span {
+.home-shell.is-collapsed .sidebar-link span,
+.home-shell.is-collapsed .sidebar-label {
     display: none;
 }
 
@@ -452,6 +462,10 @@ body:has(.modal.show) .home-shell {
     }
 }
 
+.transactions-section {
+    margin-top: 40px;
+}
+
 .reports-heading {
     display: flex;
     align-items: flex-end;
@@ -669,8 +683,13 @@ body:has(.modal.show) .home-shell {
         padding: 12px 14px;
     }
 
-    .home-shell.is-collapsed .sidebar-link span {
+    .home-shell.is-collapsed .sidebar-link span,
+    .home-shell.is-collapsed .sidebar-label {
         display: inline;
+    }
+
+    .home-shell.is-collapsed .sidebar-label {
+        display: block;
     }
 
     .sidebar-collapse {

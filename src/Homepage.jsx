@@ -48,13 +48,6 @@ const reports = [
         sparkLabel: "Stock levels"
     },
     {
-        name: "Stock Take",
-        description: "Enter a stock take transaction.",
-        path: "/stock-take",
-        tone: "teal",
-        kind: "Transaction"
-    },
-    {
         name: "Sales Statement",
         description: "View detailed sales transactions.",
         path: "/sales-statement",
@@ -89,16 +82,27 @@ const reports = [
     }
 ];
 
-const sidebarItems = [
-    { name: "Dashboard", path: "/", icon: LayoutDashboard },
+const transactions = [
+    {
+        name: "Stock Take",
+        description: "Enter a stock take transaction.",
+        path: "/stock-take",
+        tone: "teal"
+    }
+];
+
+const reportNav = [
     { name: "Shop Status", path: "/shop-status", icon: Store },
     { name: "DayBook", path: "/daybook", icon: BookOpen },
     { name: "Stocks", path: "/stocks", icon: Boxes },
-    { name: "Stock Take", path: "/stock-take", icon: ClipboardCheck },
     { name: "Sales Statement", path: "/sales-statement", icon: ChartNoAxesCombined },
     { name: "Bank Cash", path: "/bank-cash", icon: Landmark },
     { name: "GRN Statement", path: "/grn-statement", icon: ClipboardList },
     { name: "Products", path: "/products", icon: Package }
+];
+
+const transactionNav = [
+    { name: "Stock Take", path: "/stock-take", icon: ClipboardCheck }
 ];
 
 const HomePage = () => {
@@ -143,14 +147,42 @@ const HomePage = () => {
                     <ChevronLeft size={18} />
                 </button>
 
-                <nav className="sidebar-nav" aria-label="Reports">
-                    {sidebarItems.map((item) => {
+                <nav className="sidebar-nav" aria-label="Reports and transactions">
+                    <button
+                        type="button"
+                        className="sidebar-link active"
+                        onClick={() => openReport({ path: "/" })}
+                        title="Dashboard"
+                    >
+                        <LayoutDashboard size={18} strokeWidth={1.9} />
+                        <span>Dashboard</span>
+                    </button>
+
+                    <p className="sidebar-label">Reports</p>
+                    {reportNav.map((item) => {
                         const Icon = item.icon;
                         return (
                             <button
                                 key={item.name}
                                 type="button"
-                                className={`sidebar-link ${item.path === "/" ? "active" : ""}`}
+                                className="sidebar-link"
+                                onClick={() => openReport(item)}
+                                title={item.name}
+                            >
+                                <Icon size={18} strokeWidth={1.9} />
+                                <span>{item.name}</span>
+                            </button>
+                        );
+                    })}
+
+                    <p className="sidebar-label">Transactions</p>
+                    {transactionNav.map((item) => {
+                        const Icon = item.icon;
+                        return (
+                            <button
+                                key={item.name}
+                                type="button"
+                                className="sidebar-link"
                                 onClick={() => openReport(item)}
                                 title={item.name}
                             >
@@ -214,7 +246,7 @@ const HomePage = () => {
                                     )}
 
                                     <span className="modules-pill">
-                                        {reports.length} Modules Active
+                                        {reports.length} Reports
                                     </span>
                                 </div>
                             </div>
@@ -225,6 +257,29 @@ const HomePage = () => {
                                         <ReportCard
                                             report={report}
                                             onClick={() => openReport(report)}
+                                        />
+                                    </Col>
+                                ))}
+                            </Row>
+                        </section>
+
+                        <section className="reports-section transactions-section">
+                            <div className="reports-heading">
+                                <div>
+                                    <h4>Explore Transactions</h4>
+                                    <p>Enter and update business transactions.</p>
+                                </div>
+                                <span className="modules-pill">
+                                    {transactions.length} {transactions.length === 1 ? "Transaction" : "Transactions"}
+                                </span>
+                            </div>
+
+                            <Row className="g-4 report-grid">
+                                {transactions.map((item) => (
+                                    <Col key={item.name} xs={4} sm={6} xl={3}>
+                                        <ReportCard
+                                            report={item}
+                                            onClick={() => openReport(item)}
                                         />
                                     </Col>
                                 ))}
