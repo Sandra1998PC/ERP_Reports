@@ -637,29 +637,6 @@ body:has(.modal.show) .home-shell {
 .report-sparkline.tone-blue { color: #3b82f6; }
 .report-sparkline.tone-sky { color: #0ea5e9; }
 
-.home-footer {
-    padding: 16px clamp(18px, 3vw, 36px);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    background: #ffffff;
-    border-top: 1px solid var(--border-subtle);
-    color: var(--text-muted);
-    font-size: 13px;
-}
-
-.footer-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.footer-brand strong {
-    color: var(--text-main);
-    font-weight: 800;
-}
-
 @media (max-width: 992px) {
     .navbar-menu {
         display: inline-flex;
@@ -849,9 +826,4 @@ body:has(.modal.show) .home-shell {
     .tone-cyan .report-card-details h5::after { background: #06b6d4; }
     .tone-amber .report-card-details h5::after { background: #f97316; }
     .tone-teal .report-card-details h5::after { background: #0d9488; }
-
-    .home-footer {
-        flex-direction: column;
-        text-align: center;
-    }
 }

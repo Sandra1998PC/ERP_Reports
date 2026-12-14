@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import AppNavbar from "./components/Navbar";
+import Footer from "./components/Footer";
 import WelcomeSection from "./components/WelcomeSection";
 import ReportCard from "./components/ReportCard";
 import DatabaseModal from "./components/DatabaseModal";
@@ -232,13 +233,7 @@ const HomePage = () => {
                     </Container>
                 </main>
 
-                <footer className="home-footer">
-                    <span className="footer-brand">
-                        <strong>ERP Reports</strong>
-                        <span>© {new Date().getFullYear()}</span>
-                    </span>
-                    <span className="footer-tagline">Business Reporting Portal</span>
-                </footer>
+                <Footer />
 
                 <DatabaseModal
                     show={showModal}
