@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { ChevronDown, Minus, Pencil, Plus, QrCode, RotateCcw, Search, ShoppingCart, Trash2, X } from "lucide-react";
 import Swal from "sweetalert2";
 import "sweetalert2/dist/sweetalert2.min.css";
@@ -35,10 +35,9 @@ const formatStockDate = (date) => {
 };
 
 function StockTakeMobile() {
-    const searchRef = useRef(null);
+    const [stockType, setStockType] = useState("Running Stock");
     const [group, setGroup] = useState("ALL");
     const [query, setQuery] = useState("");
-    const [searchOpen, setSearchOpen] = useState(false);
     const [cart, setCart] = useState({});
     const [notes, setNotes] = useState({});
     const [draft, setDraft] = useState(null);
@@ -79,12 +78,6 @@ function StockTakeMobile() {
         (sum, product) => sum + Number(cart[product.code]) * product.srate,
         0
     );
-
-    const openSearch = () => {
-        setViewCart(false);
-        setSearchOpen(true);
-        window.setTimeout(() => searchRef.current?.focus(), 0);
-    };
 
     const openProduct = (product) => {
         const editing = Number(cart[product.code]) > 0;
@@ -271,6 +264,17 @@ function StockTakeMobile() {
             <>
             <div className="take-phone-tools">
                 <label className="take-phone-group">
+                    <span className="take-phone-sr">Stock type</span>
+                    <select
+                        value={stockType}
+                        aria-label="Stock type"
+                        onChange={(event) => setStockType(event.target.value)}
+                    >
+                        <option>Running Stock</option>
+                        <option>Opening Stock</option>
+                    </select>
+                </label>
+                <label className="take-phone-group">
                     <span className="take-phone-sr">Group</span>
                     <select
                         value={group}
@@ -285,24 +289,17 @@ function StockTakeMobile() {
                         ))}
                     </select>
                 </label>
-                <button type="button" className="take-phone-search-launch" onClick={openSearch}>
-                    <Search size={18} />
-                    <span>Search</span>
-                </button>
             </div>
 
-            {searchOpen && (
-                <label className="take-phone-search">
-                    <span className="take-phone-sr">Search by product code or name</span>
-                    <input
-                        ref={searchRef}
-                        type="search"
-                        value={query}
-                        placeholder="Search code or name"
-                        onChange={(event) => setQuery(event.target.value)}
-                    />
-                </label>
-            )}
+            <label className="take-phone-search">
+                <span className="take-phone-sr">Search by product code or name</span>
+                <input
+                    type="search"
+                    value={query}
+                    placeholder="Search code or name"
+                    onChange={(event) => setQuery(event.target.value)}
+                />
+            </label>
 
             <div className="take-phone-list">
                 {visibleProducts.length === 0 && (

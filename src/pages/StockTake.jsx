@@ -319,6 +319,7 @@ function StockTake() {
                                 <RefreshCw size={15} />
                                 <select value={stockType} onChange={(event) => setStockType(event.target.value)}>
                                     <option>Running Stock</option>
+                                    <option>Opening Stock</option>
                                 </select>
                             </span>
                         </label>

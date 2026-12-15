@@ -58,25 +58,6 @@
     outline: none;
 }
 
-.take-phone-search-launch {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    border: none;
-    background: transparent;
-    color: var(--tone-mid);
-    font-size: 16px;
-    font-weight: 700;
-}
-
-.take-phone-search-launch svg {
-    width: 36px;
-    height: 36px;
-    padding: 8px;
-    border-radius: 50%;
-    background: var(--tone-soft);
-}
-
 .take-phone-search {
     display: block;
     padding: 0 16px 12px;
