@@ -336,8 +336,6 @@ function DayBook() {
         0
     );
 
-    const showTotal = !loading && !selectedBranch && branches.length > 0;
-
     const handleBack = () => {
         loadSeq.current += 1;
         setLoading(false);
@@ -491,41 +489,37 @@ function DayBook() {
     };
 
     return (
-        <div className={`daybook-page ${showTotal ? "has-total" : ""}`}>
-
-            <div className="daybook-header">
-                <Container fluid className="px-3 px-lg-5">
-                    <div className="d-flex align-items-center gap-3">
-                        <button
-                            type="button"
-                            className="daybook-back-button"
-                            onClick={handleBack}
-                            aria-label={
-                                selectedGroup
-                                    ? "Back to product groups"
-                                    : selectedBranch
-                                        ? "Back to branches"
-                                        : "Back to home"
-                            }
-                        >
-                            <ArrowLeft size={23} />
-                        </button>
-
-                        <div className="daybook-header-title">
-                            <h4>{reportName}</h4>
-                            <span>
-                                {selectedGroup
-                                    ? "Product wise report"
-                                    : selectedBranch
-                                        ? "Product group wise report"
-                                        : "Branch wise sales report"}
-                            </span>
-                        </div>
-                    </div>
-                </Container>
-            </div>
+        <div className="daybook-page">
 
             <Container fluid className="daybook-content px-3 px-lg-5">
+
+                <header className="daybook-heading">
+                    <button
+                        type="button"
+                        className="daybook-back-button"
+                        onClick={handleBack}
+                        aria-label={
+                            selectedGroup
+                                ? "Back to product groups"
+                                : selectedBranch
+                                    ? "Back to branches"
+                                    : "Back to home"
+                        }
+                    >
+                        <ArrowLeft size={18} />
+                    </button>
+                    <div>
+                        <p className="daybook-kicker">Report</p>
+                        <h1>{reportName}</h1>
+                        <p>
+                            {selectedGroup
+                                ? "Product wise report"
+                                : selectedBranch
+                                    ? "Product group wise report"
+                                    : "Branch wise sales report"}
+                        </p>
+                    </div>
+                </header>
 
                 {!selectedBranch && (
                     <Card className="daybook-filter-card">
@@ -582,14 +576,20 @@ function DayBook() {
                         </div>
 
                         {branches.length > 0 && (
-                            <button
-                                type="button"
-                                className="daybook-chart-button"
-                                aria-label="Show branch sales chart"
-                                onClick={() => setChartView("branch")}
-                            >
-                                <ChartBar size={20} strokeWidth={2.4} />
-                            </button>
+                            <div className="daybook-heading-tools">
+                                <span className="daybook-inline-total">
+                                    <span>Total</span>
+                                    <strong>₹ {formatAmount(grandTotal)}</strong>
+                                </span>
+                                <button
+                                    type="button"
+                                    className="daybook-chart-button"
+                                    aria-label="Show branch sales chart"
+                                    onClick={() => setChartView("branch")}
+                                >
+                                    <ChartBar size={20} strokeWidth={2.4} />
+                                </button>
+                            </div>
                         )}
                     </div>
                 )}
@@ -864,13 +864,6 @@ function DayBook() {
                 }
                 onClose={() => setChartView(null)}
             />
-
-            {showTotal && (
-                <div className="daybook-total-bar">
-                    <span>Total Amount:</span>
-                    <strong>₹ {formatAmount(grandTotal)}</strong>
-                </div>
-            )}
 
         </div>
     );

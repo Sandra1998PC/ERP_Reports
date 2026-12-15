@@ -172,18 +172,6 @@ body:has(.modal.show) .home-shell {
     min-height: 0;
 }
 
-.home-shell .daybook-total-bar {
-    left: 248px;
-}
-
-.home-shell.is-collapsed .daybook-total-bar {
-    left: 84px;
-}
-
-.home-shell:has(.daybook-page.has-total) .app-footer {
-    margin-bottom: 84px;
-}
-
 @media print {
     .home-sidebar,
     .erp-navbar,
@@ -200,11 +188,6 @@ body:has(.modal.show) .home-shell {
         overflow: visible !important;
         display: block !important;
         background: #ffffff;
-    }
-
-    .home-shell .daybook-total-bar,
-    .home-shell.is-collapsed .daybook-total-bar {
-        left: 0;
     }
 }
 
@@ -734,11 +717,6 @@ body:has(.modal.show) .home-shell {
 
     .home-shell.menu-open .home-sidebar {
         transform: translateX(0);
-    }
-
-    .home-shell .daybook-total-bar,
-    .home-shell.is-collapsed .daybook-total-bar {
-        left: 0;
     }
 
     .home-shell.is-collapsed .home-sidebar {
