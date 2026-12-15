@@ -101,6 +101,8 @@ function StockTake() {
     const [nextId, setNextId] = useState(2);
     const [nameQuery, setNameQuery] = useState("");
     const nameSearchRef = useRef(null);
+    const actualRefs = useRef({});
+    const pendingActualFocus = useRef(null);
 
     const itemCount = useMemo(
         () => lines.filter((line) => line.code.trim() || line.name.trim()).length,
@@ -219,7 +221,7 @@ function StockTake() {
                 confirmButtonText: "OK",
                 confirmButtonColor: "#6d28d9"
             });
-            return;
+            return false;
         }
 
         setLines((current) => current.map((line) => (
@@ -240,6 +242,7 @@ function StockTake() {
                 }
                 : line
         )));
+        return true;
     };
 
     const matchProduct = (field, value) => {
@@ -253,8 +256,19 @@ function StockTake() {
 
     const confirmSearch = (lineId, field, value) => {
         const product = matchProduct(field, value);
-        if (product) selectProduct(lineId, product);
+        if (!product) return;
+        if (selectProduct(lineId, product)) pendingActualFocus.current = lineId;
     };
+
+    useEffect(() => {
+        const lineId = pendingActualFocus.current;
+        if (lineId == null) return;
+        pendingActualFocus.current = null;
+        const input = actualRefs.current[lineId];
+        if (!input) return;
+        input.focus();
+        input.select();
+    }, [lines]);
 
     const removeLine = async (line) => {
         const label = line.name.trim() || line.code.trim() || "this item";
@@ -523,6 +537,10 @@ function StockTake() {
                                                     className="take-num"
                                                     aria-label={`Actual stock ${index + 1}`}
                                                     inputMode="decimal"
+                                                    ref={(node) => {
+                                                        if (node) actualRefs.current[line.id] = node;
+                                                        else delete actualRefs.current[line.id];
+                                                    }}
                                                     value={line.actual}
                                                     onChange={(event) => updateLine(line.id, "actual", event.target.value)}
                                                 />

@@ -58,8 +58,8 @@ function StockTakeMobile() {
     const stockDate = useMemo(() => formatStockDate(new Date()), []);
 
     useEffect(() => {
-        if (!viewCart) searchRef.current?.focus();
-    }, [viewCart]);
+        if (!viewCart && !scannerOpen) searchRef.current?.focus();
+    }, [viewCart, scannerOpen]);
 
     const visibleProducts = useMemo(() => {
         const needle = query.trim().toLowerCase();
