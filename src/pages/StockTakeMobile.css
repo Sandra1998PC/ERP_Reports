@@ -2,7 +2,7 @@
     min-height: 100%;
     display: flex;
     flex-direction: column;
-    background: linear-gradient(180deg, #f5f3ff 0%, #f4f6fb 280px);
+    background: linear-gradient(180deg, var(--tone-soft) 0%, #f4f6fb 280px);
     color: #0f172a;
 }
 
@@ -18,8 +18,8 @@
 }
 
 .take-phone-bar {
-    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #8b5cf6 100%);
-    color: #f5f3ff;
+    background: linear-gradient(90deg, var(--tone-deep) 0%, var(--tone-mid) 52%, var(--tone-light) 100%);
+    color: var(--tone-soft);
     padding: 16px 18px;
 }
 
@@ -49,7 +49,7 @@
     width: 100%;
     height: 42px;
     border: none;
-    border-bottom: 1px solid #ddd6fe;
+    border-bottom: 1px solid var(--tone-line);
     border-radius: 0;
     background: #ffffff;
     color: #0f172a;
@@ -64,7 +64,7 @@
     gap: 8px;
     border: none;
     background: transparent;
-    color: #6d28d9;
+    color: var(--tone-mid);
     font-size: 16px;
     font-weight: 700;
 }
@@ -74,7 +74,7 @@
     height: 36px;
     padding: 8px;
     border-radius: 50%;
-    background: #f5f3ff;
+    background: var(--tone-soft);
 }
 
 .take-phone-search {
@@ -86,7 +86,7 @@
 .take-phone-search input {
     width: 100%;
     height: 42px;
-    border: 1px solid #ddd6fe;
+    border: 1px solid var(--tone-line);
     border-radius: 12px;
     padding: 0 12px;
     color: #0f172a;
@@ -95,8 +95,8 @@
 }
 
 .take-phone-search input:focus {
-    border-color: #6d28d9;
-    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.14);
+    border-color: var(--tone-mid);
+    box-shadow: 0 0 0 3px var(--tone-ring);
 }
 
 .take-phone-list {
@@ -120,12 +120,12 @@
     gap: 12px;
     width: 100%;
     padding: 14px 14px 14px 16px;
-    border: 1px solid #ede9fe;
+    border: 1px solid var(--tone-line);
     border-radius: 16px;
     background: #ffffff;
     text-align: left;
     cursor: pointer;
-    box-shadow: 0 8px 18px rgba(109, 40, 217, 0.05);
+    box-shadow: 0 8px 18px var(--tone-ring);
 }
 
 .take-phone-card-copy {
@@ -136,7 +136,7 @@
 .take-phone-card-copy strong {
     display: block;
     margin-bottom: 4px;
-    color: #6d28d9;
+    color: var(--tone-mid);
     font-size: 16px;
     font-weight: 700;
 }
@@ -157,7 +157,7 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    background: linear-gradient(160deg, #8b5cf6 0%, #6d28d9 100%);
+    background: linear-gradient(160deg, var(--tone-light) 0%, var(--tone-mid) 100%);
     color: #ffffff;
     font-size: 13px;
     font-weight: 800;
@@ -175,9 +175,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(160deg, #8b5cf6 0%, #6d28d9 100%);
+    background: linear-gradient(160deg, var(--tone-light) 0%, var(--tone-mid) 100%);
     color: #ffffff;
-    box-shadow: 0 10px 20px rgba(109, 40, 217, 0.28);
+    box-shadow: 0 10px 20px var(--tone-shadow);
 }
 
 .take-phone-summary {
@@ -191,7 +191,7 @@
     margin-top: auto;
     padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
     background: #ffffff;
-    border-top: 1px solid #ede9fe;
+    border-top: 1px solid var(--tone-line);
 }
 
 .take-phone-summary p {
@@ -211,7 +211,7 @@
     border: none;
     border-radius: 8px;
     padding: 12px 16px;
-    background: linear-gradient(90deg, #5b21b6 0%, #7c3aed 100%);
+    background: linear-gradient(90deg, var(--tone-ink) 0%, var(--tone) 100%);
     color: #ffffff;
     font-size: 14px;
     font-weight: 800;
@@ -226,8 +226,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    background: #1e1033;
-    color: #f5f3ff;
+    background: var(--tone-night);
+    color: var(--tone-soft);
 }
 
 .take-phone-scanner header {
@@ -237,7 +237,7 @@
     justify-content: space-between;
     gap: 12px;
     padding: 16px 16px 8px;
-    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #8b5cf6 100%);
+    background: linear-gradient(90deg, var(--tone-deep) 0%, var(--tone-mid) 52%, var(--tone-light) 100%);
 }
 
 .take-phone-scanner h2 {
@@ -269,7 +269,7 @@
     position: absolute;
     width: 28px;
     height: 28px;
-    border: 3px solid #c4b5fd;
+    border: 3px solid var(--tone-border);
 }
 
 .take-phone-viewfinder span:nth-child(1) {
@@ -305,14 +305,14 @@
     left: 12px;
     right: 12px;
     height: 2px;
-    background: #c4b5fd;
-    box-shadow: 0 0 12px #c4b5fd;
+    background: var(--tone-border);
+    box-shadow: 0 0 12px var(--tone-border);
     animation: take-phone-scanline 2.2s ease-in-out infinite;
 }
 
 .take-phone-scanner p {
     margin: 0 24px 28vh;
-    color: #ddd6fe;
+    color: var(--tone-line);
     font-size: 14px;
     font-weight: 600;
     text-align: center;
@@ -346,7 +346,7 @@
 .take-phone-dialog h2 {
     margin: 0;
     padding: 16px 18px 8px;
-    color: #6d28d9;
+    color: var(--tone-mid);
     font-size: 22px;
     font-weight: 700;
 }
@@ -354,7 +354,7 @@
 .take-phone-dialog-product {
     margin: 0 18px;
     padding: 12px 0 8px;
-    border-top: 2px solid #6d28d9;
+    border-top: 2px solid var(--tone-mid);
 }
 
 .take-phone-dialog-product strong,
@@ -363,7 +363,7 @@
 }
 
 .take-phone-dialog-product strong {
-    color: #6d28d9;
+    color: var(--tone-mid);
     font-size: 16px;
 }
 
@@ -382,7 +382,7 @@
 .take-phone-narration span {
     display: block;
     margin-bottom: 6px;
-    color: #6d28d9;
+    color: var(--tone-mid);
     font-size: 13px;
     font-weight: 800;
 }
@@ -391,7 +391,7 @@
     width: 100%;
     min-height: 64px;
     resize: vertical;
-    border: 1px solid #ddd6fe;
+    border: 1px solid var(--tone-line);
     border-radius: 12px;
     padding: 8px 10px;
     color: #0f172a;
@@ -401,8 +401,8 @@
 }
 
 .take-phone-narration textarea:focus {
-    border-color: #6d28d9;
-    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.14);
+    border-color: var(--tone-mid);
+    box-shadow: 0 0 0 3px var(--tone-ring);
 }
 
 .take-phone-stepper {
@@ -447,7 +447,7 @@
 .take-phone-dialog-actions button {
     height: 48px;
     border: none;
-    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 100%);
+    background: linear-gradient(90deg, var(--tone-deep) 0%, var(--tone-mid) 100%);
     color: #ffffff;
     font-size: 14px;
     font-weight: 800;
@@ -481,9 +481,9 @@
     justify-content: center;
     flex-shrink: 0;
     border-radius: 14px;
-    background: linear-gradient(160deg, #8b5cf6 0%, #6d28d9 100%);
+    background: linear-gradient(160deg, var(--tone-light) 0%, var(--tone-mid) 100%);
     color: #ffffff;
-    box-shadow: 0 8px 16px rgba(109, 40, 217, 0.22);
+    box-shadow: 0 8px 16px var(--tone-shadow);
 }
 
 .take-phone-cart-mark strong {
@@ -498,7 +498,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: #4c1d95;
+    background: var(--tone-deep);
     color: #ffffff;
     font-size: 11px;
     line-height: 1;
@@ -512,10 +512,10 @@
     gap: 8px;
     height: 44px;
     padding: 0 12px;
-    border: 1px solid #ddd6fe;
+    border: 1px solid var(--tone-line);
     border-radius: 14px;
     background: #ffffff;
-    color: #6d28d9;
+    color: var(--tone-mid);
 }
 
 .take-phone-cart-search input {
@@ -529,25 +529,25 @@
 }
 
 .take-phone-cart-search input::placeholder {
-    color: #a78bfa;
+    color: var(--tone-light);
 }
 
 .take-phone-cart-search:focus-within {
-    border-color: #6d28d9;
-    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.14);
+    border-color: var(--tone-mid);
+    box-shadow: 0 0 0 3px var(--tone-ring);
 }
 
 .take-phone-refresh {
     width: 44px;
     height: 44px;
-    border: 1px solid #ddd6fe;
+    border: 1px solid var(--tone-line);
     border-radius: 14px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
     background: #ffffff;
-    color: #6d28d9;
+    color: var(--tone-mid);
 }
 
 .take-phone-actions {
@@ -560,14 +560,14 @@
 .take-phone-clear {
     width: 44px;
     height: 44px;
-    border: 1px solid #ddd6fe;
+    border: 1px solid var(--tone-line);
     border-radius: 14px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
     background: #ffffff;
-    color: #6d28d9;
+    color: var(--tone-mid);
 }
 
 .take-phone-add,
@@ -582,16 +582,16 @@
 }
 
 .take-phone-add {
-    border: 1px solid #c4b5fd;
+    border: 1px solid var(--tone-border);
     background: #ffffff;
-    color: #6d28d9;
+    color: var(--tone-mid);
 }
 
 .take-phone-place {
     border: none;
-    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #8b5cf6 100%);
-    color: #f5f3ff;
-    box-shadow: 0 8px 16px rgba(109, 40, 217, 0.22);
+    background: linear-gradient(90deg, var(--tone-deep) 0%, var(--tone-mid) 52%, var(--tone-light) 100%);
+    color: var(--tone-soft);
+    box-shadow: 0 8px 16px var(--tone-shadow);
 }
 
 .take-phone-details {
@@ -599,9 +599,9 @@
     overflow: hidden;
     margin: 0 14px 12px;
     padding: 14px;
-    border: 1px solid #ddd6fe;
+    border: 1px solid var(--tone-line);
     border-radius: 16px;
-    background: linear-gradient(180deg, #f3e8ff 0%, #faf5ff 36%, #ffffff 100%);
+    background: linear-gradient(180deg, var(--tone-wash) 0%, var(--tone-soft) 36%, #ffffff 100%);
 }
 
 .take-phone-details::before {
@@ -611,7 +611,7 @@
     left: 0;
     right: 0;
     height: 4px;
-    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #8b5cf6 100%);
+    background: linear-gradient(90deg, var(--tone-deep) 0%, var(--tone-mid) 52%, var(--tone-light) 100%);
 }
 
 .take-phone-details-toggle {
@@ -623,13 +623,13 @@
     border: none;
     background: transparent;
     padding: 2px 0 0;
-    color: #5b21b6;
+    color: var(--tone-ink);
     font-size: 15px;
     font-weight: 800;
 }
 
 .take-phone-details-toggle svg {
-    color: #6d28d9;
+    color: var(--tone-mid);
     transition: transform 0.2s ease;
 }
 
@@ -657,7 +657,7 @@
 }
 
 .take-phone-stats span {
-    color: #7c3aed;
+    color: var(--tone);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -666,7 +666,7 @@
 
 .take-phone-stats strong {
     margin-top: 2px;
-    color: #4c1d95;
+    color: var(--tone-deep);
     font-size: 13px;
     font-weight: 800;
 }
@@ -678,10 +678,10 @@
     gap: 10px;
     overflow: hidden;
     padding: 14px;
-    border: 1px solid #ede9fe;
+    border: 1px solid var(--tone-line);
     border-radius: 16px;
     background: #ffffff;
-    box-shadow: 0 8px 18px rgba(109, 40, 217, 0.05);
+    box-shadow: 0 8px 18px var(--tone-ring);
 }
 
 .take-phone-line::before {
@@ -691,7 +691,7 @@
     bottom: 0;
     left: 0;
     width: 4px;
-    background: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 100%);
+    background: linear-gradient(180deg, var(--tone-light) 0%, var(--tone-mid) 100%);
 }
 
 .take-phone-line-copy {
@@ -706,7 +706,7 @@
     justify-content: space-between;
     gap: 8px;
     margin-bottom: 4px;
-    color: #5b21b6;
+    color: var(--tone-ink);
     font-size: 16px;
     font-weight: 800;
 }
@@ -727,8 +727,8 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    background: #f5f3ff;
-    color: #6d28d9;
+    background: var(--tone-soft);
+    color: var(--tone-mid);
     font-size: 13px;
     font-style: normal;
     font-weight: 800;
@@ -744,7 +744,7 @@
 
 .take-phone-line-copy .take-phone-line-note {
     margin-top: 4px;
-    color: #5b21b6;
+    color: var(--tone-ink);
     font-style: italic;
 }
 
@@ -758,13 +758,13 @@
 .take-phone-line-actions button {
     width: 34px;
     height: 34px;
-    border: 1px solid #ede9fe;
+    border: 1px solid var(--tone-line);
     border-radius: 10px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: #faf5ff;
-    color: #6d28d9;
+    background: var(--tone-soft);
+    color: var(--tone-mid);
 }
 
 .take-phone-line-actions button + button {

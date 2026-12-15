@@ -51,8 +51,8 @@
 }
 
 .daybook-chart-close:hover {
-    background: #6d28d9;
-    border-color: #6d28d9;
+    background: var(--tone-mid);
+    border-color: var(--tone-mid);
     color: #ffffff;
 }
 
@@ -66,9 +66,9 @@
 .daybook-kpi-card {
     min-width: 0;
     padding: 12px 14px;
-    border: 1px solid #ddd6fe;
+    border: 1px solid var(--tone-line);
     border-radius: 14px;
-    background: linear-gradient(180deg, #f5f3ff 0%, #ffffff 100%);
+    background: linear-gradient(180deg, var(--tone-soft) 0%, #ffffff 100%);
 }
 
 .daybook-kpi-card span,
@@ -129,7 +129,7 @@
 
 .daybook-bar-row:hover,
 .daybook-bar-row.is-active {
-    background: #f5f3ff;
+    background: var(--tone-soft);
 }
 
 .daybook-bars.is-focused .daybook-bar-row {

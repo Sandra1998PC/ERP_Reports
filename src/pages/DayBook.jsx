@@ -525,7 +525,7 @@ function DayBook() {
                     <Card className="daybook-filter-card">
                         <Card.Body>
                             <Row className="align-items-end g-3">
-                                <Col xs={12} md={4} lg={3}>
+                                <Col xs={6} md={4} lg={3}>
                                     <Form.Group>
                                         <Form.Label>
                                             <CalendarDays size={15} />
@@ -542,7 +542,7 @@ function DayBook() {
                                     </Form.Group>
                                 </Col>
 
-                                <Col xs={12} md={4} lg={3}>
+                                <Col xs={6} md={4} lg={3}>
                                     <Form.Group>
                                         <Form.Label>
                                             <CalendarDays size={15} />

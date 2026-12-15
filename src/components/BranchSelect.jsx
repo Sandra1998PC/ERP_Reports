@@ -22,7 +22,8 @@ function BranchSelect({
     fallbackName,
     subtitle,
     nextPath,
-    criteria = DEFAULT_CRITERIA
+    criteria = DEFAULT_CRITERIA,
+    hideSideOnPhone = false
 }) {
     const location = useLocation();
     const navigate = useNavigate();
@@ -107,7 +108,7 @@ function BranchSelect({
     };
 
     return (
-        <div className="branch-select-page">
+        <div className={`branch-select-page${hideSideOnPhone ? " hide-side-phone" : ""}`}>
             <Container fluid className="branch-select-content px-3 px-lg-5">
                 <header className="branch-heading">
                     <button

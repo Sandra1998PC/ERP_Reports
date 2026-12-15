@@ -4,6 +4,20 @@
     --primary-soft: #f5f3ff;
     --primary-border: #ddd6fe;
 
+    --tone-night: #1e1033;
+    --tone-deep: #4c1d95;
+    --tone-ink: #5b21b6;
+    --tone-mid: #6d28d9;
+    --tone: #7c3aed;
+    --tone-light: #8b5cf6;
+    --tone-soft: #f5f3ff;
+    --tone-wash: #f3e8ff;
+    --tone-line: #ddd6fe;
+    --tone-border: #c4b5fd;
+    --tone-on: #f5f3ff;
+    --tone-shadow: rgba(109, 40, 217, 0.22);
+    --tone-ring: rgba(109, 40, 217, 0.14);
+
     --bg-page: #e7edf4;
     --bg-surface: #ffffff;
 

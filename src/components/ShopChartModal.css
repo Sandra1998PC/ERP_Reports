@@ -6,8 +6,8 @@
     border: none;
     border-radius: 22px;
     overflow: hidden;
-    background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
-    box-shadow: 0 24px 70px rgba(30, 27, 75, 0.22);
+    background: linear-gradient(180deg, #ffffff 0%, var(--tone-soft) 100%);
+    box-shadow: 0 24px 70px var(--tone-shadow);
     animation: shop-chart-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -41,9 +41,9 @@
 .shop-chart-close {
     width: 34px;
     height: 34px;
-    border: 1px solid #e0e7ff;
+    border: 1px solid var(--tone-line);
     background: #ffffff;
-    color: #6d28d9;
+    color: var(--tone-mid);
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -55,8 +55,8 @@
 }
 
 .shop-chart-close:hover {
-    background: #6d28d9;
-    border-color: #6d28d9;
+    background: var(--tone-mid);
+    border-color: var(--tone-mid);
     color: #ffffff;
     transform: rotate(90deg);
 }
@@ -74,9 +74,9 @@
     gap: 10px;
     min-width: 0;
     padding: 12px;
-    border: 1px solid #e0e7ff;
+    border: 1px solid var(--tone-line);
     border-radius: 14px;
-    background: linear-gradient(160deg, #ffffff 0%, #f5f3ff 100%);
+    background: linear-gradient(160deg, #ffffff 0%, var(--tone-soft) 100%);
 }
 
 .shop-chart-kpi-icon {

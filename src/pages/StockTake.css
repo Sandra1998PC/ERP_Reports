@@ -1,6 +1,6 @@
 .take-page {
     min-height: 100vh;
-    background: #f4f6fb;
+    background: linear-gradient(180deg, var(--tone-soft) 0%, #f4f6fb 280px);
     color: #0f172a;
     padding: 28px 0 48px;
 }
@@ -21,22 +21,22 @@
     height: 42px;
     border: none;
     border-radius: 12px;
-    background: #6d28d9;
+    background: linear-gradient(180deg, var(--tone) 0%, var(--tone-mid) 100%);
     color: #ffffff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: 0 8px 16px rgba(109, 40, 217, 0.22);
+    box-shadow: 0 8px 16px var(--tone-shadow);
 }
 
 .take-back:hover {
-    background: #5b21b6;
+    background: var(--tone-ink);
 }
 
 .take-kicker {
     margin: 0 0 2px;
-    color: #6d28d9;
+    color: var(--tone-mid);
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.12em;
@@ -75,8 +75,8 @@
 .take-master {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(180deg, #f3e8ff 0%, #faf5ff 28%, #ffffff 62%);
-    border-color: #ddd6fe;
+    background: linear-gradient(180deg, var(--tone-wash) 0%, var(--tone-soft) 28%, #ffffff 62%);
+    border-color: var(--tone-line);
 }
 
 .take-master::before {
@@ -86,7 +86,7 @@
     left: 0;
     right: 0;
     height: 4px;
-    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #8b5cf6 100%);
+    background: linear-gradient(90deg, var(--tone-deep) 0%, var(--tone-mid) 52%, var(--tone-light) 100%);
 }
 
 .take-sheet-head {
@@ -114,8 +114,8 @@
 .take-count {
     padding: 4px 10px;
     border-radius: 999px;
-    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #8b5cf6 100%);
-    color: #f5f3ff;
+    background: linear-gradient(90deg, var(--tone-deep) 0%, var(--tone-mid) 52%, var(--tone-light) 100%);
+    color: var(--tone-soft);
     font-size: 12px;
     font-weight: 700;
 }
@@ -191,8 +191,8 @@
 }
 
 .take-field > button:hover {
-    background: #ede9fe;
-    color: #6d28d9;
+    background: var(--tone-line);
+    color: var(--tone-mid);
 }
 
 .take-field input,
@@ -234,9 +234,9 @@
 .take-date .form-control:focus,
 .take-card table input:focus {
     outline: none;
-    border-color: #c4b5fd;
+    border-color: var(--tone-border);
     background-color: #ffffff;
-    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.12);
+    box-shadow: 0 0 0 3px var(--tone-ring);
 }
 
 .take-sheet-scroll {
@@ -251,13 +251,13 @@
 }
 
 .take-card thead tr {
-    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #8b5cf6 100%);
+    background: linear-gradient(90deg, var(--tone-deep) 0%, var(--tone-mid) 52%, var(--tone-light) 100%);
 }
 
 .take-card thead th {
     padding: 10px 8px;
     background: transparent;
-    color: #f5f3ff;
+    color: var(--tone-soft);
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.04em;
@@ -393,9 +393,9 @@
 
 .take-add {
     margin-top: 8px;
-    color: #6d28d9;
+    color: var(--tone-mid);
     background: #ffffff;
-    border-color: #ddd6fe;
+    border-color: var(--tone-line);
 }
 
 .take-add:hover,
@@ -410,35 +410,35 @@
     margin-top: 4px;
     padding: 12px;
     border-radius: 16px;
-    background: linear-gradient(90deg, #f5f3ff 0%, #faf5ff 100%);
-    border: 1px solid #ede9fe;
+    background: linear-gradient(90deg, var(--tone-soft) 0%, var(--tone-soft) 100%);
+    border: 1px solid var(--tone-line);
 }
 
 .take-reset {
-    color: #6d28d9;
+    color: var(--tone-mid);
     background: #ffffff;
-    border-color: #c4b5fd;
+    border-color: var(--tone-border);
 }
 
 .take-reset:hover {
-    background: #ede9fe;
-    border-color: #a78bfa;
+    background: var(--tone-line);
+    border-color: var(--tone-light);
 }
 
 .take-save {
-    background: #5b21b6;
-    border-color: #5b21b6;
+    background: var(--tone-ink);
+    border-color: var(--tone-ink);
     color: #ffffff;
-    box-shadow: 0 8px 16px rgba(91, 33, 182, 0.2);
+    box-shadow: 0 8px 16px var(--tone-shadow);
 }
 
 .take-save:hover {
-    background: #4c1d95;
+    background: var(--tone-deep);
 }
 
 .take-notice {
     margin: 12px 4px 0;
-    color: #6d28d9;
+    color: var(--tone-mid);
     font-size: 13px;
     font-weight: 700;
 }

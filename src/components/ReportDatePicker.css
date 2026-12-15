@@ -23,7 +23,7 @@
 }
 
 .erp-date-dialog-banner {
-    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #8b5cf6 100%);
+    background: linear-gradient(90deg, var(--tone-deep) 0%, var(--tone-mid) 52%, var(--tone-light) 100%);
     color: #ffffff;
     padding: 18px 20px 20px;
 }
@@ -91,7 +91,7 @@
     width: 100%;
     height: 46px;
     border: none;
-    border-bottom: 2px solid #6d28d9;
+    border-bottom: 2px solid var(--tone-mid);
     border-radius: 6px 6px 0 0;
     background: #f8fafc;
     color: #0f172a;
@@ -102,7 +102,7 @@
 }
 
 .erp-date-manual input:focus {
-    background: #f5f3ff;
+    background: var(--tone-soft);
 }
 
 .erp-date-manual p {
@@ -171,7 +171,7 @@
     border: none;
     border-radius: 50%;
     background: transparent;
-    color: #6d28d9;
+    color: var(--tone-mid);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -179,7 +179,7 @@
 }
 
 .erp-date-nav-arrows button:hover:not(:disabled) {
-    background: #ede9fe;
+    background: var(--tone-line);
 }
 
 .erp-date-nav-arrows button:disabled {
@@ -211,13 +211,13 @@
 }
 
 .erp-date-calendar .react-datepicker__day:hover {
-    background: #ede9fe;
+    background: var(--tone-line);
     border-radius: 50%;
 }
 
 .erp-date-calendar .react-datepicker__day--selected,
 .erp-date-calendar .react-datepicker__day--selected:hover {
-    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #8b5cf6 100%);
+    background: linear-gradient(90deg, var(--tone-deep) 0%, var(--tone-mid) 52%, var(--tone-light) 100%);
     color: #ffffff;
     border-radius: 50%;
     font-weight: 700;
@@ -230,7 +230,7 @@
 
 .erp-date-calendar .react-datepicker__day--today:not(.react-datepicker__day--selected) {
     font-weight: 700;
-    color: #6d28d9;
+    color: var(--tone-mid);
 }
 
 .erp-date-calendar .react-datepicker__day--disabled,
@@ -253,7 +253,7 @@
 .erp-date-dialog-actions button {
     border: none;
     background: transparent;
-    color: #6d28d9;
+    color: var(--tone-mid);
     font-size: 14px;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -264,7 +264,7 @@
 }
 
 .erp-date-dialog-actions button:hover:not(:disabled) {
-    background: #ede9fe;
+    background: var(--tone-line);
 }
 
 .erp-date-dialog-actions button:disabled {

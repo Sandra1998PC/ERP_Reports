@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Alert, Card, Col, Container, Form, Row, Spinner } from "react-bootstrap";
-import { ArrowLeft, CalendarDays, CornerDownRight, Printer, Search } from "lucide-react";
+import { ArrowLeft, CalendarDays, CornerDownRight, FileText, Search } from "lucide-react";
 import ShopShareSheet from "../components/ShopShareSheet";
 import ReportDatePicker from "../components/ReportDatePicker";
 import { getSalesStatementReportDataAPI } from "../services/allAPIs";
@@ -56,7 +56,7 @@ const formatShareAmount = (value) => {
 
 const buildShareMessage = (row, branchName) => {
     return `Hello Sir/Madam,
-Branch Name ${branchName} 
+Branch Name ${branchName}
 BillNo: ${row?.SABILLNO || ""}
 BillDate: ${row?.TRANSDATE || ""}
 PartyName ${row?.PARTYNAME?.trim() || ""}
@@ -268,7 +268,7 @@ function SalesStatementReport() {
                 <Card className="sales-filter-card">
                     <Card.Body>
                         <Row className="align-items-end g-3">
-                            <Col xs={12} md={6}>
+                            <Col xs={6}>
                                 <Form.Group>
                                     <Form.Label>
                                         <CalendarDays size={15} />
@@ -284,7 +284,7 @@ function SalesStatementReport() {
                                 </Form.Group>
                             </Col>
 
-                            <Col xs={12} md={6}>
+                            <Col xs={6}>
                                 <Form.Group>
                                     <Form.Label>
                                         <CalendarDays size={15} />
@@ -311,7 +311,7 @@ function SalesStatementReport() {
                             type="search"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Search bill no."
+                            placeholder="Search Bill No."
                             aria-label="Search bill no."
                         />
                     </label>
@@ -322,8 +322,8 @@ function SalesStatementReport() {
                         onClick={handlePrint}
                         disabled={visibleRows.length === 0}
                     >
-                        <Printer size={18} />
-                        Print
+                        <FileText size={18} />
+                        <span>Print</span>
                     </button>
                 </div>
 
@@ -399,6 +399,7 @@ function SalesStatementReport() {
                         ))}
                     </div>
                 )}
+
             </Container>
 
             <section className="sales-print-sheet">

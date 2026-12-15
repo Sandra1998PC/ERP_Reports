@@ -5,7 +5,7 @@
 
 .cash-closing-page {
     min-height: 100vh;
-    background: linear-gradient(180deg, #f5f3ff 0%, #f4f6fb 280px);
+    background: linear-gradient(180deg, var(--tone-soft) 0%, #f4f6fb 280px);
     color: #0f172a;
     padding: 28px 0 48px;
 }
@@ -23,7 +23,7 @@
 
 .cash-kicker {
     margin: 0 0 2px;
-    color: #6d28d9;
+    color: var(--tone-mid);
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.12em;
@@ -48,7 +48,7 @@
     width: 42px;
     height: 42px;
     border: none;
-    background: linear-gradient(180deg, #7c3aed 0%, #6d28d9 100%);
+    background: linear-gradient(180deg, var(--tone) 0%, var(--tone-mid) 100%);
     color: #ffffff;
     display: flex;
     align-items: center;
@@ -57,11 +57,11 @@
     border-radius: 12px;
     cursor: pointer;
     flex-shrink: 0;
-    box-shadow: 0 8px 16px rgba(109, 40, 217, 0.22);
+    box-shadow: 0 8px 16px var(--tone-shadow);
 }
 
 .cash-back-button:hover {
-    background: #5b21b6;
+    background: var(--tone-ink);
     color: #ffffff;
 }
 
@@ -80,9 +80,9 @@
 .cash-filter-card {
     position: relative;
     overflow: hidden;
-    border: 1px solid #ddd6fe !important;
+    border: 1px solid var(--tone-line) !important;
     border-radius: 18px !important;
-    background: linear-gradient(180deg, #f3e8ff 0%, #faf5ff 28%, #ffffff 62%);
+    background: linear-gradient(180deg, var(--tone-wash) 0%, var(--tone-soft) 28%, #ffffff 62%);
     margin-bottom: 25px;
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
 }
@@ -97,17 +97,17 @@
     gap: 7px;
     font-size: 13px;
     font-weight: 600;
-    color: #5b21b6;
+    color: var(--tone-ink);
     margin-bottom: 9px;
 }
 
 .cash-filter-card .form-label svg {
-    color: #6d28d9;
+    color: var(--tone-mid);
 }
 
 .cash-filter-card .form-control {
     height: 45px;
-    border: 1px solid #ddd6fe;
+    border: 1px solid var(--tone-line);
     border-radius: 8px;
     font-size: 13px;
     color: #334155;
@@ -116,8 +116,8 @@
 }
 
 .cash-filter-card .form-control:focus {
-    border-color: #6d28d9;
-    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.14);
+    border-color: var(--tone-mid);
+    box-shadow: 0 0 0 3px var(--tone-ring);
 }
 
 /* DatePicker */
@@ -139,7 +139,7 @@
     justify-content: center;
     gap: 8px;
 
-    background: linear-gradient(90deg, #5b21b6 0%, #7c3aed 100%) !important;
+    background: linear-gradient(90deg, var(--tone-ink) 0%, var(--tone) 100%) !important;
     border: none !important;
     border-radius: 8px !important;
 
@@ -150,7 +150,7 @@
 }
 
 .cash-generate-btn:hover {
-    background: #5b21b6 !important;
+    background: var(--tone-ink) !important;
 }
 
 .cash-generate-btn:disabled {
@@ -166,9 +166,9 @@
     position: relative;
     overflow: hidden;
     margin-bottom: 0;
-    background: linear-gradient(180deg, #f3e8ff 0%, #faf5ff 42%, #ffffff 100%);
+    background: linear-gradient(180deg, var(--tone-wash) 0%, var(--tone-soft) 42%, #ffffff 100%);
     padding: 20px 22px 0;
-    border: 1px solid #ddd6fe;
+    border: 1px solid var(--tone-line);
     border-bottom: none;
     border-radius: 18px 18px 0 0;
 }
@@ -180,7 +180,7 @@
     left: 0;
     right: 0;
     height: 4px;
-    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #8b5cf6 100%);
+    background: linear-gradient(90deg, var(--tone-deep) 0%, var(--tone-mid) 52%, var(--tone-light) 100%);
 }
 
 .cash-shop-name {
@@ -191,9 +191,9 @@
     margin: 0 0 16px;
     padding: 6px 16px 6px 6px;
     background: #ffffff;
-    border: 1px solid #ddd6fe;
+    border: 1px solid var(--tone-line);
     border-radius: 999px;
-    color: #5b21b6;
+    color: var(--tone-ink);
     font-size: 16px;
     font-weight: 800;
     letter-spacing: -0.01em;
@@ -205,13 +205,13 @@
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background: linear-gradient(160deg, #8b5cf6 0%, #6d28d9 100%);
+    background: linear-gradient(160deg, var(--tone-light) 0%, var(--tone-mid) 100%);
     color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: 0 6px 12px rgba(109, 40, 217, 0.28);
+    box-shadow: 0 6px 12px var(--tone-shadow);
 }
 
 .cash-report-dates {
@@ -219,13 +219,13 @@
     flex-wrap: wrap;
     gap: 8px 22px;
     background: transparent;
-    border-top: 1px solid #ede9fe;
+    border-top: 1px solid var(--tone-line);
     margin: 0 -22px;
     padding: 12px 22px;
 }
 
 .cash-report-dates span {
-    color: #6d28d9;
+    color: var(--tone-mid);
     font-size: 13px;
     font-weight: 700;
 }
@@ -235,7 +235,7 @@
 ===================================== */
 
 .cash-statement-card {
-    border: 1px solid #ddd6fe !important;
+    border: 1px solid var(--tone-line) !important;
     border-top: none !important;
     border-radius: 0 0 18px 18px !important;
     overflow: hidden;
@@ -261,12 +261,12 @@
 /* Table Header */
 
 .cash-statement-table thead tr {
-    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #8b5cf6 100%);
+    background: linear-gradient(90deg, var(--tone-deep) 0%, var(--tone-mid) 52%, var(--tone-light) 100%);
 }
 
 .cash-statement-table th {
     background: transparent;
-    color: #f5f3ff;
+    color: var(--tone-soft);
     font-size: 13px;
     font-weight: 800;
     letter-spacing: 0.04em;
@@ -321,7 +321,7 @@
 }
 
 .cash-statement-table .cash-normal:hover {
-    background: #f5f3ff;
+    background: var(--tone-soft);
 }
 
 /* =====================================
@@ -329,7 +329,7 @@
 ===================================== */
 
 .cash-statement-table .cash-section td {
-    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #8b5cf6 100%);
+    background: linear-gradient(90deg, var(--tone-deep) 0%, var(--tone-mid) 52%, var(--tone-light) 100%);
     color: #ffffff;
     text-align: center !important;
     font-size: 13px;
@@ -347,11 +347,11 @@
 
 .cash-statement-table .cash-subsection td {
     background: #ffffff;
-    color: #5b21b6;
+    color: var(--tone-ink);
     font-size: 13px;
     font-weight: 800;
     height: 48px;
-    border-bottom: 1px solid #ede9fe;
+    border-bottom: 1px solid var(--tone-line);
 }
 
 /* =====================================
@@ -359,11 +359,11 @@
 ===================================== */
 
 .cash-statement-table .cash-summary td {
-    background: #f5f3ff;
-    color: #5b21b6;
+    background: var(--tone-soft);
+    color: var(--tone-ink);
     font-weight: 700;
-    border-top: 1px solid #ede9fe;
-    border-bottom: 1px solid #ede9fe;
+    border-top: 1px solid var(--tone-line);
+    border-bottom: 1px solid var(--tone-line);
 }
 
 /* =====================================
@@ -372,16 +372,16 @@
 
 .cash-statement-table .cash-total td {
     background: #ffffff;
-    color: #5b21b6;
+    color: var(--tone-ink);
     font-weight: 800;
     font-size: 14px;
-    border-top: 1px solid #ddd6fe;
-    border-bottom: 1px solid #ede9fe;
+    border-top: 1px solid var(--tone-line);
+    border-bottom: 1px solid var(--tone-line);
 }
 
 .cash-statement-table .cash-total:last-child td {
-    background: #f5f3ff;
-    color: #6d28d9;
+    background: var(--tone-soft);
+    color: var(--tone-mid);
 }
 
 /* =====================================
@@ -395,11 +395,11 @@
     align-items: center;
     justify-content: center;
     gap: 15px;
-    color: #6d28d9;
+    color: var(--tone-mid);
 }
 
 .cash-loading .spinner-border {
-    color: #6d28d9;
+    color: var(--tone-mid);
 }
 
 .cash-loading p {

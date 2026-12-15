@@ -3,9 +3,19 @@ import { Container } from "react-bootstrap";
 import { ArrowLeft, Store } from "lucide-react";
 import "../components/BranchSelect.css";
 
+const toneForPath = (pathname) => {
+    if (pathname.startsWith("/stocks")) return "tone-green";
+    if (pathname.startsWith("/sales-statement")) return "tone-blue";
+    if (pathname.startsWith("/bank-cash")) return "tone-sky";
+    if (pathname.startsWith("/grn-statement")) return "tone-pink";
+    if (pathname.startsWith("/products")) return "tone-cyan";
+    return "tone-violet";
+};
+
 function BranchReport({ fallbackName }) {
     const location = useLocation();
     const navigate = useNavigate();
+    const tone = toneForPath(location.pathname);
     const reportName = location.state?.reportName || fallbackName;
     const dbCode = location.state?.dbCode;
     const shopName = location.state?.SHOPNAME || "";
@@ -23,7 +33,7 @@ function BranchReport({ fallbackName }) {
     };
 
     return (
-        <div className="branch-report-page">
+        <div className={`branch-report-page report-tone ${tone}`}>
             <Container fluid className="branch-report-content px-3 px-lg-5">
                 <header className="branch-heading">
                     <button

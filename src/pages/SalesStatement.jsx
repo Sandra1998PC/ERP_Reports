@@ -6,6 +6,7 @@ function SalesStatement() {
             fallbackName="Sales Statement"
             subtitle="Sales statement"
             nextPath="/sales-statement/branch"
+            hideSideOnPhone
         />
     );
 }
