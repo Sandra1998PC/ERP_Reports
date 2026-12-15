@@ -1,80 +1,72 @@
 .branch-select-page,
 .branch-report-page {
     min-height: 100vh;
-    background: #f1f5f9;
+    background: linear-gradient(180deg, #f5f3ff 0%, #f4f6fb 280px);
     color: #0f172a;
+    padding: 28px 0 48px;
 }
 
-.branch-select-header,
-.branch-report-header {
-    background: linear-gradient(120deg, #ffffff 0%, #eef2ff 100%);
-    padding: 18px 0;
-    border-bottom: 1px solid #c7d2fe;
-    box-shadow: 0 8px 24px rgba(67, 56, 202, 0.06);
-    position: sticky;
-    top: 0;
-    z-index: 20;
-}
-
-.branch-select-header .container-fluid,
 .branch-select-content.container-fluid,
-.branch-report-header .container-fluid,
 .branch-report-content.container-fluid {
     max-width: 1400px;
 }
 
-.branch-select-title,
-.branch-report-title {
-    min-width: 0;
+.branch-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 22px;
 }
 
-.branch-select-title h4,
-.branch-report-title h4 {
-    font-size: 20px;
+.branch-kicker {
+    margin: 0 0 2px;
+    color: #6d28d9;
+    font-size: 11px;
     font-weight: 800;
-    margin: 0 0 4px;
-    letter-spacing: -0.01em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: #0f172a;
 }
 
-.branch-select-title span,
-.branch-report-title span {
-    display: block;
-    font-size: 13px;
+.branch-heading h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.branch-heading p:last-child {
+    margin: 4px 0 0;
+    color: #64748b;
+    font-size: 14px;
     font-weight: 500;
-    color: #475569;
 }
 
 .branch-select-back,
 .branch-report-back {
     width: 42px;
     height: 42px;
-    border: 1px solid #c7d2fe;
-    background: #ffffff;
-    color: #4338ca;
+    border: none;
+    background: linear-gradient(180deg, #7c3aed 0%, #6d28d9 100%);
+    color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0;
-    border-radius: 50%;
+    border-radius: 12px;
     cursor: pointer;
     flex-shrink: 0;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    box-shadow: 0 8px 16px rgba(109, 40, 217, 0.22);
 }
 
 .branch-select-back:hover,
 .branch-report-back:hover {
-    background: #4338ca;
-    border-color: #4338ca;
+    background: #5b21b6;
     color: #ffffff;
 }
 
 .branch-select-content,
 .branch-report-content {
-    padding-top: 28px;
-    padding-bottom: 48px;
+    padding-bottom: 20px;
 }
 
 .branch-board {
@@ -86,12 +78,30 @@
 
 .branch-board-side {
     position: sticky;
-    top: 96px;
+    top: 18px;
+    overflow: hidden;
     padding: 22px;
-    border: 1px solid #c7d2fe;
+    border: 1px solid #ddd6fe;
     border-radius: 18px;
-    background: linear-gradient(160deg, #ffffff 0%, #eef2ff 70%);
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    background: linear-gradient(180deg, #f3e8ff 0%, #faf5ff 36%, #ffffff 100%);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+.branch-board-side::before,
+.branch-report-card::before,
+.branch-board-list::before {
+    content: "";
+    display: block;
+    height: 4px;
+    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #8b5cf6 100%);
+}
+
+.branch-board-side::before,
+.branch-report-card::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
 }
 
 .branch-board-side h5 {
@@ -117,19 +127,19 @@
     margin-bottom: 14px;
     padding: 0 14px;
     height: 46px;
-    border: 1px solid #c7d2fe;
+    border: 1px solid #ddd6fe;
     border-radius: 14px;
     background: #ffffff;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .branch-select-search:focus-within {
-    border-color: #4338ca;
-    box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.12);
+    border-color: #6d28d9;
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.12);
 }
 
 .branch-select-search svg {
-    color: #4338ca;
+    color: #6d28d9;
     flex-shrink: 0;
 }
 
@@ -150,13 +160,17 @@
 
 .branch-select-count {
     display: inline-flex;
-    color: #4338ca;
-    font-size: 13px;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #8b5cf6 100%);
+    color: #f5f3ff;
+    font-size: 12px;
     font-weight: 800;
 }
 
 .branch-board-list {
-    border: 1px solid #c7d2fe;
+    border: 1px solid #ddd6fe;
     border-radius: 18px;
     overflow: hidden;
     background: #ffffff;
@@ -171,7 +185,7 @@
     gap: 14px;
     padding: 13px 16px;
     border: none;
-    border-bottom: 1px solid #eef2ff;
+    border-bottom: 1px solid #f5f3ff;
     background: #ffffff;
     text-align: left;
     cursor: pointer;
@@ -187,7 +201,7 @@
 
 .branch-line:hover,
 .branch-line:focus-visible {
-    background: #eef2ff;
+    background: #f5f3ff;
     outline: none;
 }
 
@@ -197,8 +211,8 @@
     align-items: center;
     justify-content: center;
     border-radius: 10px;
-    background: #eef2ff;
-    color: #4338ca;
+    background: #f5f3ff;
+    color: #6d28d9;
     font-size: 13px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
@@ -232,7 +246,7 @@
 
 .branch-line:hover svg,
 .branch-line:focus-visible svg {
-    color: #4338ca;
+    color: #6d28d9;
 }
 
 .branch-report-icon {
@@ -244,8 +258,8 @@
     justify-content: center;
     flex-shrink: 0;
     color: #ffffff;
-    background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
-    box-shadow: 0 10px 18px rgba(67, 56, 202, 0.24);
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+    box-shadow: 0 10px 18px rgba(109, 40, 217, 0.24);
 }
 
 .branch-report-card p em {
@@ -254,8 +268,8 @@
     padding: 4px 10px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.82);
-    border: 1px solid #c7d2fe;
-    color: #4338ca;
+    border: 1px solid #ddd6fe;
+    color: #6d28d9;
     font-size: 12px;
     font-style: normal;
     font-weight: 700;
@@ -281,14 +295,16 @@
 }
 
 .branch-report-card {
+    position: relative;
+    overflow: hidden;
     display: flex;
     align-items: center;
     gap: 18px;
     padding: 24px;
-    border: 1px solid #c7d2fe;
+    border: 1px solid #ddd6fe;
     border-radius: 18px;
-    background: linear-gradient(120deg, #ffffff 0%, #eef2ff 55%, #e0e7ff 100%);
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+    background: linear-gradient(180deg, #f3e8ff 0%, #faf5ff 36%, #ffffff 100%);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
 }
 
 .branch-report-card div {
@@ -298,7 +314,7 @@
 .branch-report-label {
     display: block;
     margin-bottom: 4px;
-    color: #4338ca;
+    color: #6d28d9;
     font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.04em;

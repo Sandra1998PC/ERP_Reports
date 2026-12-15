@@ -43,7 +43,7 @@
     height: 34px;
     border: 1px solid #e0e7ff;
     background: #ffffff;
-    color: #4338ca;
+    color: #6d28d9;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -55,8 +55,8 @@
 }
 
 .shop-chart-close:hover {
-    background: #4338ca;
-    border-color: #4338ca;
+    background: #6d28d9;
+    border-color: #6d28d9;
     color: #ffffff;
     transform: rotate(90deg);
 }
@@ -76,7 +76,7 @@
     padding: 12px;
     border: 1px solid #e0e7ff;
     border-radius: 14px;
-    background: linear-gradient(160deg, #ffffff 0%, #eef2ff 100%);
+    background: linear-gradient(160deg, #ffffff 0%, #f5f3ff 100%);
 }
 
 .shop-chart-kpi-icon {

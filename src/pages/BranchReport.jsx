@@ -24,27 +24,22 @@ function BranchReport({ fallbackName }) {
 
     return (
         <div className="branch-report-page">
-            <div className="branch-report-header">
-                <Container fluid className="px-3 px-lg-5">
-                    <div className="d-flex align-items-center gap-3">
-                        <button
-                            type="button"
-                            className="branch-report-back"
-                            onClick={goBack}
-                            aria-label="Back to branches"
-                        >
-                            <ArrowLeft size={23} />
-                        </button>
-
-                        <div className="branch-report-title">
-                            <h4>{reportName}</h4>
-                            <span>{shopName || "Select a branch"}</span>
-                        </div>
-                    </div>
-                </Container>
-            </div>
-
             <Container fluid className="branch-report-content px-3 px-lg-5">
+                <header className="branch-heading">
+                    <button
+                        type="button"
+                        className="branch-report-back"
+                        onClick={goBack}
+                        aria-label="Back to branches"
+                    >
+                        <ArrowLeft size={18} />
+                    </button>
+                    <div>
+                        <p className="branch-kicker">Report</p>
+                        <h1>{reportName}</h1>
+                        <p>{shopName || "Select a branch"}</p>
+                    </div>
+                </header>
                 {shopName ? (
                     <div className="branch-report-card">
                         <span className="branch-report-icon">

@@ -249,27 +249,22 @@ function SalesStatementReport() {
 
     return (
         <div className="sales-page">
-            <div className="sales-header">
-                <Container fluid className="px-3 px-lg-5">
-                    <div className="d-flex align-items-center gap-3">
-                        <button
-                            type="button"
-                            className="sales-back"
-                            onClick={goBack}
-                            aria-label="Back to branches"
-                        >
-                            <ArrowLeft size={23} />
-                        </button>
-
-                        <div className="sales-title">
-                            <h4>{reportName}</h4>
-                            <span>{shopName || "Sales statement"}</span>
-                        </div>
-                    </div>
-                </Container>
-            </div>
-
             <Container fluid className="sales-content px-3 px-lg-5">
+                <header className="sales-heading">
+                    <button
+                        type="button"
+                        className="sales-back"
+                        onClick={goBack}
+                        aria-label="Back to branches"
+                    >
+                        <ArrowLeft size={18} />
+                    </button>
+                    <div>
+                        <p className="sales-kicker">Report</p>
+                        <h1>{reportName}</h1>
+                        <p>{shopName || "Sales statement"}</p>
+                    </div>
+                </header>
                 <Card className="sales-filter-card">
                     <Card.Body>
                         <Row className="align-items-end g-3">

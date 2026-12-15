@@ -41,7 +41,7 @@
     height: 34px;
     border: 1px solid #e0e7ff;
     background: #ffffff;
-    color: #4338ca;
+    color: #6d28d9;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -52,8 +52,8 @@
 }
 
 .shop-share-close:hover {
-    background: #4338ca;
-    border-color: #4338ca;
+    background: #6d28d9;
+    border-color: #6d28d9;
     color: #ffffff;
 }
 
@@ -84,18 +84,18 @@
     justify-content: center;
     gap: 6px;
     min-height: 72px;
-    border: 1px solid #c7d2fe;
+    border: 1px solid #ddd6fe;
     border-radius: 14px;
     background: #ffffff;
-    color: #312e81;
+    color: #5b21b6;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
 }
 
 .shop-share-action:hover {
-    background: #4338ca;
-    border-color: #4338ca;
+    background: #6d28d9;
+    border-color: #6d28d9;
     color: #ffffff;
 }
 

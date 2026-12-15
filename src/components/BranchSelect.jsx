@@ -108,27 +108,22 @@ function BranchSelect({
 
     return (
         <div className="branch-select-page">
-            <div className="branch-select-header">
-                <Container fluid className="px-3 px-lg-5">
-                    <div className="d-flex align-items-center gap-3">
-                        <button
-                            type="button"
-                            className="branch-select-back"
-                            onClick={() => navigate("/")}
-                            aria-label="Back to home"
-                        >
-                            <ArrowLeft size={23} />
-                        </button>
-
-                        <div className="branch-select-title">
-                            <h4>{reportName}</h4>
-                            <span>{subtitle}</span>
-                        </div>
-                    </div>
-                </Container>
-            </div>
-
             <Container fluid className="branch-select-content px-3 px-lg-5">
+                <header className="branch-heading">
+                    <button
+                        type="button"
+                        className="branch-select-back"
+                        onClick={() => navigate("/")}
+                        aria-label="Back to home"
+                    >
+                        <ArrowLeft size={18} />
+                    </button>
+                    <div>
+                        <p className="branch-kicker">Report</p>
+                        <h1>{reportName}</h1>
+                        <p>{subtitle}</p>
+                    </div>
+                </header>
                 <div className="branch-board">
                     <aside className="branch-board-side">
                         <h5>Select a branch</h5>
