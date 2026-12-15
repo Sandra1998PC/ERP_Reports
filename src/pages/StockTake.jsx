@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Container } from "react-bootstrap";
 import {
@@ -17,7 +17,22 @@ import {
 import Swal from "sweetalert2";
 import "sweetalert2/dist/sweetalert2.min.css";
 import ReportDatePicker from "../components/ReportDatePicker";
+import StockTakeMobile from "./StockTakeMobile";
 import "./StockTake.css";
+
+const usePhoneLayout = () => {
+    const query = "(max-width: 768px)";
+    const [isPhone, setIsPhone] = useState(() => window.matchMedia(query).matches);
+
+    useEffect(() => {
+        const media = window.matchMedia(query);
+        const onChange = () => setIsPhone(media.matches);
+        media.addEventListener("change", onChange);
+        return () => media.removeEventListener("change", onChange);
+    }, []);
+
+    return isPhone;
+};
 
 const getToday = () => {
     const today = new Date();
@@ -75,6 +90,7 @@ const formatQty = (value) => {
 
 function StockTake() {
     const navigate = useNavigate();
+    const isPhone = usePhoneLayout();
     const [transNo, setTransNo] = useState("");
     const [transDate, setTransDate] = useState(getToday);
     const [stockType, setStockType] = useState("Running Stock");
@@ -249,6 +265,10 @@ function StockTake() {
         });
         setNotice("");
     };
+
+    if (isPhone) {
+        return <StockTakeMobile />;
+    }
 
     return (
         <div className="take-page">
