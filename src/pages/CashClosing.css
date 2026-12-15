@@ -5,69 +5,63 @@
 
 .cash-closing-page {
     min-height: 100vh;
-    background: #f1f5f9;
+    background: linear-gradient(180deg, #f5f3ff 0%, #f4f6fb 280px);
     color: #0f172a;
+    padding: 28px 0 48px;
 }
 
-/* =====================================
-   HEADER
-===================================== */
-
-.cash-closing-header {
-    background: linear-gradient(120deg, #ffffff 0%, #eef2ff 100%);
-    color: #0f172a;
-    padding: 18px 0;
-    border-bottom: 1px solid #c7d2fe;
-    box-shadow: 0 8px 24px rgba(67, 56, 202, 0.06);
-    position: sticky;
-    top: 0;
-    z-index: 20;
-}
-
-.cash-closing-header .container-fluid,
 .cash-closing-content.container-fluid {
     max-width: 1400px;
 }
 
-.cash-header-title {
-    min-width: 0;
+.cash-closing-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 22px;
 }
 
-.cash-closing-header h4 {
-    font-size: 20px;
+.cash-kicker {
+    margin: 0 0 2px;
+    color: #6d28d9;
+    font-size: 11px;
     font-weight: 800;
-    margin: 0 0 4px;
-    letter-spacing: -0.01em;
-    color: #0f172a;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
 }
 
-.cash-closing-header span {
-    display: block;
-    font-size: 13px;
-    font-weight: 700;
-    color: #4338ca;
+.cash-closing-heading h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.cash-closing-heading p:last-child {
+    margin: 4px 0 0;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 500;
 }
 
 .cash-back-button {
     width: 42px;
     height: 42px;
-    border: 1px solid #c7d2fe;
-    background: #ffffff;
-    color: #4338ca;
+    border: none;
+    background: linear-gradient(180deg, #7c3aed 0%, #6d28d9 100%);
+    color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0;
-    border-radius: 50%;
+    border-radius: 12px;
     cursor: pointer;
     flex-shrink: 0;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    box-shadow: 0 8px 16px rgba(109, 40, 217, 0.22);
 }
 
 .cash-back-button:hover {
-    background: #4338ca;
-    border-color: #4338ca;
+    background: #5b21b6;
     color: #ffffff;
 }
 
@@ -76,8 +70,7 @@
 ===================================== */
 
 .cash-closing-content {
-    padding-top: 28px;
-    padding-bottom: 48px;
+    padding-bottom: 20px;
 }
 
 /* =====================================
@@ -85,11 +78,13 @@
 ===================================== */
 
 .cash-filter-card {
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 12px !important;
-    background: #ffffff;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #ddd6fe !important;
+    border-radius: 18px !important;
+    background: linear-gradient(180deg, #f3e8ff 0%, #faf5ff 28%, #ffffff 62%);
     margin-bottom: 25px;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
 }
 
 .cash-filter-card .card-body {
@@ -102,17 +97,17 @@
     gap: 7px;
     font-size: 13px;
     font-weight: 600;
-    color: #475569;
+    color: #5b21b6;
     margin-bottom: 9px;
 }
 
 .cash-filter-card .form-label svg {
-    color: #4f46e5;
+    color: #6d28d9;
 }
 
 .cash-filter-card .form-control {
     height: 45px;
-    border: 1px solid #dbe1eb;
+    border: 1px solid #ddd6fe;
     border-radius: 8px;
     font-size: 13px;
     color: #334155;
@@ -121,8 +116,8 @@
 }
 
 .cash-filter-card .form-control:focus {
-    border-color: #6366f1;
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.10);
+    border-color: #6d28d9;
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.14);
 }
 
 /* DatePicker */
@@ -144,7 +139,7 @@
     justify-content: center;
     gap: 8px;
 
-    background: #4f46e5 !important;
+    background: linear-gradient(90deg, #5b21b6 0%, #7c3aed 100%) !important;
     border: none !important;
     border-radius: 8px !important;
 
@@ -155,7 +150,7 @@
 }
 
 .cash-generate-btn:hover {
-    background: #4338ca !important;
+    background: #5b21b6 !important;
 }
 
 .cash-generate-btn:disabled {
@@ -168,12 +163,24 @@
 ===================================== */
 
 .cash-report-info {
+    position: relative;
+    overflow: hidden;
     margin-bottom: 0;
-    background: linear-gradient(120deg, #ffffff 0%, #eef2ff 55%, #e0e7ff 100%);
+    background: linear-gradient(180deg, #f3e8ff 0%, #faf5ff 42%, #ffffff 100%);
     padding: 20px 22px 0;
-    border: 1px solid #c7d2fe;
+    border: 1px solid #ddd6fe;
     border-bottom: none;
     border-radius: 18px 18px 0 0;
+}
+
+.cash-report-info::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #8b5cf6 100%);
 }
 
 .cash-shop-name {
@@ -184,9 +191,9 @@
     margin: 0 0 16px;
     padding: 6px 16px 6px 6px;
     background: #ffffff;
-    border: 1px solid #c7d2fe;
+    border: 1px solid #ddd6fe;
     border-radius: 999px;
-    color: #4338ca;
+    color: #5b21b6;
     font-size: 16px;
     font-weight: 800;
     letter-spacing: -0.01em;
@@ -198,13 +205,13 @@
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+    background: linear-gradient(160deg, #8b5cf6 0%, #6d28d9 100%);
     color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: 0 6px 12px rgba(67, 56, 202, 0.24);
+    box-shadow: 0 6px 12px rgba(109, 40, 217, 0.28);
 }
 
 .cash-report-dates {
@@ -212,13 +219,13 @@
     flex-wrap: wrap;
     gap: 8px 22px;
     background: transparent;
-    border-top: 1px solid #e0e7ff;
+    border-top: 1px solid #ede9fe;
     margin: 0 -22px;
     padding: 12px 22px;
 }
 
 .cash-report-dates span {
-    color: #4338ca;
+    color: #6d28d9;
     font-size: 13px;
     font-weight: 700;
 }
@@ -228,7 +235,7 @@
 ===================================== */
 
 .cash-statement-card {
-    border: 1px solid #c7d2fe !important;
+    border: 1px solid #ddd6fe !important;
     border-top: none !important;
     border-radius: 0 0 18px 18px !important;
     overflow: hidden;
@@ -253,16 +260,21 @@
 
 /* Table Header */
 
+.cash-statement-table thead tr {
+    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #8b5cf6 100%);
+}
+
 .cash-statement-table th {
-    background: #eef2ff;
-    color: #312e81;
+    background: transparent;
+    color: #f5f3ff;
     font-size: 13px;
     font-weight: 800;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     padding: 16px 22px;
     text-align: left;
     height: 52px;
-    border-bottom: 1px solid #e0e7ff;
+    border-bottom: none;
 }
 
 .cash-statement-table th:nth-child(1) {
@@ -309,7 +321,7 @@
 }
 
 .cash-statement-table .cash-normal:hover {
-    background: #eef2ff;
+    background: #f5f3ff;
 }
 
 /* =====================================
@@ -317,7 +329,7 @@
 ===================================== */
 
 .cash-statement-table .cash-section td {
-    background: linear-gradient(90deg, #4f46e5 0%, #4338ca 100%);
+    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #8b5cf6 100%);
     color: #ffffff;
     text-align: center !important;
     font-size: 13px;
@@ -335,11 +347,11 @@
 
 .cash-statement-table .cash-subsection td {
     background: #ffffff;
-    color: #312e81;
+    color: #5b21b6;
     font-size: 13px;
     font-weight: 800;
     height: 48px;
-    border-bottom: 1px solid #e0e7ff;
+    border-bottom: 1px solid #ede9fe;
 }
 
 /* =====================================
@@ -347,11 +359,11 @@
 ===================================== */
 
 .cash-statement-table .cash-summary td {
-    background: #eef2ff;
-    color: #312e81;
+    background: #f5f3ff;
+    color: #5b21b6;
     font-weight: 700;
-    border-top: 1px solid #e0e7ff;
-    border-bottom: 1px solid #e0e7ff;
+    border-top: 1px solid #ede9fe;
+    border-bottom: 1px solid #ede9fe;
 }
 
 /* =====================================
@@ -360,16 +372,16 @@
 
 .cash-statement-table .cash-total td {
     background: #ffffff;
-    color: #312e81;
+    color: #5b21b6;
     font-weight: 800;
     font-size: 14px;
-    border-top: 1px solid #c7d2fe;
-    border-bottom: 1px solid #e0e7ff;
+    border-top: 1px solid #ddd6fe;
+    border-bottom: 1px solid #ede9fe;
 }
 
 .cash-statement-table .cash-total:last-child td {
-    background: #eef2ff;
-    color: #4338ca;
+    background: #f5f3ff;
+    color: #6d28d9;
 }
 
 /* =====================================
@@ -383,11 +395,11 @@
     align-items: center;
     justify-content: center;
     gap: 15px;
-    color: #4338ca;
+    color: #6d28d9;
 }
 
 .cash-loading .spinner-border {
-    color: #4338ca;
+    color: #6d28d9;
 }
 
 .cash-loading p {
@@ -402,11 +414,7 @@
 
 @media (max-width: 768px) {
 
-    .cash-closing-header {
-        padding: 14px 0;
-    }
-
-    .cash-closing-content {
+    .cash-closing-page {
         padding-top: 18px;
     }
 
@@ -451,12 +459,12 @@
 
 @media (max-width: 480px) {
 
-    .cash-closing-header h4 {
-        font-size: 16px;
+    .cash-closing-heading h1 {
+        font-size: 22px;
     }
 
-    .cash-closing-header span {
-        font-size: 12px;
+    .cash-closing-heading p:last-child {
+        font-size: 13px;
     }
 
     .cash-statement-table th {

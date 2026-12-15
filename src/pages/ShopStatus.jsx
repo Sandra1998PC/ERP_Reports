@@ -260,32 +260,23 @@ function ShopStatus() {
 
         <div className="shop-status-page">
 
-            {/* Report Header */}
-            <div className="shop-status-header">
-
-                <Container fluid className="px-3 px-lg-5">
-
-                    <div className="d-flex align-items-center gap-3">
-
-                        <button
-                            className="report-back-button"
-                            onClick={() => navigate("/")}
-                        >
-                            <ArrowLeft size={23} />
-                        </button>
-
-                        <div>
-                            <h4>{reportName.toUpperCase()} REPORT</h4>
-                            <span>Shop-wise financial overview</span>
-                        </div>
-
-                    </div>
-
-                </Container>
-
-            </div>
-
             <Container fluid className="shop-status-content px-3 px-lg-5">
+
+                <header className="shop-status-heading">
+                    <button
+                        type="button"
+                        className="report-back-button"
+                        onClick={() => navigate("/")}
+                        aria-label="Back to dashboard"
+                    >
+                        <ArrowLeft size={18} />
+                    </button>
+                    <div>
+                        <p className="shop-status-kicker">Report</p>
+                        <h1>{reportName}</h1>
+                        <p>Shop-wise financial overview</p>
+                    </div>
+                </header>
 
                 {/* Date Filter Section */}
                 <Card className="date-filter-card">

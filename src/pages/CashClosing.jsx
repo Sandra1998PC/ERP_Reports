@@ -228,32 +228,23 @@ function CashClosing() {
 
         <div className="cash-closing-page">
 
-            {/* Header */}
-            <div className="cash-closing-header">
-
-                <Container fluid className="px-3 px-lg-5">
-
-                    <div className="d-flex align-items-center gap-3">
-
-                        <button
-                            className="cash-back-button"
-                            onClick={() => navigate('/shop-status', { state: { reportName: 'Shop Status', dbCode: dbCode } })}
-                        >
-                            <ArrowLeft size={23} />
-                        </button>
-
-                        <div className="cash-header-title">
-                            <h4>{reportName.toUpperCase()}</h4>
-                            <span>{compName}</span>
-                        </div>
-
-                    </div>
-
-                </Container>
-
-            </div>
-
             <Container fluid className="cash-closing-content px-3 px-lg-5">
+
+                <header className="cash-closing-heading">
+                    <button
+                        type="button"
+                        className="cash-back-button"
+                        onClick={() => navigate('/shop-status', { state: { reportName: 'Shop Status', dbCode: dbCode } })}
+                        aria-label="Back to shop status"
+                    >
+                        <ArrowLeft size={18} />
+                    </button>
+                    <div>
+                        <p className="cash-kicker">Report</p>
+                        <h1>{reportName}</h1>
+                        <p>{compName}</p>
+                    </div>
+                </header>
 
                 {/* Date and Company Filters */}
                 {/* <Card className="cash-filter-card">

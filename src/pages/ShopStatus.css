@@ -1,79 +1,91 @@
 .shop-status-page {
     min-height: 100vh;
-    background: #f1f5f9;
+    background: linear-gradient(180deg, #f5f3ff 0%, #f4f6fb 280px);
     color: #0f172a;
+    padding: 28px 0 48px;
 }
 
-/* Header */
-
-.shop-status-header {
-    background: linear-gradient(120deg, #ffffff 0%, #eef2ff 100%);
-    color: #0f172a;
-    padding: 18px 0;
-    border-bottom: 1px solid #c7d2fe;
-    box-shadow: 0 8px 24px rgba(67, 56, 202, 0.06);
-    position: sticky;
-    top: 0;
-    z-index: 20;
-}
-
-.shop-status-header .container-fluid,
 .shop-status-content.container-fluid {
     max-width: 1400px;
 }
 
-.shop-status-header h4 {
-    font-size: 20px;
-    font-weight: 800;
-    margin: 0 0 4px;
-    letter-spacing: -0.01em;
-    color: #0f172a;
+.shop-status-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 22px;
 }
 
-.shop-status-header span {
-    font-size: 13px;
+.shop-status-kicker {
+    margin: 0 0 2px;
+    color: #6d28d9;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.shop-status-heading h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.shop-status-heading p:last-child {
+    margin: 4px 0 0;
+    color: #64748b;
+    font-size: 14px;
     font-weight: 500;
-    color: #475569;
 }
 
 .report-back-button {
     width: 42px;
     height: 42px;
-    border: 1px solid #c7d2fe;
-    background: #ffffff;
-    color: #4338ca;
+    border: none;
+    background: linear-gradient(180deg, #7c3aed 0%, #6d28d9 100%);
+    color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0;
-    border-radius: 50%;
+    border-radius: 12px;
     cursor: pointer;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    box-shadow: 0 8px 16px rgba(109, 40, 217, 0.22);
     flex-shrink: 0;
-    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .report-back-button:hover {
-    background: #4338ca;
-    border-color: #4338ca;
+    background: #5b21b6;
     color: #ffffff;
 }
 
 /* Content */
 
 .shop-status-content {
-    padding-top: 28px;
-    padding-bottom: 48px;
+    padding-bottom: 20px;
 }
 
 /* Date filter */
 
 .date-filter-card {
-    border: 1px solid #c7d2fe !important;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #ddd6fe !important;
     border-radius: 18px !important;
-    background: linear-gradient(120deg, #ffffff 0%, #eef2ff 55%, #e0e7ff 100%) !important;
+    background: linear-gradient(180deg, #f3e8ff 0%, #faf5ff 28%, #ffffff 62%) !important;
     margin-bottom: 28px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+.date-filter-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #8b5cf6 100%);
 }
 
 .date-filter-card .card-body {
@@ -86,12 +98,12 @@
     gap: 7px;
     font-size: 13px;
     font-weight: 700;
-    color: #312e81;
+    color: #5b21b6;
     margin-bottom: 9px;
 }
 
 .date-filter-card .form-label svg {
-    color: #4338ca;
+    color: #6d28d9;
 }
 
 .date-filter-card .react-datepicker-wrapper,
@@ -103,7 +115,7 @@
 .date-filter-card .react-datepicker__input-container input {
     width: 100%;
     height: 46px;
-    border: 1px solid #c7d2fe;
+    border: 1px solid #ddd6fe;
     border-radius: 12px;
     padding: 10px 14px;
     font-size: 13px;
@@ -116,8 +128,8 @@
 
 .date-filter-card .form-control:focus,
 .date-filter-card .react-datepicker__input-container input:focus {
-    border-color: #4338ca;
-    box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.12);
+    border-color: #6d28d9;
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.14);
 }
 
 /* Generate button */
@@ -129,7 +141,7 @@
     align-items: center;
     justify-content: center;
     gap: 9px;
-    background: #4338ca !important;
+    background: linear-gradient(90deg, #5b21b6 0%, #7c3aed 100%) !important;
     border: none !important;
     border-radius: 12px !important;
     font-size: 13px;
@@ -137,7 +149,7 @@
 }
 
 .generate-report-btn:hover {
-    background: #3730a3 !important;
+    background: #5b21b6 !important;
 }
 
 /* Report heading */
@@ -167,31 +179,43 @@
 .shop-count {
     display: inline-flex;
     align-items: center;
-    background: #ffffff;
-    color: #4338ca;
-    border: 1px solid #c7d2fe;
+    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #8b5cf6 100%);
+    color: #f5f3ff;
+    border: none;
     padding: 7px 14px;
     border-radius: 999px;
     font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    box-shadow: 0 8px 16px rgba(109, 40, 217, 0.18);
 }
 
 /* Shop cards */
 
 .shop-status-card {
-    border: 1px solid #c7d2fe !important;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #ddd6fe !important;
     border-radius: 18px !important;
-    background: linear-gradient(120deg, #ffffff 0%, #eef2ff 55%, #e0e7ff 100%) !important;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+    background: linear-gradient(180deg, #f3e8ff 0%, #faf5ff 22%, #ffffff 58%) !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
     transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.shop-status-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #8b5cf6 100%);
 }
 
 .shop-status-card:hover {
     transform: translateY(-4px);
-    border-color: #a5b4fc !important;
-    box-shadow: 0 16px 32px -8px rgba(67, 56, 202, 0.22);
+    border-color: #c4b5fd !important;
+    box-shadow: 0 16px 32px -8px rgba(109, 40, 217, 0.28);
 }
 
 .shop-status-card .card-body {
@@ -237,11 +261,11 @@
     padding: 0;
     border: none;
     border-radius: 50%;
-    background: linear-gradient(160deg, #4f46e5 0%, #4338ca 100%);
+    background: linear-gradient(160deg, #8b5cf6 0%, #6d28d9 100%);
     color: #ffffff;
     flex-shrink: 0;
     cursor: pointer;
-    box-shadow: 0 8px 16px rgba(67, 56, 202, 0.22);
+    box-shadow: 0 8px 16px rgba(109, 40, 217, 0.28);
     transition: transform 0.2s ease;
 }
 
@@ -250,7 +274,7 @@
 }
 
 .shop-card-chart:focus-visible {
-    outline: 2px solid #4338ca;
+    outline: 2px solid #6d28d9;
     outline-offset: 3px;
 }
 
@@ -262,14 +286,12 @@
     width: 40px;
     height: 40px;
     padding: 0;
-    border: none;
+    border: 1px solid #ddd6fe;
     border-radius: 50%;
-    background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
-    color: #ffffff;
+    background: #ffffff;
+    color: #6d28d9;
     cursor: pointer;
-    box-shadow:
-        0 8px 16px rgba(15, 23, 42, 0.22),
-        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
@@ -278,16 +300,16 @@
     position: absolute;
     inset: -4px;
     border-radius: 50%;
-    border: 1px solid rgba(15, 23, 42, 0.08);
+    border: 1px solid transparent;
 }
 
 .shop-card-share:hover,
 .shop-card-share:focus-visible {
     transform: translateY(-2px);
-    background: linear-gradient(160deg, #4f46e5 0%, #4338ca 100%);
-    box-shadow:
-        0 12px 22px rgba(67, 56, 202, 0.32),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    background: linear-gradient(160deg, #8b5cf6 0%, #6d28d9 100%);
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 12px 22px rgba(109, 40, 217, 0.32);
 }
 
 .shop-card-share:hover .shop-card-turn,
@@ -296,7 +318,7 @@
 }
 
 .shop-card-share:focus-visible {
-    outline: 2px solid #4338ca;
+    outline: 2px solid #6d28d9;
     outline-offset: 4px;
 }
 
@@ -314,7 +336,7 @@
     flex-direction: column;
     gap: 12px;
     padding-top: 4px;
-    border-top: 1px solid #e0e7ff;
+    border-top: 1px solid #ede9fe;
 }
 
 .shop-financial-row {
@@ -340,7 +362,7 @@
 
 .shop-financial-row.is-highlight span,
 .shop-financial-row.is-highlight strong {
-    color: #4338ca;
+    color: #6d28d9;
     font-weight: 800;
 }
 
@@ -353,7 +375,7 @@
     align-items: center;
     justify-content: center;
     gap: 15px;
-    color: #4338ca;
+    color: #6d28d9;
 }
 
 .report-loading p {
@@ -366,16 +388,12 @@
 
 @media (max-width: 576px) {
 
-    .shop-status-header {
-        padding: 14px 0;
-    }
-
-    .shop-status-header h4 {
-        font-size: 16px;
-    }
-
-    .shop-status-content {
+    .shop-status-page {
         padding-top: 18px;
+    }
+
+    .shop-status-heading h1 {
+        font-size: 22px;
     }
 
     .date-filter-card {
