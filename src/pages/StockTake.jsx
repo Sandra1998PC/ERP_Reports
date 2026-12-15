@@ -8,6 +8,7 @@ import {
     Layers,
     Plus,
     RefreshCw,
+    RotateCcw,
     Save,
     Search,
     Trash2,
@@ -129,7 +130,7 @@ function StockTake() {
         setLines([blankLine(1)]);
         setNextId(2);
         setNameQuery("");
-        setNotice("Entry cleared.");
+        setNotice("Entry reset.");
     };
 
     const clearProduct = (line, searchField, value) => ({
@@ -268,7 +269,7 @@ function StockTake() {
                     </div>
                 </header>
 
-                <section className="take-card">
+                <section className="take-card take-master">
                     <h2>Transaction Details (Master Info)</h2>
                     <div className="take-fields">
                         <label>
@@ -515,9 +516,9 @@ function StockTake() {
                         <Save size={16} />
                         Save
                     </button>
-                    <button type="button" className="take-quiet" onClick={refreshSheet}>
-                        <RefreshCw size={16} />
-                        Refresh
+                    <button type="button" className="take-quiet take-reset" onClick={refreshSheet}>
+                        <RotateCcw size={16} />
+                        Reset
                     </button>
                     <button type="button" className="take-quiet" onClick={() => navigate("/")}>
                         <X size={16} />

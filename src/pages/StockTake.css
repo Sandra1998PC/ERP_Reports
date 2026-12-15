@@ -72,6 +72,23 @@
     font-weight: 800;
 }
 
+.take-master {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #f3e8ff 0%, #faf5ff 28%, #ffffff 62%);
+    border-color: #ddd6fe;
+}
+
+.take-master::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #8b5cf6 100%);
+}
+
 .take-sheet-head {
     display: flex;
     align-items: center;
@@ -95,10 +112,10 @@
 }
 
 .take-count {
-    padding: 3px 8px;
+    padding: 4px 10px;
     border-radius: 999px;
-    background: #f1f5f9;
-    color: #64748b;
+    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #8b5cf6 100%);
+    color: #f5f3ff;
     font-size: 12px;
     font-weight: 700;
 }
@@ -233,10 +250,14 @@
     border-spacing: 0;
 }
 
+.take-card thead tr {
+    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 52%, #8b5cf6 100%);
+}
+
 .take-card thead th {
     padding: 10px 8px;
-    background: #f8fafc;
-    color: #94a3b8;
+    background: transparent;
+    color: #f5f3ff;
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.04em;
@@ -386,6 +407,22 @@
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
+    margin-top: 4px;
+    padding: 12px;
+    border-radius: 16px;
+    background: linear-gradient(90deg, #f5f3ff 0%, #faf5ff 100%);
+    border: 1px solid #ede9fe;
+}
+
+.take-reset {
+    color: #6d28d9;
+    background: #ffffff;
+    border-color: #c4b5fd;
+}
+
+.take-reset:hover {
+    background: #ede9fe;
+    border-color: #a78bfa;
 }
 
 .take-save {
