@@ -242,6 +242,20 @@ function StockTake() {
         )));
     };
 
+    const matchProduct = (field, value) => {
+        const needle = value.trim().toLowerCase();
+        if (!needle) return null;
+        const exact = catalogue.find((product) => product[field].toLowerCase() === needle);
+        if (exact) return exact;
+        const matches = catalogue.filter((product) => product[field].toLowerCase().includes(needle));
+        return matches.length === 1 ? matches[0] : null;
+    };
+
+    const confirmSearch = (lineId, field, value) => {
+        const product = matchProduct(field, value);
+        if (product) selectProduct(lineId, product);
+    };
+
     const removeLine = async (line) => {
         const label = line.name.trim() || line.code.trim() || "this item";
         const result = await Swal.fire({
@@ -422,6 +436,11 @@ function StockTake() {
                                                         value={line.codeSearch}
                                                         onChange={(event) => changeCodeSearch(line.id, event.target.value)}
                                                         onFocus={() => showCodeList(line.id)}
+                                                        onKeyDown={(event) => {
+                                                            if (event.key !== "Enter") return;
+                                                            event.preventDefault();
+                                                            confirmSearch(line.id, "code", event.currentTarget.value);
+                                                        }}
                                                     />
                                                     {line.showCodeResults && line.codeSearch.trim() !== "" && (
                                                         <ul className="list-group position-absolute w-100 product-dropdown z-3">
@@ -455,6 +474,11 @@ function StockTake() {
                                                         value={line.nameSearch}
                                                         onChange={(event) => changeNameSearch(line.id, event.target.value)}
                                                         onFocus={() => showNameList(line.id)}
+                                                        onKeyDown={(event) => {
+                                                            if (event.key !== "Enter") return;
+                                                            event.preventDefault();
+                                                            confirmSearch(line.id, "name", event.currentTarget.value);
+                                                        }}
                                                     />
                                                     {line.showNameResults && line.nameSearch.trim() !== "" && (
                                                         <ul className="list-group position-absolute w-100 product-dropdown z-3">

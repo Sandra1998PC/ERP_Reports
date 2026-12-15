@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Minus, Pencil, Plus, QrCode, RotateCcw, Search, ShoppingCart, Trash2, X } from "lucide-react";
 import Swal from "sweetalert2";
 import "sweetalert2/dist/sweetalert2.min.css";
@@ -22,7 +22,14 @@ const PRODUCT_GROUPS = [
 
 const formatMoney = (value) => `₹ ${Number(value).toFixed(2)}`;
 
-const formatQty = (value) => Number(value).toFixed(1);
+const formatQty = (value) => {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return "0.0";
+    return number.toLocaleString("en-IN", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 2
+    });
+};
 
 const formatLineQty = (value) => {
     const number = Number(value);
@@ -35,6 +42,7 @@ const formatStockDate = (date) => {
 };
 
 function StockTakeMobile() {
+    const searchRef = useRef(null);
     const [stockType, setStockType] = useState("Running Stock");
     const [group, setGroup] = useState("ALL");
     const [query, setQuery] = useState("");
@@ -48,6 +56,10 @@ function StockTakeMobile() {
     const [detailsOpen, setDetailsOpen] = useState(true);
     const [scannerOpen, setScannerOpen] = useState(false);
     const stockDate = useMemo(() => formatStockDate(new Date()), []);
+
+    useEffect(() => {
+        if (!viewCart) searchRef.current?.focus();
+    }, [viewCart]);
 
     const visibleProducts = useMemo(() => {
         const needle = query.trim().toLowerCase();
@@ -86,10 +98,32 @@ function StockTakeMobile() {
         setDraftNote(editing ? notes[product.code] || "" : "");
     };
 
+    const openProductByCode = () => {
+        const needle = query.trim().toLowerCase();
+        if (!needle) return;
+        const exact = visibleProducts.find((product) => product.code.toLowerCase() === needle);
+        const byCode = visibleProducts.filter((product) => product.code.toLowerCase().includes(needle));
+        const match = exact || (byCode.length === 1 ? byCode[0] : null);
+        if (match) openProduct(match);
+    };
+
+    const quantityValue = (value) => {
+        const amount = Number(String(value).replace(",", "."));
+        if (!Number.isFinite(amount) || amount <= 0) return 1;
+        return Math.round(amount * 100) / 100;
+    };
+
+    const stepQty = (value, delta) => {
+        const next = Math.round((quantityValue(value) + delta) * 100) / 100;
+        return next > 0 ? next : 0.01;
+    };
+
     const addToCart = () => {
         if (!draft) return;
         const editing = Number(cart[draft.code]) > 0;
-        setCart((current) => ({ ...current, [draft.code]: draftQty }));
+        const quantity = quantityValue(draftQty);
+        setDraftQty(quantity);
+        setCart((current) => ({ ...current, [draft.code]: quantity }));
         if (editing) {
             const narration = draftNote.trim();
             setNotes((current) => {
@@ -294,10 +328,16 @@ function StockTakeMobile() {
             <label className="take-phone-search">
                 <span className="take-phone-sr">Search by product code or name</span>
                 <input
+                    ref={searchRef}
                     type="search"
                     value={query}
                     placeholder="Search code or name"
                     onChange={(event) => setQuery(event.target.value)}
+                    onKeyDown={(event) => {
+                        if (event.key !== "Enter") return;
+                        event.preventDefault();
+                        openProductByCode();
+                    }}
                 />
             </label>
 
@@ -393,16 +433,27 @@ function StockTakeMobile() {
                                 type="button"
                                 className="is-minus"
                                 aria-label="Decrease quantity"
-                                onClick={() => setDraftQty((qty) => Math.max(1, qty - 1))}
+                                onClick={() => setDraftQty((qty) => stepQty(qty, -1))}
                             >
                                 <Minus size={18} />
                             </button>
-                            <strong>{draftQty}</strong>
+                            <input
+                                className="take-phone-qty-input"
+                                inputMode="decimal"
+                                aria-label="Quantity"
+                                value={draftQty}
+                                onFocus={(event) => event.target.select()}
+                                onChange={(event) => {
+                                    const next = event.target.value.replace(",", ".");
+                                    if (next === "" || /^\d*\.?\d{0,2}$/.test(next)) setDraftQty(next);
+                                }}
+                                onBlur={() => setDraftQty(quantityValue(draftQty))}
+                            />
                             <button
                                 type="button"
                                 className="is-plus"
                                 aria-label="Increase quantity"
-                                onClick={() => setDraftQty((qty) => qty + 1)}
+                                onClick={() => setDraftQty((qty) => stepQty(qty, 1))}
                             >
                                 <Plus size={18} />
                             </button>

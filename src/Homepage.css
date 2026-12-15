@@ -803,6 +803,17 @@ body:has(.modal.show) .home-shell {
         padding-top: 16px;
     }
 
+    .home-main:has(.take-phone),
+    .home-main:has(.take-page),
+    .home-main:has(.sales-page),
+    .home-main:has(.shop-status-page),
+    .home-main:has(.daybook-page),
+    .home-main:has(.cash-closing-page),
+    .home-main:has(.branch-select-page),
+    .home-main:has(.branch-report-page) {
+        padding-top: 0;
+    }
+
     .welcome-art {
         display: none;
     }

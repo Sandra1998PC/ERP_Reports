@@ -394,11 +394,21 @@
     padding: 18px 18px 22px;
 }
 
-.take-phone-stepper > strong {
-    min-width: 36px;
+.take-phone-qty-input {
+    width: 72px;
+    border: none;
+    border-bottom: 2px solid #cbd5e1;
+    border-radius: 0;
+    background: transparent;
     color: #0f172a;
     font-size: 34px;
+    font-weight: 800;
     text-align: center;
+    outline: none;
+}
+
+.take-phone-qty-input:focus {
+    border-bottom-color: var(--tone-mid);
 }
 
 .take-phone-stepper button {
