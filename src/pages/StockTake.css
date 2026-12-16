@@ -79,6 +79,16 @@
     border-color: var(--tone-line);
 }
 
+.take-master.is-searching {
+    overflow: visible;
+    z-index: 4;
+}
+
+.take-group-search {
+    position: relative;
+    z-index: 5;
+}
+
 .take-master::before {
     content: "";
     position: absolute;
@@ -357,6 +367,15 @@
 
 .take-num {
     text-align: right;
+}
+
+.take-closing {
+    min-width: 72px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: #334155;
+    padding-right: 20px;
 }
 
 .take-balance {

@@ -1,23 +1,48 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, Minus, Pencil, Plus, QrCode, RotateCcw, Search, ShoppingCart, Trash2, X } from "lucide-react";
+import { ChevronDown, Minus, Plus, QrCode, RotateCcw, Search, ShoppingCart, Trash2, X } from "lucide-react";
 import Swal from "sweetalert2";
 import "sweetalert2/dist/sweetalert2.min.css";
 import "./StockTakeMobile.css";
 
 // Demonstration products for the phone stock take. Remove when an API is connected.
 const MOBILE_PRODUCTS = [
-    { code: "PRD-1001", name: "Choco Fudge Cake", group: "Cakes", mrp: 450, srate: 420 },
-    { code: "PRD-1002", name: "Vanilla Muffin", group: "Bakery", mrp: 80, srate: 70 },
-    { code: "PRD-1003", name: "Butter Croissant", group: "Bakery", mrp: 90, srate: 75 },
-    { code: "PRD-1004", name: "Red Velvet Slice", group: "Cakes", mrp: 160, srate: 140 },
-    { code: "PRD-1005", name: "Chicken Puff", group: "Snacks", mrp: 45, srate: 40 },
-    { code: "PRD-1006", name: "Black Forest Cake", group: "Cakes", mrp: 650, srate: 600 },
-    { code: "PRD-1007", name: "Salted Chips", group: "Snacks", mrp: 30, srate: 25 }
-];
-
-const PRODUCT_GROUPS = [
-    "ALL",
-    ...new Set(MOBILE_PRODUCTS.map((product) => product.group))
+    { code: "PRD-1001", name: "Choco Fudge Cake", group: "Cakes", mrp: 450, srate: 420, closing: 12 },
+    { code: "PRD-1002", name: "Vanilla Muffin", group: "Bakery", mrp: 80, srate: 70, closing: 30 },
+    { code: "PRD-1003", name: "Butter Croissant", group: "Bakery", mrp: 90, srate: 75, closing: 18 },
+    { code: "PRD-1004", name: "Red Velvet Slice", group: "Cakes", mrp: 160, srate: 140, closing: 8 },
+    { code: "PRD-1005", name: "Chicken Puff", group: "Snacks", mrp: 45, srate: 40, closing: 22 },
+    { code: "PRD-1006", name: "Black Forest Cake", group: "Cakes", mrp: 650, srate: 600, closing: 4 },
+    { code: "PRD-1007", name: "Salted Chips", group: "Snacks", mrp: 30, srate: 25, closing: 16 },
+    { code: "PRD-1008", name: "Chocolate Brownie", group: "Cakes", mrp: 120, srate: 100, closing: 6 },
+    { code: "PRD-1009", name: "Blueberry Muffin", group: "Bakery", mrp: 85, srate: 75, closing: 9 },
+    { code: "PRD-1010", name: "Garlic Bread", group: "Bakery", mrp: 70, srate: 60, closing: 14 },
+    { code: "PRD-1011", name: "Pineapple Pastry", group: "Cakes", mrp: 90, srate: 80, closing: 3 },
+    { code: "PRD-1012", name: "Veg Puff", group: "Snacks", mrp: 35, srate: 30, closing: 25 },
+    { code: "PRD-1013", name: "Samosa", group: "Snacks", mrp: 20, srate: 15, closing: 40 },
+    { code: "PRD-1014", name: "Donut", group: "Bakery", mrp: 60, srate: 50, closing: 11 },
+    { code: "PRD-1015", name: "Strawberry Cake", group: "Cakes", mrp: 700, srate: 650, closing: 2 },
+    { code: "PRD-1016", name: "Cheese Sandwich", group: "Snacks", mrp: 80, srate: 70, closing: 7 },
+    { code: "PRD-1017", name: "Almond Cookie", group: "Bakery", mrp: 25, srate: 20, closing: 50 },
+    { code: "PRD-1018", name: "Fruit Cake", group: "Cakes", mrp: 550, srate: 500, closing: 5 },
+    { code: "PRD-1019", name: "Masala Peanuts", group: "Snacks", mrp: 40, srate: 35, closing: 36 },
+    { code: "PRD-1020", name: "Cream Roll", group: "Bakery", mrp: 45, srate: 40, closing: 15 },
+    { code: "PRD-1021", name: "Truffle Cake", group: "Cakes", mrp: 800, srate: 750, closing: 1 },
+    { code: "PRD-1022", name: "Banana Chips", group: "Snacks", mrp: 55, srate: 48, closing: 28 },
+    { code: "PRD-1023", name: "Mango Drink", group: "Beverages", mrp: 40, srate: 35, closing: 20 },
+    { code: "PRD-1024", name: "Fresh Milk", group: "Dairy", mrp: 60, srate: 56, closing: 24 },
+    { code: "PRD-1025", name: "Vanilla Scoop", group: "Ice Cream", mrp: 80, srate: 70, closing: 13 },
+    { code: "PRD-1026", name: "White Bread", group: "Breads", mrp: 45, srate: 40, closing: 17 },
+    { code: "PRD-1027", name: "Butter Cookies", group: "Cookies", mrp: 90, srate: 80, closing: 32 },
+    { code: "PRD-1028", name: "Milk Chocolate", group: "Chocolates", mrp: 120, srate: 100, closing: 19 },
+    { code: "PRD-1029", name: "Gulab Jamun", group: "Sweets", mrp: 180, srate: 160, closing: 45 },
+    { code: "PRD-1030", name: "Namkeen Mixture", group: "Savouries", mrp: 70, srate: 60, closing: 27 },
+    { code: "PRD-1031", name: "Orange Juice", group: "Juices", mrp: 50, srate: 45, closing: 10 },
+    { code: "PRD-1032", name: "Frozen Paratha", group: "Frozen", mrp: 110, srate: 95, closing: 21 },
+    { code: "PRD-1033", name: "Cashew Nuts", group: "Dry Fruits", mrp: 900, srate: 850, closing: 8 },
+    { code: "PRD-1034", name: "Garam Masala", group: "Spices", mrp: 75, srate: 65, closing: 6 },
+    { code: "PRD-1035", name: "Basmati Rice", group: "Rice", mrp: 140, srate: 125, closing: 35 },
+    { code: "PRD-1036", name: "Sunflower Oil", group: "Oils", mrp: 160, srate: 150, closing: 12 },
+    { code: "PRD-1037", name: "Assam Tea", group: "Tea", mrp: 220, srate: 200, closing: 16 }
 ];
 
 const formatMoney = (value) => `₹ ${Number(value).toFixed(2)}`;
@@ -31,11 +56,6 @@ const formatQty = (value) => {
     });
 };
 
-const formatLineQty = (value) => {
-    const number = Number(value);
-    return Number.isInteger(number) ? String(number) : formatQty(number);
-};
-
 const formatStockDate = (date) => {
     const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     return `${date.getDate()}/${months[date.getMonth()]}/${date.getFullYear()}`;
@@ -43,8 +63,10 @@ const formatStockDate = (date) => {
 
 function StockTakeMobile() {
     const searchRef = useRef(null);
+    const qtyRef = useRef(null);
     const [stockType, setStockType] = useState("Running Stock");
-    const [group, setGroup] = useState("ALL");
+    const [groupSearch, setGroupSearch] = useState("");
+    const [showGroupResults, setShowGroupResults] = useState(false);
     const [query, setQuery] = useState("");
     const [cart, setCart] = useState({});
     const [notes, setNotes] = useState({});
@@ -58,19 +80,33 @@ function StockTakeMobile() {
     const stockDate = useMemo(() => formatStockDate(new Date()), []);
 
     useEffect(() => {
-        if (!viewCart && !scannerOpen) searchRef.current?.focus();
-    }, [viewCart, scannerOpen]);
+        if (!viewCart && !scannerOpen && !draft) searchRef.current?.focus();
+    }, [viewCart, scannerOpen, draft]);
 
+    useEffect(() => {
+        if (!draft) return;
+        const frame = requestAnimationFrame(() => {
+            qtyRef.current?.focus();
+            qtyRef.current?.select();
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [draft]);
+
+    const groupNeedle = groupSearch.trim().toLowerCase();
+    const allGroups = [...new Set(MOBILE_PRODUCTS.map((product) => product.group))];
+    const matchingGroups = groupNeedle
+        ? allGroups.filter((group) => group.toLowerCase().includes(groupNeedle))
+        : allGroups;
     const visibleProducts = useMemo(() => {
         const needle = query.trim().toLowerCase();
         return MOBILE_PRODUCTS.filter((product) => {
-            const inGroup = group === "ALL" || product.group === group;
+            const inGroup = !groupNeedle || product.group.toLowerCase().includes(groupNeedle);
             if (!inGroup) return false;
             if (!needle) return true;
             return product.name.toLowerCase().includes(needle)
                 || product.code.toLowerCase().includes(needle);
         });
-    }, [group, query]);
+    }, [groupNeedle, query]);
 
     const cartProducts = useMemo(
         () => MOBILE_PRODUCTS.filter((product) => Number(cart[product.code]) > 0),
@@ -91,10 +127,11 @@ function StockTakeMobile() {
         0
     );
 
-    const openProduct = (product) => {
-        const editing = Number(cart[product.code]) > 0;
+    const openProduct = (product, increment = false) => {
+        const current = Number(cart[product.code]);
+        const editing = current > 0;
         setDraft(product);
-        setDraftQty(editing ? Number(cart[product.code]) : 1);
+        setDraftQty(increment && editing ? stepQty(current, 1) : (editing ? current : 1));
         setDraftNote(editing ? notes[product.code] || "" : "");
     };
 
@@ -107,14 +144,27 @@ function StockTakeMobile() {
         if (match) openProduct(match);
     };
 
+    const chooseGroup = (group) => {
+        setGroupSearch(group);
+        setShowGroupResults(false);
+    };
+
+    const confirmGroup = () => {
+        if (!groupNeedle) return;
+        const exact = matchingGroups.filter((group) => group.toLowerCase() === groupNeedle);
+        const group = exact.length === 1 ? exact[0] : (matchingGroups.length === 1 ? matchingGroups[0] : null);
+        if (group) chooseGroup(group);
+    };
+
     const quantityValue = (value) => {
         const amount = Number(String(value).replace(",", "."));
         if (!Number.isFinite(amount) || amount <= 0) return 1;
-        return Math.round(amount * 100) / 100;
+        return Math.min(9999.99, Math.round(amount * 100) / 100);
     };
 
     const stepQty = (value, delta) => {
         const next = Math.round((quantityValue(value) + delta) * 100) / 100;
+        if (next > 9999.99) return 9999.99;
         return next > 0 ? next : 0.01;
     };
 
@@ -178,6 +228,8 @@ function StockTakeMobile() {
         setCart({});
         setNotes({});
         setCartQuery("");
+        setDraft(null);
+        if (!viewCart) window.setTimeout(() => searchRef.current?.focus(), 50);
     };
 
     const placeStock = () => {
@@ -204,6 +256,9 @@ function StockTakeMobile() {
         <div className="take-phone">
             <header className="take-phone-bar">
                 <h1>Stock Take</h1>
+                <button type="button" className="take-phone-clear-bar" onClick={clearCart}>
+                    Clear
+                </button>
             </header>
 
             {viewCart ? (
@@ -269,28 +324,32 @@ function StockTakeMobile() {
                             </p>
                         )}
                         {shownCart.map((product, index) => (
-                            <article className="take-phone-line" key={product.code}>
-                                <div className="take-phone-line-copy">
-                                    <strong>
-                                        <span>{index + 1}. {product.name}</span>
-                                        <em>{formatLineQty(cart[product.code])}</em>
-                                    </strong>
-                                    <span>PrdCode : {product.code}</span>
-                                    <span>MRP : {formatMoney(product.mrp)}</span>
-                                    <span>SRATE : {formatMoney(product.srate)}</span>
-                                    {notes[product.code] && (
-                                        <span className="take-phone-line-note">{notes[product.code]}</span>
-                                    )}
-                                </div>
-                                <div className="take-phone-line-actions">
-                                    <button type="button" aria-label={`Edit ${product.name}`} onClick={() => openProduct(product)}>
-                                        <Pencil size={18} />
-                                    </button>
-                                    <button type="button" aria-label={`Remove ${product.name}`} onClick={() => removeProduct(product)}>
-                                        <Trash2 size={18} />
-                                    </button>
-                                </div>
-                            </article>
+                            <div className="take-phone-card has-qty has-tools" key={product.code}>
+                                <button type="button" className="take-phone-card-main" onClick={() => openProduct(product)}>
+                                    <span className="take-phone-card-copy">
+                                        <strong>{index + 1}. {product.name}</strong>
+                                        <span>PrdCode: {product.code}</span>
+                                        <span>MRP : {formatMoney(product.mrp)}</span>
+                                        <span>SRate : {formatMoney(product.srate)}</span>
+                                    </span>
+                                </button>
+                                <span className="take-phone-card-side">
+                                    <span className="take-phone-card-qty-row">
+                                        <em>{formatQty(cart[product.code])}</em>
+                                        <button type="button" aria-label={`Remove ${product.name}`} onClick={() => removeProduct(product)}>
+                                            <Trash2 size={16} />
+                                        </button>
+                                    </span>
+                                    <span>
+                                        <small>Closing Stock</small>
+                                        <strong>{formatQty(product.closing)}</strong>
+                                    </span>
+                                    <span className={Number(cart[product.code]) - Number(product.closing) < 0 ? "is-short" : ""}>
+                                        <small>Balance</small>
+                                        <strong>{formatQty(Number(cart[product.code]) - Number(product.closing))}</strong>
+                                    </span>
+                                </span>
+                            </div>
                         ))}
                     </div>
                 </div>
@@ -308,20 +367,43 @@ function StockTakeMobile() {
                         <option>Opening Stock</option>
                     </select>
                 </label>
-                <label className="take-phone-group">
-                    <span className="take-phone-sr">Group</span>
-                    <select
-                        value={group}
-                        aria-label="Group"
+                <label className="take-phone-group-search">
+                    <span className="take-phone-sr">Search group</span>
+                    <input
+                        type="search"
+                        value={groupSearch}
+                        placeholder="Search group..."
+                        aria-label="Search group"
                         onChange={(event) => {
-                            setGroup(event.target.value);
-                            setViewCart(false);
+                            setGroupSearch(event.target.value);
+                            setShowGroupResults(true);
                         }}
-                    >
-                        {PRODUCT_GROUPS.map((item) => (
-                            <option key={item} value={item}>{item === "ALL" ? "All" : item}</option>
-                        ))}
-                    </select>
+                        onFocus={() => setShowGroupResults(true)}
+                        onBlur={() => setShowGroupResults(false)}
+                        onKeyDown={(event) => {
+                            if (event.key !== "Enter") return;
+                            event.preventDefault();
+                            confirmGroup();
+                        }}
+                    />
+                    {showGroupResults && (
+                        <ul className="list-group product-dropdown">
+                            {matchingGroups.length > 0 ? (
+                                matchingGroups.map((group) => (
+                                    <li
+                                        key={group}
+                                        className="list-group-item list-group-item-action"
+                                        onMouseDown={(event) => event.preventDefault()}
+                                        onClick={() => chooseGroup(group)}
+                                    >
+                                        {group}
+                                    </li>
+                                ))
+                            ) : (
+                                <li className="list-group-item text-muted">No groups found</li>
+                            )}
+                        </ul>
+                    )}
                 </label>
             </div>
 
@@ -345,24 +427,40 @@ function StockTakeMobile() {
                 {visibleProducts.length === 0 && (
                     <p className="take-phone-empty">No products found.</p>
                 )}
-                {visibleProducts.map((product, index) => (
-                    <button
-                        type="button"
-                        className="take-phone-card"
-                        key={product.code}
-                        onClick={() => openProduct(product)}
-                    >
-                        <span className="take-phone-card-copy">
-                            <strong>{index + 1}. {product.name}</strong>
-                            <span>PrdCode: {product.code}</span>
-                            <span>MRP : {formatMoney(product.mrp)}</span>
-                            <span>SRATE : {formatMoney(product.srate)}</span>
-                        </span>
-                        {Number(cart[product.code]) > 0 && (
-                            <span className="take-phone-qty">{formatQty(cart[product.code])}</span>
+                {visibleProducts.map((product, index) => {
+                    const actual = Number(cart[product.code]);
+                    const hasActual = actual > 0;
+                    return (
+                    <div className={`take-phone-card${hasActual ? " has-qty" : ""}`} key={product.code}>
+                        <button type="button" className="take-phone-card-main" onClick={() => openProduct(product, true)}>
+                            <span className="take-phone-card-copy">
+                                <strong>{index + 1}. {product.name}</strong>
+                                <span>PrdCode: {product.code}</span>
+                                <span>MRP : {formatMoney(product.mrp)}</span>
+                                <span>SRate : {formatMoney(product.srate)}</span>
+                            </span>
+                        </button>
+                        {hasActual && (
+                            <span className="take-phone-card-side">
+                                <span className="take-phone-card-qty-row">
+                                    <em>{formatQty(actual)}</em>
+                                    <button type="button" aria-label={`Remove ${product.name}`} onClick={() => removeProduct(product)}>
+                                        <Trash2 size={16} />
+                                    </button>
+                                </span>
+                                <span>
+                                    <small>Closing Stock</small>
+                                    <strong>{formatQty(product.closing)}</strong>
+                                </span>
+                                <span className={actual - Number(product.closing) < 0 ? "is-short" : ""}>
+                                    <small>Balance</small>
+                                    <strong>{formatQty(actual - Number(product.closing))}</strong>
+                                </span>
+                            </span>
                         )}
-                    </button>
-                ))}
+                    </div>
+                    );
+                })}
             </div>
 
             <div className="take-phone-summary">
@@ -374,8 +472,8 @@ function StockTakeMobile() {
                     <p><span>Total Qty:</span> {formatQty(totalQty)}</p>
                 </div>
                 <button type="button" onClick={() => setViewCart(true)}>
-                    View cart
-                    <span aria-hidden="true">&gt;</span>
+                    View stock
+                    <span className="take-phone-stock-count" aria-label={`${itemCount} items`}>{itemCount}</span>
                 </button>
             </div>
             </>
@@ -438,6 +536,7 @@ function StockTakeMobile() {
                                 <Minus size={18} />
                             </button>
                             <input
+                                ref={qtyRef}
                                 className="take-phone-qty-input"
                                 inputMode="decimal"
                                 aria-label="Quantity"
@@ -445,7 +544,7 @@ function StockTakeMobile() {
                                 onFocus={(event) => event.target.select()}
                                 onChange={(event) => {
                                     const next = event.target.value.replace(",", ".");
-                                    if (next === "" || /^\d*\.?\d{0,2}$/.test(next)) setDraftQty(next);
+                                    if (next === "" || /^\d{0,4}(\.\d{0,2})?$/.test(next)) setDraftQty(next);
                                 }}
                                 onBlur={() => setDraftQty(quantityValue(draftQty))}
                             />

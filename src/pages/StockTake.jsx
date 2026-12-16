@@ -5,7 +5,6 @@ import {
     ArrowLeft,
     CalendarDays,
     Copy,
-    Layers,
     Plus,
     RefreshCw,
     RotateCcw,
@@ -55,12 +54,37 @@ const DEMO_PRODUCTS = [
     { code: "PRD-1003", name: "Butter Croissant", unit: "NOS", closing: "18", group: "Bakery" },
     { code: "PRD-1004", name: "Red Velvet Slice", unit: "NOS", closing: "8", group: "Cakes" },
     { code: "PRD-1005", name: "Chicken Puff", unit: "NOS", closing: "22", group: "Snacks" },
-    { code: "PRD-1006", name: "Black Forest Cake", unit: "KG", closing: "4", group: "Cakes" }
-];
-
-const PRODUCT_GROUPS = [
-    "ALL",
-    ...new Set(DEMO_PRODUCTS.map((product) => product.group))
+    { code: "PRD-1006", name: "Black Forest Cake", unit: "KG", closing: "4", group: "Cakes" },
+    { code: "PRD-1008", name: "Chocolate Brownie", unit: "NOS", closing: "6", group: "Cakes" },
+    { code: "PRD-1009", name: "Blueberry Muffin", unit: "NOS", closing: "9", group: "Bakery" },
+    { code: "PRD-1010", name: "Garlic Bread", unit: "NOS", closing: "14", group: "Bakery" },
+    { code: "PRD-1011", name: "Pineapple Pastry", unit: "NOS", closing: "3", group: "Cakes" },
+    { code: "PRD-1012", name: "Veg Puff", unit: "NOS", closing: "25", group: "Snacks" },
+    { code: "PRD-1013", name: "Samosa", unit: "NOS", closing: "40", group: "Snacks" },
+    { code: "PRD-1014", name: "Donut", unit: "NOS", closing: "11", group: "Bakery" },
+    { code: "PRD-1015", name: "Strawberry Cake", unit: "KG", closing: "2", group: "Cakes" },
+    { code: "PRD-1016", name: "Cheese Sandwich", unit: "NOS", closing: "7", group: "Snacks" },
+    { code: "PRD-1017", name: "Almond Cookie", unit: "NOS", closing: "50", group: "Bakery" },
+    { code: "PRD-1018", name: "Fruit Cake", unit: "NOS", closing: "5", group: "Cakes" },
+    { code: "PRD-1019", name: "Masala Peanuts", unit: "NOS", closing: "36", group: "Snacks" },
+    { code: "PRD-1020", name: "Cream Roll", unit: "NOS", closing: "15", group: "Bakery" },
+    { code: "PRD-1021", name: "Truffle Cake", unit: "NOS", closing: "1", group: "Cakes" },
+    { code: "PRD-1022", name: "Banana Chips", unit: "NOS", closing: "28", group: "Snacks" },
+    { code: "PRD-1023", name: "Mango Drink", unit: "LTR", closing: "20", group: "Beverages" },
+    { code: "PRD-1024", name: "Fresh Milk", unit: "LTR", closing: "24", group: "Dairy" },
+    { code: "PRD-1025", name: "Vanilla Scoop", unit: "NOS", closing: "13", group: "Ice Cream" },
+    { code: "PRD-1026", name: "White Bread", unit: "NOS", closing: "17", group: "Breads" },
+    { code: "PRD-1027", name: "Butter Cookies", unit: "NOS", closing: "32", group: "Cookies" },
+    { code: "PRD-1028", name: "Milk Chocolate", unit: "NOS", closing: "19", group: "Chocolates" },
+    { code: "PRD-1029", name: "Gulab Jamun", unit: "NOS", closing: "45", group: "Sweets" },
+    { code: "PRD-1030", name: "Namkeen Mixture", unit: "NOS", closing: "27", group: "Savouries" },
+    { code: "PRD-1031", name: "Orange Juice", unit: "LTR", closing: "10", group: "Juices" },
+    { code: "PRD-1032", name: "Frozen Paratha", unit: "NOS", closing: "21", group: "Frozen" },
+    { code: "PRD-1033", name: "Cashew Nuts", unit: "KG", closing: "8", group: "Dry Fruits" },
+    { code: "PRD-1034", name: "Garam Masala", unit: "KG", closing: "6", group: "Spices" },
+    { code: "PRD-1035", name: "Basmati Rice", unit: "KG", closing: "35", group: "Rice" },
+    { code: "PRD-1036", name: "Sunflower Oil", unit: "LTR", closing: "12", group: "Oils" },
+    { code: "PRD-1037", name: "Assam Tea", unit: "NOS", closing: "16", group: "Tea" }
 ];
 
 const blankLine = (id) => ({
@@ -94,7 +118,8 @@ function StockTake() {
     const [transNo, setTransNo] = useState("");
     const [transDate, setTransDate] = useState(getToday);
     const [stockType, setStockType] = useState("Running Stock");
-    const [group, setGroup] = useState("ALL");
+    const [groupSearch, setGroupSearch] = useState("");
+    const [showGroupResults, setShowGroupResults] = useState(false);
     const [description, setDescription] = useState("");
     const [notice, setNotice] = useState("");
     const [lines, setLines] = useState([blankLine(1)]);
@@ -109,9 +134,14 @@ function StockTake() {
         [lines]
     );
 
-    const catalogue = group === "ALL"
-        ? DEMO_PRODUCTS
-        : DEMO_PRODUCTS.filter((product) => product.group === group);
+    const groupNeedle = groupSearch.trim().toLowerCase();
+    const allGroups = [...new Set(DEMO_PRODUCTS.map((product) => product.group))];
+    const matchingGroups = groupNeedle
+        ? allGroups.filter((group) => group.toLowerCase().includes(groupNeedle))
+        : allGroups;
+    const catalogue = groupNeedle
+        ? DEMO_PRODUCTS.filter((product) => product.group.toLowerCase().includes(groupNeedle))
+        : DEMO_PRODUCTS;
 
     const nameSearch = nameQuery.trim().toLowerCase();
     const visibleLines = nameSearch
@@ -143,7 +173,8 @@ function StockTake() {
         setTransNo("");
         setTransDate(getToday());
         setStockType("Running Stock");
-        setGroup("ALL");
+        setGroupSearch("");
+        setShowGroupResults(false);
         setDescription("");
         setLines([blankLine(1)]);
         setNextId(2);
@@ -224,24 +255,32 @@ function StockTake() {
             return false;
         }
 
-        setLines((current) => current.map((line) => (
-            line.id === lineId
-                ? {
-                    ...line,
-                    code: product.code,
-                    codeSearch: product.code,
-                    name: product.name,
-                    nameSearch: product.name,
-                    unit: product.unit,
-                    closing: product.closing,
-                    actual: line.code.trim().toLowerCase() === product.code.toLowerCase()
-                        ? line.actual
-                        : "1",
-                    showCodeResults: false,
-                    showNameResults: false
-                }
-                : line
-        )));
+        const needsLine = !lines.some((line) => (
+            line.id !== lineId && !line.code.trim() && !line.name.trim()
+        ));
+        setLines((current) => {
+            const next = current.map((line) => (
+                line.id === lineId
+                    ? {
+                        ...line,
+                        code: product.code,
+                        codeSearch: product.code,
+                        name: product.name,
+                        nameSearch: product.name,
+                        unit: product.unit,
+                        closing: product.closing,
+                        actual: line.code.trim().toLowerCase() === product.code.toLowerCase()
+                            ? line.actual
+                            : "1",
+                        showCodeResults: false,
+                        showNameResults: false
+                    }
+                    : line
+            ));
+            if (!needsLine) return next;
+            return [...next, blankLine(nextId)];
+        });
+        if (needsLine) setNextId(nextId + 1);
         return true;
     };
 
@@ -258,6 +297,18 @@ function StockTake() {
         const product = matchProduct(field, value);
         if (!product) return;
         if (selectProduct(lineId, product)) pendingActualFocus.current = lineId;
+    };
+
+    const chooseGroup = (group) => {
+        setGroupSearch(group);
+        setShowGroupResults(false);
+    };
+
+    const confirmGroup = () => {
+        if (!groupNeedle) return;
+        const exact = matchingGroups.filter((group) => group.toLowerCase() === groupNeedle);
+        const group = exact.length === 1 ? exact[0] : (matchingGroups.length === 1 ? matchingGroups[0] : null);
+        if (group) chooseGroup(group);
     };
 
     useEffect(() => {
@@ -317,7 +368,7 @@ function StockTake() {
                     </div>
                 </header>
 
-                <section className="take-card take-master">
+                <section className={`take-card take-master${showGroupResults ? " is-searching" : ""}`}>
                     <h2>Transaction Details (Master Info)</h2>
                     <div className="take-fields">
                         <label>
@@ -351,19 +402,45 @@ function StockTake() {
                                 </select>
                             </span>
                         </label>
-                        <label>
+                        <label className="take-group-search">
                             <span>Group</span>
-                            <span className="take-field take-select">
-                                <Layers size={15} />
-                                <select
-                                    value={group}
-                                    onChange={(event) => setGroup(event.target.value)}
-                                    aria-label="Group"
-                                >
-                                    {PRODUCT_GROUPS.map((item) => (
-                                        <option key={item} value={item}>{item}</option>
-                                    ))}
-                                </select>
+                            <span className="take-field">
+                                <input
+                                    value={groupSearch}
+                                    placeholder="Search group..."
+                                    aria-label="Search group"
+                                    onChange={(event) => {
+                                        setGroupSearch(event.target.value);
+                                        setShowGroupResults(true);
+                                    }}
+                                    onFocus={() => setShowGroupResults(true)}
+                                    onBlur={() => setShowGroupResults(false)}
+                                    onKeyDown={(event) => {
+                                        if (event.key !== "Enter") return;
+                                        event.preventDefault();
+                                        confirmGroup();
+                                    }}
+                                />
+                                {showGroupResults && (
+                                    <ul className="list-group position-absolute w-100 product-dropdown z-3">
+                                        {matchingGroups.length > 0 ? (
+                                            matchingGroups.map((group) => (
+                                                <li
+                                                    key={group}
+                                                    className="list-group-item list-group-item-action"
+                                                    onMouseDown={(event) => event.preventDefault()}
+                                                    onClick={() => chooseGroup(group)}
+                                                >
+                                                    {group}
+                                                </li>
+                                            ))
+                                        ) : (
+                                            <li className="list-group-item text-muted">
+                                                No groups found
+                                            </li>
+                                        )}
+                                    </ul>
+                                )}
                             </span>
                         </label>
                         <label className="take-note">
@@ -523,14 +600,8 @@ function StockTake() {
                                                     onChange={(event) => updateLine(line.id, "unit", event.target.value)}
                                                 />
                                             </td>
-                                            <td>
-                                                <input
-                                                    className="take-num"
-                                                    aria-label={`Closing stock ${index + 1}`}
-                                                    inputMode="decimal"
-                                                    value={line.closing}
-                                                    onChange={(event) => updateLine(line.id, "closing", event.target.value)}
-                                                />
+                                            <td className="take-closing">
+                                                {line.closing !== "" ? formatQty(line.closing) : ""}
                                             </td>
                                             <td>
                                                 <input

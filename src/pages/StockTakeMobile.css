@@ -18,9 +18,24 @@
 }
 
 .take-phone-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     background: linear-gradient(90deg, var(--tone-deep) 0%, var(--tone-mid) 52%, var(--tone-light) 100%);
     color: var(--tone-soft);
     padding: 16px 18px;
+}
+
+.take-phone-clear-bar {
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 10px;
+    padding: 8px 14px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
 }
 
 .take-phone-bar h1 {
@@ -43,6 +58,62 @@
     position: relative;
     flex: 1;
     min-width: 0;
+}
+
+.take-phone-group-search {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    z-index: 4;
+}
+
+.take-phone-group-search input {
+    width: 100%;
+    height: 42px;
+    border: 1px solid var(--tone-line);
+    border-radius: 12px;
+    background: #ffffff;
+    color: #0f172a;
+    padding: 0 12px;
+    font-size: 15px;
+    font-weight: 600;
+    outline: none;
+}
+
+.take-phone-group-search input:focus {
+    border-color: var(--tone-mid);
+    box-shadow: 0 0 0 3px var(--tone-ring);
+}
+
+.take-phone-group-search .product-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    left: auto;
+    width: 240px;
+    max-width: calc(100vw - 32px);
+    max-height: 220px;
+    overflow: auto;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+    z-index: 5;
+}
+
+.take-phone-group-search .product-dropdown .list-group-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.take-phone-group-search .product-dropdown .list-group-item span {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
 }
 
 .take-phone-group select {
@@ -96,6 +167,7 @@
 }
 
 .take-phone-card {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -130,18 +202,280 @@
     line-height: 1.45;
 }
 
-.take-phone-qty {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
+.take-phone-card-main {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.take-phone-card-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 6px;
+    flex-shrink: 0;
+    text-align: right;
+}
+
+.take-phone-card-qty-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.take-phone-card-side small {
+    display: block;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.take-phone-card-side strong {
+    display: block;
+    color: var(--tone-mid);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.take-phone-card-side .is-short strong {
+    color: #e11d48;
+}
+
+.take-phone-card-side button {
+    width: 30px;
+    height: 30px;
+    border: 1px solid #fecdd3;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff1f2;
+    color: #be123c;
+}
+
+.take-phone-card-side em {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--tone);
+    color: #ffffff;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.take-phone-view {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: var(--tone-soft);
+    color: var(--tone-mid);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.take-phone-detail {
+    position: relative;
+    width: min(420px, 100%);
+    padding: 18px 14px 14px;
+    border-radius: 22px;
+    background: #ffffff;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.24);
+}
+
+.take-phone-detail .take-phone-card.is-counted {
+    box-shadow: none;
+}
+
+.take-phone-detail-bar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 8px;
+}
+
+.take-phone-detail-close {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 10px;
+    background: var(--tone-soft);
+    color: var(--tone-mid);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.take-phone-card.is-counted {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 22px;
+    cursor: default;
+}
+
+button.take-phone-card.is-counted {
+    cursor: pointer;
+}
+
+.take-phone-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.take-phone-card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.take-phone-card-index {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    background: linear-gradient(160deg, var(--tone-light) 0%, var(--tone-mid) 100%);
-    color: #ffffff;
-    font-size: 13px;
+    background: #ede9fe;
+    color: #7c3aed;
+    font-size: 14px;
     font-weight: 800;
+}
+
+.take-phone-card-head strong {
+    min-width: 0;
+    color: #0f172a;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.take-phone-card-aside {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.take-phone-card-aside em {
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: #ddd6fe;
+    color: #6d28d9;
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.take-phone-card-code {
+    align-self: flex-start;
+    margin-top: -6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.take-phone-card-rates,
+.take-phone-card-metrics {
+    display: grid;
+    gap: 8px;
+}
+
+.take-phone-card-rates {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+}
+
+.take-phone-card-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.take-phone-card-rates > span,
+.take-phone-card-metrics > span {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 12px;
+    border-radius: 16px;
+    background: #f3e8ff;
+}
+
+.take-phone-card-rates > span > span,
+.take-phone-card-metrics > span > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #6d28d9;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.take-phone-card-rates > span > span svg,
+.take-phone-card-metrics > span > span svg {
+    flex-shrink: 0;
+}
+
+.take-phone-card-rates strong,
+.take-phone-card-metrics strong {
+    color: #6d28d9;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.take-phone-card-metrics > span.is-short {
+    background: #fde8e8;
+}
+
+.take-phone-card-metrics > span.is-short > span,
+.take-phone-card-metrics > span.is-short strong {
+    color: #ef4444;
+}
+
+.take-phone-card-actions {
+    display: inline-flex;
+    gap: 6px;
+}
+
+.take-phone-card-actions button {
+    width: 30px;
+    height: 30px;
+    border: 1px solid #fecdd3;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff1f2;
+    color: #be123c;
 }
 
 .take-phone-scan {
@@ -183,6 +517,22 @@
 
 .take-phone-summary p span {
     font-weight: 700;
+}
+
+.take-phone-stock-count {
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--tone-ink);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .take-phone-summary button {
@@ -390,12 +740,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 28px;
+    gap: 16px;
     padding: 18px 18px 22px;
 }
 
 .take-phone-qty-input {
-    width: 72px;
+    width: 168px;
     border: none;
     border-bottom: 2px solid #cbd5e1;
     border-radius: 0;
