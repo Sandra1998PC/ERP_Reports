@@ -1,0 +1,378 @@
+.bank-cash-page {
+    min-height: 100%;
+    background: linear-gradient(180deg, #f3e8ff 0%, #faf5ff 280px);
+    color: #0f172a;
+    padding: 28px 0 48px;
+}
+
+.bank-cash-content.container-fluid {
+    max-width: 720px;
+}
+
+.bank-cash-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.bank-cash-heading h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.bank-cash-back {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(180deg, var(--tone) 0%, var(--tone-mid) 100%);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 8px 16px var(--tone-shadow);
+}
+
+.bank-cash-back:hover {
+    background: var(--tone-ink);
+    color: #ffffff;
+}
+
+.bank-cash-sheet {
+    overflow: hidden;
+    border: 1px solid #e9d5ff;
+    border-radius: 22px;
+    background: linear-gradient(180deg, #faf5ff 0%, #ffffff 120px);
+    box-shadow: 0 10px 28px rgba(76, 29, 149, 0.08);
+    padding-bottom: 8px;
+}
+
+.bank-cash-sheet h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 16px 16px 14px;
+    background: transparent;
+    border-bottom: 1px solid #f1f5f9;
+    color: #1e1b4b;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.bank-cash-sheet h2 svg {
+    color: #5b21b6;
+}
+
+.bank-cash-filter-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--tone-line) !important;
+    border-radius: 18px !important;
+    background: linear-gradient(180deg, var(--tone-wash) 0%, var(--tone-soft) 28%, #ffffff 62%) !important;
+    margin-bottom: 18px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+.bank-cash-filter-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--tone-deep) 0%, var(--tone-mid) 52%, var(--tone-light) 100%);
+}
+
+.bank-cash-filter-card .card-body {
+    padding: 22px;
+}
+
+.bank-cash-filter-card .form-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 9px;
+    color: var(--tone-ink);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.bank-cash-filter-card .form-label svg {
+    color: var(--tone-mid);
+}
+
+.bank-cash-filter-card .react-datepicker-wrapper,
+.bank-cash-filter-card .react-datepicker__input-container {
+    width: 100%;
+}
+
+.bank-cash-filter-card .react-datepicker__input-container input.form-control[readonly] {
+    width: 100%;
+    height: 46px;
+    border: 1px solid var(--tone-border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    background: var(--tone-soft);
+    box-shadow: none;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 600;
+    outline: none;
+}
+
+.bank-cash-filter-card .react-datepicker__input-container input.form-control[readonly]:focus {
+    border-color: var(--tone-border);
+    background: var(--tone-soft);
+    box-shadow: 0 0 0 3px var(--tone-ring);
+}
+
+.bank-cash-dates {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    background: transparent;
+    color: #1e1b4b;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.bank-cash-dates span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.bank-cash-dates span:last-child {
+    justify-content: flex-end;
+}
+
+.bank-cash-dates svg {
+    color: #7c3aed;
+}
+
+.bank-cash-dates em {
+    justify-self: center;
+    margin: 0;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #f3e8ff;
+    color: #7c3aed;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 700;
+}
+
+.bank-cash-total-bar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    margin: 0 12px 12px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #e9d5ff 0%, #f3e8ff 55%, #ddd6fe 100%);
+    color: #4c1d95;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.bank-cash-total-bar strong {
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.bank-cash-section {
+    margin: 0 12px 12px;
+    overflow: hidden;
+    border: 1px solid #e9d5ff;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #f3e8ff 0%, #faf5ff 55%, #ffffff 100%);
+}
+
+.bank-cash-section h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 12px 14px 4px;
+    background: transparent;
+    color: #5b21b6;
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 800;
+}
+
+.bank-cash-section h3 svg {
+    color: #7c3aed;
+}
+
+.bank-cash-section table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.bank-cash-section th {
+    padding: 8px 14px 4px;
+    background: transparent;
+    color: #5b21b6;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: left;
+}
+
+.bank-cash-section td {
+    padding: 8px 14px;
+    background: transparent;
+    color: #111827;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.bank-cash-section th:last-child,
+.bank-cash-section td:last-child {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.bank-cash-section th:first-child,
+.bank-cash-section td:first-child {
+    width: 72px;
+}
+
+.bank-cash-section tr.is-total td {
+    position: relative;
+    background: linear-gradient(90deg, #f3e8ff 0%, #ede9fe 100%);
+    color: #1e1b4b;
+    font-weight: 800;
+    text-align: center;
+}
+
+.bank-cash-section tr.is-total strong {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    transform: translateY(-50%);
+    font-weight: 800;
+}
+
+.bank-cash-section tr.is-total strong:empty {
+    display: none;
+}
+
+.bank-cash-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 28px 16px;
+    color: var(--tone-ink);
+    font-weight: 600;
+}
+
+.bank-cash-loading p {
+    margin: 0;
+}
+
+.bank-cash-alert {
+    margin: 12px;
+}
+
+@media (max-width: 768px) {
+    .bank-cash-page {
+        padding: 0 0 24px;
+        background: #faf5ff;
+    }
+
+    .bank-cash-content.container-fluid {
+        max-width: none;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    .bank-cash-heading {
+        margin: 0;
+        padding: 14px 8px;
+        background: linear-gradient(90deg, #f3e8ff 0%, #ede9fe 100%);
+        color: #4c1d95;
+    }
+
+    .bank-cash-heading h1 {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0;
+    }
+
+    .bank-cash-back {
+        width: 36px;
+        height: 36px;
+        background: transparent;
+        box-shadow: none;
+        border-radius: 10px;
+        color: #5b21b6;
+    }
+
+    .bank-cash-back:hover {
+        background: rgba(124, 58, 237, 0.12);
+        color: #4c1d95;
+    }
+
+    .bank-cash-filter-card {
+        margin: 12px 12px 0;
+        border: none !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none;
+    }
+
+    .bank-cash-filter-card::before {
+        display: none;
+    }
+
+    .bank-cash-filter-card .card-body {
+        padding: 0;
+    }
+
+    .bank-cash-filter-card .form-label {
+        margin-bottom: 4px;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .bank-cash-filter-card .form-label svg {
+        display: none;
+    }
+
+    .bank-cash-page .bank-cash-filter-card .react-datepicker__input-container input.form-control {
+        height: 44px;
+        border: 1px solid var(--tone-border);
+        border-radius: 12px;
+        background: var(--tone-soft);
+        box-shadow: none;
+        color: #0f172a;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .bank-cash-page .bank-cash-filter-card .react-datepicker__input-container input.form-control:focus {
+        border-color: var(--tone-border);
+        background: var(--tone-soft);
+        color: #0f172a;
+        box-shadow: 0 0 0 3px var(--tone-ring);
+    }
+
+    .bank-cash-sheet {
+        margin: 12px;
+    }
+}

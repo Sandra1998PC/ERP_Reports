@@ -24,3 +24,18 @@ export const getShopsDataAPI = async (dbCode,reqBody) => {
 export const getSalesStatementReportDataAPI = async (dbCode,reqBody) => {
     return await commonAPI("POST",`https://reports.pensoft.in/api/General/Post?Con=${dbCode}&Procedure=Proc_API_GetSalesStatement`,reqBody)
 };
+
+// Stock report data
+export const getStockReportDataAPI = async (dbCode,reqBody) => {
+    return await commonAPI("POST",`https://reports.pensoft.in/api/General/Post?Con=${dbCode}&Procedure=MUSSTOCK_SP_Da`,reqBody)
+};
+
+// Bank cash report data
+export const getBankCashReportDataAPI = async (dbCode,reqBody) => {
+    return await commonAPI("POST",`https://reports.pensoft.in/api/General/Post?Con=${dbCode}&Procedure=Proc_API_GetBankCashPaymentStatement`,reqBody)
+};
+
+// GRN statement report data
+export const getGRNStatementReportDataAPI = async (dbCode,reqBody) => {
+    return await commonAPI("POST",`https://reports.pensoft.in/api/General/Post?Con=${dbCode}&Procedure=Proc_API_GetPurchaseStatement`,reqBody)
+};

@@ -9,6 +9,7 @@ import StockTake from './pages/StockTake'
 import SalesStatement from './pages/SalesStatement'
 import SalesStatementReport from './pages/SalesStatementReport'
 import BankCash from './pages/BankCash'
+import BankCashReport from './pages/BankCashReport'
 import GrnStatement from './pages/GrnStatement'
 import Products from './pages/Products'
 import BranchReport from './pages/BranchReport'
@@ -31,7 +32,7 @@ function App() {
         <Route path="/sales-statement" element={<SalesStatement />} />
         <Route path="/sales-statement/branch" element={<SalesStatementReport />} />
         <Route path="/bank-cash" element={<BankCash />} />
-        <Route path="/bank-cash/branch" element={<BranchReport fallbackName="Bank Cash" />} />
+        <Route path="/bank-cash/branch" element={<BankCashReport />} />
         <Route path="/grn-statement" element={<GrnStatement />} />
         <Route path="/grn-statement/branch" element={<BranchReport fallbackName="GRN Statement" />} />
         <Route path="/products" element={<Products />} />

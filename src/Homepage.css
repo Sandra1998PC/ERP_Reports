@@ -181,6 +181,7 @@ body:has(.modal.show) .home-shell {
 .home-shell .branch-select-page,
 .home-shell .branch-report-page,
 .home-shell .sales-page,
+.home-shell .bank-cash-page,
 .home-shell .take-page,
 .home-shell .not-found-container {
     min-height: 0;
@@ -806,6 +807,7 @@ body:has(.modal.show) .home-shell {
     .home-main:has(.take-phone),
     .home-main:has(.take-page),
     .home-main:has(.sales-page),
+    .home-main:has(.bank-cash-page),
     .home-main:has(.shop-status-page),
     .home-main:has(.daybook-page),
     .home-main:has(.cash-closing-page),
