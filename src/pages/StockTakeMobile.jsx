@@ -149,13 +149,28 @@ function StockTakeMobile() {
         setDraftNote(editing ? notes[product.code] || "" : "");
     };
 
-    const openProductByCode = () => {
+    const openProductByCode = async () => {
         const needle = query.trim().toLowerCase();
         if (!needle) return;
-        const exact = visibleProducts.find((product) => product.code.toLowerCase() === needle);
-        const byCode = visibleProducts.filter((product) => product.code.toLowerCase().includes(needle));
-        const match = exact || (byCode.length === 1 ? byCode[0] : null);
-        if (match) openProduct(match);
+        const exact = visibleProducts.find((product) => (
+            product.code.toLowerCase() === needle || product.name.toLowerCase() === needle
+        ));
+        const match = exact || (visibleProducts.length === 1 ? visibleProducts[0] : null);
+        if (match) {
+            openProduct(match);
+            return;
+        }
+        if (visibleProducts.length > 0) return;
+        const result = await Swal.fire({
+            icon: "info",
+            title: "Product not found",
+            text: "No product matches that code or name.",
+            confirmButtonText: "OK",
+            confirmButtonColor: "#6d28d9"
+        });
+        if (!result.isConfirmed) return;
+        setQuery("");
+        setViewCart(false);
     };
 
     const chooseGroup = (group) => {
