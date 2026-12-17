@@ -63,6 +63,7 @@ const formatStockDate = (date) => {
 
 function StockTakeMobile() {
     const searchRef = useRef(null);
+    const listRef = useRef(null);
     const qtyRef = useRef(null);
     const [stockType, setStockType] = useState("Running Stock");
     const [groupSearch, setGroupSearch] = useState("");
@@ -107,6 +108,19 @@ function StockTakeMobile() {
                 || product.code.toLowerCase().includes(needle);
         });
     }, [groupNeedle, query]);
+    const listedProducts = useMemo(() => {
+        const addedOrder = Object.keys(cart).filter((code) => Number(cart[code]) > 0);
+        const added = [];
+        const remaining = [];
+        visibleProducts.forEach((product) => {
+            if (Number(cart[product.code]) > 0) added.push(product);
+            else remaining.push(product);
+        });
+        added.sort((left, right) => (
+            addedOrder.indexOf(right.code) - addedOrder.indexOf(left.code)
+        ));
+        return [...added, ...remaining];
+    }, [cart, visibleProducts]);
 
     const cartProducts = useMemo(
         () => MOBILE_PRODUCTS.filter((product) => Number(cart[product.code]) > 0),
@@ -127,11 +141,11 @@ function StockTakeMobile() {
         0
     );
 
-    const openProduct = (product, increment = false) => {
+    const openProduct = (product) => {
         const current = Number(cart[product.code]);
         const editing = current > 0;
         setDraft(product);
-        setDraftQty(increment && editing ? stepQty(current, 1) : (editing ? current : 1));
+        setDraftQty(editing ? current : 1);
         setDraftNote(editing ? notes[product.code] || "" : "");
     };
 
@@ -184,6 +198,10 @@ function StockTakeMobile() {
             });
         }
         setDraft(null);
+        setQuery("");
+        window.requestAnimationFrame(() => {
+            listRef.current?.scrollIntoView({ block: "start" });
+        });
     };
 
     const removeProduct = async (product) => {
@@ -232,7 +250,7 @@ function StockTakeMobile() {
         if (!viewCart) window.setTimeout(() => searchRef.current?.focus(), 50);
     };
 
-    const placeStock = () => {
+    const placeStock = async () => {
         if (itemCount === 0) {
             Swal.fire({
                 icon: "info",
@@ -243,13 +261,20 @@ function StockTakeMobile() {
             });
             return;
         }
-        Swal.fire({
+        const result = await Swal.fire({
             icon: "success",
             title: "Stock take kept",
             text: "Stock take kept for this session.",
             confirmButtonText: "OK",
             confirmButtonColor: "#6d28d9"
         });
+        if (!result.isConfirmed) return;
+        setCart({});
+        setNotes({});
+        setCartQuery("");
+        setQuery("");
+        setDraft(null);
+        setViewCart(false);
     };
 
     return (
@@ -423,18 +448,19 @@ function StockTakeMobile() {
                 />
             </label>
 
-            <div className="take-phone-list">
-                {visibleProducts.length === 0 && (
+            <div className="take-phone-list" ref={listRef}>
+                {listedProducts.length === 0 && (
                     <p className="take-phone-empty">No products found.</p>
                 )}
-                {visibleProducts.map((product, index) => {
+                {listedProducts.map((product) => {
                     const actual = Number(cart[product.code]);
                     const hasActual = actual > 0;
+                    const productNumber = MOBILE_PRODUCTS.findIndex((item) => item.code === product.code) + 1;
                     return (
                     <div className={`take-phone-card${hasActual ? " has-qty" : ""}`} key={product.code}>
-                        <button type="button" className="take-phone-card-main" onClick={() => openProduct(product, true)}>
+                        <button type="button" className="take-phone-card-main" onClick={() => openProduct(product)}>
                             <span className="take-phone-card-copy">
-                                <strong>{index + 1}. {product.name}</strong>
+                                <strong>{productNumber}. {product.name}</strong>
                                 <span>PrdCode: {product.code}</span>
                                 <span>MRP : {formatMoney(product.mrp)}</span>
                                 <span>SRate : {formatMoney(product.srate)}</span>

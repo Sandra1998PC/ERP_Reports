@@ -230,25 +230,21 @@ function StockTake() {
         ));
 
         if (duplicate) {
-            setLines((current) => current.map((line) => {
-                if (line.id === duplicate.id) {
-                    return { ...line, actual: String(toNumber(line.actual) + 1) };
-                }
-                if (line.id === lineId) {
-                    return {
+            setLines((current) => current.map((line) => (
+                line.id === lineId
+                    ? {
                         ...line,
                         codeSearch: line.code,
                         nameSearch: line.name,
                         showCodeResults: false,
                         showNameResults: false
-                    };
-                }
-                return line;
-            }));
+                    }
+                    : line
+            )));
             Swal.fire({
                 icon: "info",
                 title: "Product already added",
-                text: `${product.name} is already added. Quantity increased by 1.`,
+                text: `${product.name} is already added.`,
                 confirmButtonText: "OK",
                 confirmButtonColor: "#6d28d9"
             });
