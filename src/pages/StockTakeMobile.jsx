@@ -85,12 +85,41 @@ function StockTakeMobile() {
     }, [viewCart, scannerOpen, draft]);
 
     useEffect(() => {
-        if (!draft) return;
+        if (!draft) return undefined;
         const frame = requestAnimationFrame(() => {
             qtyRef.current?.focus();
             qtyRef.current?.select();
         });
         return () => cancelAnimationFrame(frame);
+    }, [draft]);
+
+    useEffect(() => {
+        const root = document.documentElement;
+        const viewport = window.visualViewport;
+        const keyboard = navigator.virtualKeyboard;
+        const placeDialog = () => {
+            const reported = keyboard?.boundingRect?.height ?? 0;
+            const covered = viewport
+                ? Math.max(0, window.innerHeight - viewport.offsetTop - viewport.height)
+                : 0;
+            const height = Math.max(reported, covered);
+            const lift = height > 8 ? height + 24 : 0;
+            root.style.setProperty("--take-keyboard", `${Math.ceil(lift)}px`);
+        };
+        if (keyboard) keyboard.overlaysContent = true;
+        placeDialog();
+        keyboard?.addEventListener("geometrychange", placeDialog);
+        viewport?.addEventListener("resize", placeDialog);
+        viewport?.addEventListener("scroll", placeDialog);
+        const later = [window.setTimeout(placeDialog, 300), window.setTimeout(placeDialog, 700)];
+        return () => {
+            later.forEach((id) => window.clearTimeout(id));
+            keyboard?.removeEventListener("geometrychange", placeDialog);
+            viewport?.removeEventListener("resize", placeDialog);
+            viewport?.removeEventListener("scroll", placeDialog);
+            if (keyboard) keyboard.overlaysContent = false;
+            root.style.removeProperty("--take-keyboard");
+        };
     }, [draft]);
 
     const groupNeedle = groupSearch.trim().toLowerCase();
@@ -548,6 +577,7 @@ function StockTakeMobile() {
                         aria-labelledby="take-phone-dialog-title"
                         onClick={(event) => event.stopPropagation()}
                     >
+                        <div className="take-phone-dialog-body">
                         <h2 id="take-phone-dialog-title">
                             {Number(cart[draft.code]) > 0 ? "Edit quantity" : "Add to cart"}
                         </h2>
@@ -597,6 +627,7 @@ function StockTakeMobile() {
                             >
                                 <Plus size={18} />
                             </button>
+                        </div>
                         </div>
                         <div className="take-phone-dialog-actions">
                             <button type="button" onClick={() => setDraft(null)}>Cancel</button>

@@ -659,19 +659,29 @@ button.take-phone-card.is-counted {
     position: fixed;
     inset: 0;
     z-index: 40;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 18px;
     background: rgba(15, 23, 42, 0.45);
 }
 
 .take-phone-dialog {
-    width: min(420px, 100%);
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: calc(16px + var(--take-keyboard, 0px));
+    display: flex;
+    flex-direction: column;
+    width: auto;
+    max-width: 420px;
+    max-height: calc(100dvh - 32px - var(--take-keyboard, 0px));
+    margin: 0 auto;
     overflow: hidden;
     border-radius: 6px;
     background: #ffffff;
     box-shadow: 0 18px 40px rgba(15, 23, 42, 0.24);
+}
+
+.take-phone-dialog-body {
+    min-height: 0;
+    overflow: auto;
 }
 
 .take-phone-dialog h2 {
@@ -783,6 +793,7 @@ button.take-phone-card.is-counted {
 .take-phone-dialog-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    flex-shrink: 0;
 }
 
 .take-phone-dialog-actions button {
