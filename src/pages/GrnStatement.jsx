@@ -6,6 +6,7 @@ function GrnStatement() {
             fallbackName="GRN Statement"
             subtitle="Goods receipt statement"
             nextPath="/grn-statement/branch"
+            hideSideOnPhone
         />
     );
 }
