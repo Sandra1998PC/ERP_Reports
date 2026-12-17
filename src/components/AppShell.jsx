@@ -19,9 +19,23 @@ import Footer from "./Footer";
 import DatabaseModal from "./DatabaseModal";
 import "../Homepage.css";
 
+const readStoredYear = () => {
+    try {
+        const stored = localStorage.getItem("yearId");
+        if (!stored) return String(new Date().getFullYear());
+        const year = String(JSON.parse(stored));
+        return /^\d{4}$/.test(year) ? year : String(new Date().getFullYear());
+    } catch {
+        return String(new Date().getFullYear());
+    }
+};
+
 export const AppShellContext = createContext({
     databaseCode: "",
-    openDatabase: () => {}
+    year: "",
+    openDatabase: () => {},
+    updateDatabase: () => {},
+    updateYear: () => {}
 });
 
 const reportNav = [
@@ -47,6 +61,7 @@ const isCurrent = (path, pathname) => {
 const AppShell = () => {
     const [showModal, setShowModal] = useState(false);
     const [databaseCode, setDatabaseCode] = useState("");
+    const [year, setYear] = useState(readStoredYear);
     const [collapsed, setCollapsed] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const navigate = useNavigate();
@@ -60,6 +75,12 @@ const AppShell = () => {
             replace: true,
             state: { ...(location.state || {}), dbCode: code }
         });
+    };
+
+    const updateYear = (nextYear) => {
+        const next = String(nextYear).trim();
+        setYear(next);
+        localStorage.setItem("yearId", JSON.stringify(next));
     };
 
     const openItem = (item) => {
@@ -92,7 +113,10 @@ const AppShell = () => {
         <AppShellContext.Provider
             value={{
                 databaseCode,
-                openDatabase: () => setShowModal(true)
+                year,
+                openDatabase: () => setShowModal(true),
+                updateDatabase: handleDatabaseContinue,
+                updateYear
             }}
         >
             <div className={`home-shell ${collapsed ? "is-collapsed" : ""} ${menuOpen ? "menu-open" : ""}`}>

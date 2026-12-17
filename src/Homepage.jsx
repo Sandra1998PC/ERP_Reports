@@ -58,8 +58,8 @@ const reports = [
         tone: "cyan"
     },
     {
-        name: "About & Help",
-        description: "System documentation and portal info.",
+        name: "About",
+        description: "Database code, year and company details.",
         path: "/about",
         tone: "amber"
     }

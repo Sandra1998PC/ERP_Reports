@@ -22,7 +22,7 @@ const iconMap = {
     "Bank Cash": Landmark,
     "GRN Statement": ClipboardList,
     Products: Package,
-    "About & Help": Info
+    About: Info
 };
 
 const sparks = {

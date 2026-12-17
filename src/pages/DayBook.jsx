@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import {
@@ -15,6 +15,7 @@ import {
     ArrowLeft,
     CalendarDays,
     ChartBar,
+    ChevronLeft,
     ChevronRight,
     Search
 } from "lucide-react";
@@ -67,6 +68,8 @@ const formatAmount = (value) => {
         maximumFractionDigits: 2
     }).format(Number(value) || 0);
 };
+
+const BRANCH_PAGE_SIZE = 10;
 
 const formatQty = (value) => {
     return new Intl.NumberFormat("en-IN", {
@@ -221,6 +224,8 @@ function DayBook() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [chartView, setChartView] = useState(null);
+    const [branchPage, setBranchPage] = useState(1);
+    const [groupPage, setGroupPage] = useState(1);
     const loadSeq = useRef(0);
 
     const reportError = (err) => {
@@ -306,6 +311,30 @@ function DayBook() {
     }, [dbCode, fetchDayBook, today]);
 
     const branches = buildBranches(dayBookData);
+    const branchPageCount = Math.max(1, Math.ceil(branches.length / BRANCH_PAGE_SIZE));
+    const currentBranchPage = Math.min(branchPage, branchPageCount);
+    const branchPageStart = (currentBranchPage - 1) * BRANCH_PAGE_SIZE;
+    const pageBranches = branches.slice(branchPageStart, branchPageStart + BRANCH_PAGE_SIZE);
+    const branchPageNumbers = useMemo(() => {
+        const windowSize = 5;
+        const endPage = Math.min(
+            branchPageCount,
+            Math.max(currentBranchPage + 2, windowSize)
+        );
+        const startPage = Math.max(1, endPage - windowSize + 1);
+        return Array.from(
+            { length: endPage - startPage + 1 },
+            (_, index) => startPage + index
+        );
+    }, [branchPageCount, currentBranchPage]);
+
+    useEffect(() => {
+        setBranchPage(1);
+    }, [dayBookData]);
+
+    useEffect(() => {
+        setGroupPage(1);
+    }, [groupRows, groupSearch, selectedBranch]);
 
     const grandTotal = branches.reduce(
         (sum, branch) => sum + branch.AMOUNT,
@@ -325,6 +354,22 @@ function DayBook() {
     const visibleGroups = productGroups.filter((group) =>
         group.PGNAME.toLowerCase().includes(groupQuery)
     );
+    const groupPageCount = Math.max(1, Math.ceil(visibleGroups.length / BRANCH_PAGE_SIZE));
+    const currentGroupPage = Math.min(groupPage, groupPageCount);
+    const groupPageStart = (currentGroupPage - 1) * BRANCH_PAGE_SIZE;
+    const pageGroups = visibleGroups.slice(groupPageStart, groupPageStart + BRANCH_PAGE_SIZE);
+    const groupPageNumbers = useMemo(() => {
+        const windowSize = 5;
+        const endPage = Math.min(
+            groupPageCount,
+            Math.max(currentGroupPage + 2, windowSize)
+        );
+        const startPage = Math.max(1, endPage - windowSize + 1);
+        return Array.from(
+            { length: endPage - startPage + 1 },
+            (_, index) => startPage + index
+        );
+    }, [currentGroupPage, groupPageCount]);
 
     const productQuery = productSearch.trim().toLowerCase();
     const products = selectedGroup ? buildProducts(productRows) : [];
@@ -703,78 +748,158 @@ function DayBook() {
                 )}
 
                 {!loading && !selectedBranch && branches.length > 0 && (
-                    <div className="daybook-list-card">
-                        {branches.map((branch) => (
-                            <button
-                                type="button"
-                                key={branch.COMPID}
-                                className="daybook-branch-row"
-                                onClick={() => openBranch(branch)}
-                            >
-                                <span className="daybook-branch-name">
-                                    {branch.COMPNAME}
-                                </span>
+                    <>
+                        <div className="daybook-list-card">
+                            {pageBranches.map((branch) => (
+                                <button
+                                    type="button"
+                                    key={branch.COMPID}
+                                    className="daybook-branch-row"
+                                    onClick={() => openBranch(branch)}
+                                >
+                                    <span className="daybook-branch-name">
+                                        {branch.COMPNAME}
+                                    </span>
 
-                                <span className="daybook-branch-amount">
-                                    ₹ {formatAmount(branch.AMOUNT)}
-                                </span>
+                                    <span className="daybook-branch-amount">
+                                        ₹ {formatAmount(branch.AMOUNT)}
+                                    </span>
 
-                                <ChevronRight size={18} />
-                            </button>
-                        ))}
-                    </div>
+                                    <ChevronRight size={18} />
+                                </button>
+                            ))}
+                        </div>
+
+                        {branchPageCount > 1 && (
+                            <nav className="daybook-pager" aria-label="Branch pages">
+                                <p>
+                                    {branchPageStart + 1}–{branchPageStart + pageBranches.length} of {branches.length}
+                                </p>
+                                <div className="daybook-pager-controls">
+                                    <button
+                                        type="button"
+                                        onClick={() => setBranchPage(currentBranchPage - 1)}
+                                        disabled={currentBranchPage === 1}
+                                        aria-label="Previous page"
+                                    >
+                                        <ChevronLeft size={16} />
+                                    </button>
+                                    {branchPageNumbers.map((number) => (
+                                        <button
+                                            type="button"
+                                            key={number}
+                                            className={number === currentBranchPage ? "is-current" : ""}
+                                            onClick={() => setBranchPage(number)}
+                                            aria-label={`Page ${number}`}
+                                            aria-current={number === currentBranchPage ? "page" : undefined}
+                                        >
+                                            {number}
+                                        </button>
+                                    ))}
+                                    <button
+                                        type="button"
+                                        onClick={() => setBranchPage(currentBranchPage + 1)}
+                                        disabled={currentBranchPage === branchPageCount}
+                                        aria-label="Next page"
+                                    >
+                                        <ChevronRight size={16} />
+                                    </button>
+                                </div>
+                            </nav>
+                        )}
+                    </>
                 )}
 
                 {!loading && selectedBranch && !selectedGroup && (
-                    <div className="daybook-statement-card">
-                        <div className="daybook-table-wrapper">
-                            <table className="daybook-table daybook-drill-table">
-                                <thead>
-                                    <tr>
-                                        <th>Product Group Name</th>
-                                        <th>Qty</th>
-                                        <th>Amount</th>
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-                                    {visibleGroups.map((group) => (
-                                        <tr
-                                            key={group.PGID ?? group.PGNAME}
-                                            className="daybook-clickable"
-                                            onClick={() => openGroup(group)}
-                                            onKeyDown={(event) => {
-                                                if (event.key === "Enter" || event.key === " ") {
-                                                    event.preventDefault();
-                                                    openGroup(group);
-                                                }
-                                            }}
-                                            tabIndex={0}
-                                            role="button"
-                                            aria-label={`View ${group.PGNAME}`}
-                                        >
-                                            <td>{group.PGNAME}</td>
-                                            <td>{formatQty(group.QTY)}</td>
-                                            <td>
-                                                <span className="daybook-amount-cell">
-                                                    <span>₹ {formatAmount(group.AMOUNT)}</span>
-                                                    <ChevronRight size={16} />
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    ))}
-
-                                    {visibleGroups.length === 0 && (
+                    <>
+                        <div className="daybook-statement-card">
+                            <div className="daybook-table-wrapper">
+                                <table className="daybook-table daybook-drill-table">
+                                    <thead>
                                         <tr>
-                                            <td className="daybook-empty" colSpan={3}>
-                                                No product groups found.
-                                            </td>
+                                            <th>Product Group Name</th>
+                                            <th>Qty</th>
+                                            <th>Amount</th>
                                         </tr>
-                                    )}
-                                </tbody>
-                            </table>
+                                    </thead>
+
+                                    <tbody>
+                                        {pageGroups.map((group) => (
+                                            <tr
+                                                key={group.PGID ?? group.PGNAME}
+                                                className="daybook-clickable"
+                                                onClick={() => openGroup(group)}
+                                                onKeyDown={(event) => {
+                                                    if (event.key === "Enter" || event.key === " ") {
+                                                        event.preventDefault();
+                                                        openGroup(group);
+                                                    }
+                                                }}
+                                                tabIndex={0}
+                                                role="button"
+                                                aria-label={`View ${group.PGNAME}`}
+                                            >
+                                                <td>{group.PGNAME}</td>
+                                                <td>{formatQty(group.QTY)}</td>
+                                                <td>
+                                                    <span className="daybook-amount-cell">
+                                                        <span>₹ {formatAmount(group.AMOUNT)}</span>
+                                                        <ChevronRight size={16} />
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        ))}
+
+                                        {visibleGroups.length === 0 && (
+                                            <tr>
+                                                <td className="daybook-empty" colSpan={3}>
+                                                    No product groups found.
+                                                </td>
+                                            </tr>
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
-                    </div>
+
+                        {groupPageCount > 1 && (
+                            <nav className="daybook-pager" aria-label="Product group pages">
+                                <p>
+                                    {groupPageStart + 1}–{groupPageStart + pageGroups.length} of {visibleGroups.length}
+                                </p>
+                                <div className="daybook-pager-controls">
+                                    <button
+                                        type="button"
+                                        onClick={() => setGroupPage(currentGroupPage - 1)}
+                                        disabled={currentGroupPage === 1}
+                                        aria-label="Previous page"
+                                    >
+                                        <ChevronLeft size={16} />
+                                    </button>
+                                    {groupPageNumbers.map((number) => (
+                                        <button
+                                            type="button"
+                                            key={number}
+                                            className={number === currentGroupPage ? "is-current" : ""}
+                                            onClick={() => setGroupPage(number)}
+                                            aria-label={`Page ${number}`}
+                                            aria-current={number === currentGroupPage ? "page" : undefined}
+                                        >
+                                            {number}
+                                        </button>
+                                    ))}
+                                    <button
+                                        type="button"
+                                        onClick={() => setGroupPage(currentGroupPage + 1)}
+                                        disabled={currentGroupPage === groupPageCount}
+                                        aria-label="Next page"
+                                    >
+                                        <ChevronRight size={16} />
+                                    </button>
+                                </div>
+                            </nav>
+                        )}
+                    </>
                 )}
 
                 {!loading && selectedGroup && (

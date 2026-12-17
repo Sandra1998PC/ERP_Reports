@@ -274,6 +274,62 @@
     flex-shrink: 0;
 }
 
+.daybook-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 14px;
+    padding: 10px 12px;
+    border: 1px solid var(--tone-line);
+    border-radius: 16px;
+    background: var(--tone-soft);
+}
+
+.daybook-pager p {
+    margin: 0;
+    color: var(--tone-ink);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.daybook-pager-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.daybook-pager button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
+    border: 1px solid var(--tone-border);
+    border-radius: 10px;
+    background: #ffffff;
+    color: var(--tone-ink);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.daybook-pager button.is-current {
+    border-color: transparent;
+    background: linear-gradient(180deg, var(--tone) 0%, var(--tone-mid) 100%);
+    color: #ffffff;
+}
+
+.daybook-pager button:not(:disabled) {
+    cursor: pointer;
+}
+
+.daybook-pager button:disabled {
+    opacity: 0.4;
+}
+
 .daybook-table-wrapper {
     width: 100%;
     overflow-x: auto;
@@ -574,6 +630,21 @@
     .daybook-branch-name,
     .daybook-branch-amount {
         font-size: 13px;
+    }
+
+    .daybook-pager {
+        padding: 8px 10px;
+    }
+
+    .daybook-pager p {
+        font-size: 12px;
+    }
+
+    .daybook-pager button {
+        min-width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        font-size: 12px;
     }
 
     .daybook-table th,

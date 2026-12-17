@@ -16,6 +16,7 @@ import GrnStatementReport from './pages/GrnStatementReport'
 import Products from './pages/Products'
 import BranchReport from './pages/BranchReport'
 import HomePage from './Homepage'
+import About from './pages/About'
 import NotFound from './pages/NotFound'
 import AppShell from './components/AppShell'
 
@@ -39,6 +40,7 @@ function App() {
         <Route path="/grn-statement/branch" element={<GrnStatementReport />} />
         <Route path="/products" element={<Products />} />
         <Route path="/products/branch" element={<BranchReport fallbackName="Products" />} />
+        <Route path="/about" element={<About />} />
         <Route path="/*" element={<NotFound />} />
       </Route>
     </Routes>
