@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useContext } from 'react'
 import './App.css'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import ShopStatus from './pages/ShopStatus'
 import CashClosing from './pages/CashClosing'
 import DayBook from './pages/DayBook'
@@ -18,7 +18,15 @@ import BranchReport from './pages/BranchReport'
 import HomePage from './Homepage'
 import About from './pages/About'
 import NotFound from './pages/NotFound'
-import AppShell from './components/AppShell'
+import { DailyStatement, SalesOrders, SalesReports } from './pages/OpticalReports'
+import AppShell, { AppShellContext } from './components/AppShell'
+
+function OpticalOnly({ children }) {
+  const { isOpticals, shopTypeReady } = useContext(AppShellContext);
+  if (!shopTypeReady) return null;
+  if (!isOpticals) return <Navigate to="/" replace />;
+  return children;
+}
 
 function App() {
 
@@ -40,6 +48,12 @@ function App() {
         <Route path="/grn-statement/branch" element={<GrnStatementReport />} />
         <Route path="/products" element={<Products />} />
         <Route path="/products/branch" element={<BranchReport fallbackName="Products" />} />
+        <Route path="/sales-orders" element={<OpticalOnly><SalesOrders /></OpticalOnly>} />
+        <Route path="/sales-orders/branch" element={<OpticalOnly><BranchReport fallbackName="Sales orders" /></OpticalOnly>} />
+        <Route path="/sales-reports" element={<OpticalOnly><SalesReports /></OpticalOnly>} />
+        <Route path="/sales-reports/branch" element={<OpticalOnly><BranchReport fallbackName="Sales reports" /></OpticalOnly>} />
+        <Route path="/daily-statement" element={<OpticalOnly><DailyStatement /></OpticalOnly>} />
+        <Route path="/daily-statement/branch" element={<OpticalOnly><BranchReport fallbackName="Daily statement" /></OpticalOnly>} />
         <Route path="/about" element={<About />} />
         <Route path="/*" element={<NotFound />} />
       </Route>

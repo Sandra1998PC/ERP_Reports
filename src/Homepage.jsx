@@ -4,6 +4,7 @@ import { Container, Row, Col } from "react-bootstrap";
 import WelcomeSection from "./components/WelcomeSection";
 import ReportCard from "./components/ReportCard";
 import { AppShellContext } from "./components/AppShell";
+import { opticalReports } from "./opticalReports";
 import "./Homepage.css";
 
 const reports = [
@@ -75,8 +76,12 @@ const transactions = [
 ];
 
 const HomePage = () => {
-    const { databaseCode, openDatabase } = useContext(AppShellContext);
+    const { databaseCode, openDatabase, isOpticals } = useContext(AppShellContext);
     const navigate = useNavigate();
+    const aboutReport = reports[reports.length - 1];
+    const visibleReports = isOpticals
+        ? [...reports.slice(0, -1), ...opticalReports, aboutReport]
+        : reports;
 
     const openReport = (item) => {
         navigate(item.path, {
@@ -110,13 +115,13 @@ const HomePage = () => {
                                     )}
 
                                     <span className="modules-pill">
-                                        {reports.length} Reports
+                                        {visibleReports.length} Reports
                                     </span>
                                 </div>
                             </div>
 
                             <Row className="g-4 report-grid">
-                                {reports.map((report) => (
+                                {visibleReports.map((report) => (
                                     <Col key={report.name} xs={4} sm={6} xl={3}>
                                         <ReportCard
                                             report={report}

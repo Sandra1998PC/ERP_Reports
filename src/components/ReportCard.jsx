@@ -10,7 +10,10 @@ import {
     ClipboardList,
     Package,
     Info,
-    ArrowUpRight
+    ArrowUpRight,
+    ShoppingCart,
+    ChartColumn,
+    CalendarDays
 } from "lucide-react";
 
 const iconMap = {
@@ -22,7 +25,10 @@ const iconMap = {
     "Bank Cash": Landmark,
     "GRN Statement": ClipboardList,
     Products: Package,
-    About: Info
+    About: Info,
+    "Sales orders": ShoppingCart,
+    "Sales reports": ChartColumn,
+    "Daily statement": CalendarDays
 };
 
 const sparks = {

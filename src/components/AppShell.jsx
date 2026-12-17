@@ -17,6 +17,8 @@ import {
 import AppNavbar from "./Navbar";
 import Footer from "./Footer";
 import DatabaseModal from "./DatabaseModal";
+import { getShopTypeAPI } from "../services/allAPIs";
+import { isOpticalClient, opticalReports } from "../opticalReports";
 import "../Homepage.css";
 
 const readStoredYear = () => {
@@ -30,9 +32,21 @@ const readStoredYear = () => {
     }
 };
 
+const readRows = (response) => {
+    const result = response?.data ?? response;
+    if (Array.isArray(result)) return result;
+    if (Array.isArray(result?.value)) return result.value;
+    if (Array.isArray(result?.data)) return result.data;
+    if (Array.isArray(result?.Data)) return result.Data;
+    return [];
+};
+
 export const AppShellContext = createContext({
     databaseCode: "",
     year: "",
+    shopTypes: [],
+    isOpticals: false,
+    shopTypeReady: false,
     openDatabase: () => {},
     updateDatabase: () => {},
     updateYear: () => {}
@@ -62,6 +76,9 @@ const AppShell = () => {
     const [showModal, setShowModal] = useState(false);
     const [databaseCode, setDatabaseCode] = useState("");
     const [year, setYear] = useState(readStoredYear);
+    const [shopTypes, setShopTypes] = useState([]);
+    const [shopTypeReady, setShopTypeReady] = useState(false);
+    const isOpticals = isOpticalClient(shopTypes);
     const [collapsed, setCollapsed] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const navigate = useNavigate();
@@ -109,11 +126,44 @@ const AppShell = () => {
         }
     }, []);
 
+    useEffect(() => {
+        if (!databaseCode) {
+            setShopTypes([]);
+            setShopTypeReady(false);
+            return undefined;
+        }
+
+        let active = true;
+        setShopTypeReady(false);
+
+        const loadShopTypes = async () => {
+            try {
+                const response = await getShopTypeAPI(databaseCode, {
+                    Criteria: "CLIENTTYPE"
+                });
+                if (active) setShopTypes(readRows(response));
+            } catch (err) {
+                console.error("Shop type API Error:", err);
+                if (active) setShopTypes([]);
+            } finally {
+                if (active) setShopTypeReady(true);
+            }
+        };
+
+        loadShopTypes();
+        return () => {
+            active = false;
+        };
+    }, [databaseCode]);
+
     return (
         <AppShellContext.Provider
             value={{
                 databaseCode,
                 year,
+                shopTypes,
+                isOpticals,
+                shopTypeReady,
                 openDatabase: () => setShowModal(true),
                 updateDatabase: handleDatabaseContinue,
                 updateYear
@@ -142,7 +192,7 @@ const AppShell = () => {
                         </button>
 
                         <p className="sidebar-label">Reports</p>
-                        {reportNav.map((item) => {
+                        {(isOpticals ? [...reportNav, ...opticalReports] : reportNav).map((item) => {
                             const Icon = item.icon;
                             return (
                                 <button

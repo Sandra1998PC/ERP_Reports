@@ -9,6 +9,9 @@ const toneForPath = (pathname) => {
     if (pathname.startsWith("/bank-cash")) return "tone-sky";
     if (pathname.startsWith("/grn-statement")) return "tone-pink";
     if (pathname.startsWith("/products")) return "tone-cyan";
+    if (pathname.startsWith("/sales-orders")) return "tone-violet";
+    if (pathname.startsWith("/sales-reports")) return "tone-blue";
+    if (pathname.startsWith("/daily-statement")) return "tone-green";
     return "tone-violet";
 };
 
