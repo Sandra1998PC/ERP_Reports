@@ -1,0 +1,307 @@
+.stocks-page.sales-page {
+    background: linear-gradient(180deg, #ede9fe 0%, #f5f3ff 280px, #faf5ff 100%);
+}
+
+.stocks-page .sales-heading h1,
+.stocks-page .sales-summary h5 {
+    color: #4c1d95;
+}
+
+.stocks-page .sales-heading p:last-child,
+.stocks-page .sales-summary p {
+    color: #7c3aed;
+}
+
+.stocks-page .sales-tools {
+    flex-wrap: wrap;
+}
+
+.stocks-page .sales-search {
+    flex: 1 1 240px;
+    border-color: #ddd6fe;
+    background: #f5f3ff;
+    box-shadow: 0 1px 3px rgba(109, 40, 217, 0.08);
+}
+
+.stocks-page .sales-search input {
+    color: #4c1d95;
+}
+
+.stocks-group-search {
+    position: relative;
+    z-index: 6;
+}
+
+.stocks-group-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 7;
+    max-height: 240px;
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    list-style: none;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+}
+
+.stocks-group-menu li + li {
+    border-top: 1px solid #eef0f4;
+}
+
+.stocks-group-menu button {
+    display: block;
+    width: 100%;
+    padding: 10px 14px;
+    border: none;
+    background: #ffffff;
+    color: #1f2937;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.stocks-group-menu button:hover,
+.stocks-group-menu button:focus-visible {
+    background: #f5f3ff;
+    color: #4c1d95;
+}
+
+.stocks-group-empty {
+    padding: 10px 14px;
+    color: #6b7280;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.stocks-year {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 50px;
+    padding: 0 14px;
+    border: 1px solid #ddd6fe;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #f3e8ff 0%, #ede9fe 100%);
+    color: #5b21b6;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.stocks-page .sales-summary {
+    border-color: #ddd6fe;
+    background: linear-gradient(90deg, #e9d5ff 0%, #f3e8ff 55%, #ddd6fe 100%);
+    box-shadow: 0 8px 18px rgba(109, 40, 217, 0.1);
+}
+
+.stocks-page .sales-summary-total span,
+.stocks-page .sales-summary-total strong {
+    color: #5b21b6;
+}
+
+.stocks-page .sales-list {
+    border-color: #e9d5ff;
+    background: linear-gradient(180deg, #faf5ff 0%, #ffffff 100%);
+    box-shadow: 0 8px 20px rgba(109, 40, 217, 0.08);
+}
+
+.stocks-page .sales-bill {
+    border-bottom-color: #ede9fe;
+}
+
+.stocks-page .sales-bill:nth-child(even) {
+    background: #f5f3ff;
+}
+
+.stocks-page .sales-bill span {
+    color: #7c3aed;
+}
+
+.stocks-page .sales-bill-side strong.is-short {
+    color: #e11d48;
+}
+
+.stocks-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 14px;
+    padding: 10px 12px;
+    border: 1px solid #e9d5ff;
+    border-radius: 16px;
+    background: #faf5ff;
+}
+
+.stocks-pager p {
+    margin: 0;
+    color: #6d28d9;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.stocks-pager-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.stocks-pager button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
+    border: 1px solid #ddd6fe;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #5b21b6;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.stocks-pager button.is-current {
+    border-color: transparent;
+    background: linear-gradient(180deg, #7c3aed 0%, #6d28d9 100%);
+    color: #ffffff;
+}
+
+.stocks-pager button:not(:disabled) {
+    cursor: pointer;
+}
+
+.stocks-pager button:disabled {
+    opacity: 0.4;
+}
+
+.stocks-print-no { width: 7%; }
+.stocks-print-code { width: 16%; }
+.stocks-print-product { width: 34%; }
+.stocks-print-group { width: 18%; }
+.stocks-print-stock { width: 12%; }
+.stocks-print-mrp { width: 13%; }
+
+.stocks-page .sales-print-sheet th,
+.stocks-page .sales-print-sheet td {
+    vertical-align: top;
+}
+
+.stocks-page .sales-print-sheet td:nth-child(2),
+.stocks-page .sales-print-sheet td:nth-child(3),
+.stocks-page .sales-print-sheet td:nth-child(4) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.stocks-page .sales-print-sheet th:nth-child(5),
+.stocks-page .sales-print-sheet td:nth-child(5),
+.stocks-page .sales-print-sheet th:nth-child(6),
+.stocks-page .sales-print-sheet td:nth-child(6) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+    .stocks-page.sales-page {
+        background: linear-gradient(180deg, #f3e8ff 0%, #faf5ff 220px, #f5f3ff 100%);
+    }
+
+    .stocks-page .sales-tools {
+        flex-wrap: wrap;
+    }
+
+    .stocks-page .sales-search {
+        flex: 1 1 0;
+        min-width: 0;
+        order: 1;
+        border: 1px solid #ddd6fe;
+        background: #faf5ff;
+        box-shadow: none;
+    }
+
+    .stocks-page .stocks-year {
+        order: 2;
+    }
+
+    .stocks-page .sales-print-button {
+        order: 3;
+    }
+
+    .stocks-page .stocks-group-search {
+        flex: 1 1 100%;
+        order: 4;
+    }
+
+    .stocks-year {
+        height: 44px;
+        padding: 0 10px;
+        border-radius: 12px;
+        font-size: 12px;
+    }
+
+    .stocks-page .sales-summary {
+        margin: 14px 12px 10px;
+        padding: 10px 14px;
+        border: 1px solid #e9d5ff;
+        border-radius: 14px;
+        background: linear-gradient(90deg, #e9d5ff 0%, #f3e8ff 58%, #ddd6fe 100%);
+        box-shadow: 0 6px 16px rgba(109, 40, 217, 0.1);
+    }
+
+    .stocks-page .sales-summary h5,
+    .stocks-page .sales-summary-total span,
+    .stocks-page .sales-summary-total strong {
+        color: #5b21b6;
+    }
+
+    .stocks-page .sales-list {
+        margin: 0 12px 16px;
+        padding: 2px 12px;
+        border: 1px solid #e9d5ff;
+        border-radius: 16px;
+        background: linear-gradient(180deg, #faf5ff 0%, #ffffff 100%);
+        box-shadow: 0 8px 18px rgba(109, 40, 217, 0.08);
+    }
+
+    .stocks-page .sales-bill,
+    .stocks-page .sales-bill:nth-child(even) {
+        padding: 12px 2px;
+        border-bottom: 1px solid #e9d5ff;
+        background: transparent;
+    }
+
+    .stocks-page .sales-bill span {
+        color: #7c3aed;
+    }
+
+    .stocks-page .sales-bill-side strong.is-short {
+        color: #e11d48;
+    }
+
+    .stocks-pager {
+        margin: 10px 12px 16px;
+        padding: 8px 10px;
+    }
+
+    .stocks-pager p {
+        font-size: 12px;
+    }
+
+    .stocks-pager button {
+        min-width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        font-size: 12px;
+    }
+}

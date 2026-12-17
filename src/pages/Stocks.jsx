@@ -6,6 +6,7 @@ function Stocks() {
             fallbackName="Stocks"
             subtitle="Stock report"
             nextPath="/stocks/branch"
+            hideSideOnPhone
         />
     );
 }

@@ -27,7 +27,7 @@ export const getSalesStatementReportDataAPI = async (dbCode,reqBody) => {
 
 // Stock report data
 export const getStockReportDataAPI = async (dbCode,reqBody) => {
-    return await commonAPI("POST",`https://reports.pensoft.in/api/General/Post?Con=${dbCode}&Procedure=MUSSTOCK_SP_Da`,reqBody)
+    return await commonAPI("POST",`https://reports.pensoft.in/api/General/Post?Con=${dbCode}&Procedure=MUSSTOCK_SP_Date`,reqBody,{},{},30000)
 };
 
 // Bank cash report data

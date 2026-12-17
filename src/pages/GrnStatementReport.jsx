@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Alert, Card, Col, Container, Form, Row, Spinner } from "react-bootstrap";
-import { ArrowLeft, CalendarDays, CornerDownRight, FileText, Search } from "lucide-react";
+import { ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, CornerDownRight, FileText, Search } from "lucide-react";
 import ShopShareSheet from "../components/ShopShareSheet";
 import ReportDatePicker from "../components/ReportDatePicker";
 import { getGRNStatementReportDataAPI } from "../services/allAPIs";
@@ -55,6 +55,8 @@ Amount ${formatShareAmount(row?.AMOUNT)}
 Thank You.`;
 };
 
+const PAGE_SIZE = 7;
+
 const extractRows = (response) => {
     const result = response?.data ?? response;
     if (Array.isArray(result)) return result;
@@ -77,6 +79,7 @@ function GrnStatementReport() {
     const [toDate, setToDate] = useState(getToday);
     const [rows, setRows] = useState([]);
     const [search, setSearch] = useState("");
+    const [page, setPage] = useState(1);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [shareTarget, setShareTarget] = useState(null);
@@ -146,6 +149,21 @@ function GrnStatementReport() {
                 .includes(query)
         );
     }, [rows, search]);
+
+    const pageCount = Math.max(1, Math.ceil(visibleRows.length / PAGE_SIZE));
+    const currentPage = Math.min(page, pageCount);
+    const pageStart = (currentPage - 1) * PAGE_SIZE;
+    const pageRows = visibleRows.slice(pageStart, pageStart + PAGE_SIZE);
+    const pageNumbers = useMemo(() => {
+        const windowSize = 5;
+        const endPage = Math.min(pageCount, Math.max(currentPage + 2, windowSize));
+        const startPage = Math.max(1, endPage - windowSize + 1);
+        return Array.from({ length: endPage - startPage + 1 }, (_, index) => startPage + index);
+    }, [currentPage, pageCount]);
+
+    useEffect(() => {
+        setPage(1);
+    }, [search, rows]);
 
     const total = rows.reduce((sum, row) => sum + (Number(row.AMOUNT) || 0), 0);
     const listedTotal = visibleRows.reduce((sum, row) => sum + (Number(row.AMOUNT) || 0), 0);
@@ -337,10 +355,10 @@ function GrnStatementReport() {
 
                 {!loading && visibleRows.length > 0 && (
                     <div className="sales-list">
-                        {visibleRows.map((row, index) => (
+                        {pageRows.map((row, index) => (
                             <article
                                 className="sales-bill"
-                                key={`${row.GRNBILLNO ?? "bill"}-${index}`}
+                                key={`${row.GRNBILLNO ?? "bill"}-${pageStart + index}`}
                             >
                                 <div>
                                     <strong>{row.GRNBILLNO || "—"}</strong>
@@ -367,6 +385,44 @@ function GrnStatementReport() {
                             </article>
                         ))}
                     </div>
+                )}
+
+                {!loading && pageCount > 1 && (
+                    <nav className="grn-pager" aria-label="GRN pages">
+                        <p>
+                            {pageStart + 1}–{pageStart + pageRows.length} of {visibleRows.length}
+                        </p>
+                        <div className="grn-pager-controls">
+                            <button
+                                type="button"
+                                onClick={() => setPage(currentPage - 1)}
+                                disabled={currentPage === 1}
+                                aria-label="Previous page"
+                            >
+                                <ChevronLeft size={16} />
+                            </button>
+                            {pageNumbers.map((number) => (
+                                <button
+                                    type="button"
+                                    key={number}
+                                    className={number === currentPage ? "is-current" : ""}
+                                    onClick={() => setPage(number)}
+                                    aria-label={`Page ${number}`}
+                                    aria-current={number === currentPage ? "page" : undefined}
+                                >
+                                    {number}
+                                </button>
+                            ))}
+                            <button
+                                type="button"
+                                onClick={() => setPage(currentPage + 1)}
+                                disabled={currentPage === pageCount}
+                                aria-label="Next page"
+                            >
+                                <ChevronRight size={16} />
+                            </button>
+                        </div>
+                    </nav>
                 )}
             </Container>
 

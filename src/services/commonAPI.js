@@ -6,7 +6,8 @@ const commonAPI = async (
     url,
     reqBody = {},
     reqHeader = {},
-    reqParams = {}
+    reqParams = {},
+    timeout
 ) => {
 
     const reqConfig = {
@@ -14,7 +15,8 @@ const commonAPI = async (
         url,
         data: reqBody,
         headers: reqHeader,
-        params: reqParams
+        params: reqParams,
+        ...(timeout ? { timeout } : {})
     };
 
     try {
