@@ -115,7 +115,7 @@ const HomePage = () => {
                                     )}
 
                                     <span className="modules-pill">
-                                        {visibleReports.length} Reports
+                                        {visibleReports.filter((item) => item.path !== "/about").length} Reports
                                     </span>
                                 </div>
                             </div>

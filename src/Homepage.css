@@ -781,6 +781,28 @@ body:has(.modal.show) .home-shell {
 }
 
 @media (max-width: 768px) {
+    .home-shell,
+    .home-sidebar {
+        height: 100vh;
+        height: 100dvh;
+        height: 100svh;
+        min-height: 0;
+        max-height: 100svh;
+    }
+
+    .home-main:has(.take-phone) {
+        overflow: hidden;
+    }
+
+    .home-main:has(.take-phone) > .take-phone {
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    .home-main:has(.take-phone) > .app-footer {
+        display: none;
+    }
+
     .welcome-section {
         padding: 26px 22px;
     }

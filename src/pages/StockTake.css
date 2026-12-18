@@ -11,9 +11,38 @@
 
 .take-heading {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 14px;
     margin-bottom: 22px;
+}
+
+.take-heading > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.take-update {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    align-self: flex-start;
+    gap: 8px;
+    width: auto;
+    height: 42px;
+    margin-left: auto;
+    padding: 0 16px;
+    border: none;
+    border-radius: 12px;
+    background: var(--tone);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.take-update:hover {
+    background: var(--tone-mid);
 }
 
 .take-back {
@@ -149,7 +178,8 @@
     display: block;
 }
 
-.take-note {
+.take-note,
+.take-fields .take-actions {
     grid-column: span 2;
 }
 
@@ -173,6 +203,14 @@
 .take-date .react-datepicker__input-container {
     display: block;
     width: 100%;
+}
+
+.take-date .form-control:disabled,
+.take-field input:disabled {
+    color: #64748b;
+    background: #f1f5f9;
+    cursor: not-allowed;
+    opacity: 1;
 }
 
 .take-field > button,
@@ -247,6 +285,27 @@
     border-color: var(--tone-border);
     background-color: #ffffff;
     box-shadow: 0 0 0 3px var(--tone-ring);
+}
+
+.take-loading {
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    color: var(--tone-mid);
+}
+
+.take-loading .spinner-border {
+    color: var(--tone-mid);
+}
+
+.take-loading p {
+    margin: 0;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 600;
 }
 
 .take-sheet-scroll {
@@ -425,12 +484,10 @@
 .take-actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: flex-end;
+    align-self: end;
     gap: 10px;
-    margin-top: 4px;
-    padding: 12px;
-    border-radius: 16px;
-    background: linear-gradient(90deg, var(--tone-soft) 0%, var(--tone-soft) 100%);
-    border: 1px solid var(--tone-line);
 }
 
 .take-reset {
@@ -467,7 +524,8 @@
         grid-template-columns: 1fr 1fr;
     }
 
-    .take-note {
+    .take-note,
+    .take-fields .take-actions {
         grid-column: span 1;
     }
 }
@@ -481,13 +539,12 @@
         font-size: 24px;
     }
 
-    .take-fields,
-    .take-actions {
+    .take-fields {
         grid-template-columns: 1fr;
-        display: grid;
     }
 
-    .take-note {
+    .take-note,
+    .take-fields .take-actions {
         grid-column: 1 / -1;
     }
 

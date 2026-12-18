@@ -43,3 +43,7 @@ export const getGRNStatementReportDataAPI = async (dbCode,reqBody) => {
 export const getShopTypeAPI = async (dbCode,reqBody) => {
     return await commonAPI("POST",`https://reports.pensoft.in/api/General/Post?Con=${dbCode}&Procedure=Proc_API_Report`,reqBody)
 };
+
+export const getProductListAPI = async (dbCode,reqBody) => {
+    return await commonAPI("POST",`https://reports.pensoft.in/api/General/Post?Con=${dbCode}&Procedure=MUSSTOCK_SP_Date`,reqBody, {}, {}, 60000)
+};

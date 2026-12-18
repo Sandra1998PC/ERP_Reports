@@ -40,6 +40,7 @@ function App() {
         <Route path="/stocks" element={<Stocks />} />
         <Route path="/stocks/branch" element={<StocksReport />} />
         <Route path="/stock-take" element={<StockTake />} />
+        <Route path="/stock-take/branch" element={<Navigate to="/stock-take" replace />} />
         <Route path="/sales-statement" element={<SalesStatement />} />
         <Route path="/sales-statement/branch" element={<SalesStatementReport />} />
         <Route path="/bank-cash" element={<BankCash />} />

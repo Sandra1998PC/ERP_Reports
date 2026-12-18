@@ -286,7 +286,8 @@ const ReportDatePicker = forwardRef(function ReportDatePicker({
     onConfirm,
     minDate,
     maxDate,
-    placeholderText
+    placeholderText,
+    disabled = false
 }, ref) {
     const pickerRef = useRef(null);
     const draftRef = useRef(selected ?? null);
@@ -440,6 +441,7 @@ const ReportDatePicker = forwardRef(function ReportDatePicker({
                 maxDate={maxDate}
                 dateFormat="dd/MMM/yyyy"
                 placeholderText={placeholderText}
+                disabled={disabled}
                 className="form-control"
                 calendarContainer={DateDialog}
                 formatWeekDay={(name) => name.charAt(0)}

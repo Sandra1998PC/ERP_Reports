@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Container } from "react-bootstrap";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { AppShellContext } from "../components/AppShell";
+import { Container, Spinner } from "react-bootstrap";
 import {
     ArrowLeft,
     CalendarDays,
     Copy,
     Plus,
     RefreshCw,
+    SquarePen,
     RotateCcw,
     Save,
     Search,
@@ -15,7 +17,9 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 import "sweetalert2/dist/sweetalert2.min.css";
+import BranchModal from "../components/BranchModal";
 import ReportDatePicker from "../components/ReportDatePicker";
+import { getProductListAPI } from "../services/allAPIs";
 import StockTakeMobile from "./StockTakeMobile";
 import "./StockTake.css";
 
@@ -47,45 +51,40 @@ const toIsoDate = (date) => {
     return `${date.getFullYear()}-${month}-${day}`;
 };
 
-// Demonstration catalogue only. Remove when product search is connected to the API.
-const DEMO_PRODUCTS = [
-    { code: "PRD-1001", name: "Choco Fudge Cake", unit: "NOS", closing: "12", group: "Cakes" },
-    { code: "PRD-1002", name: "Vanilla Muffin", unit: "NOS", closing: "30", group: "Bakery" },
-    { code: "PRD-1003", name: "Butter Croissant", unit: "NOS", closing: "18", group: "Bakery" },
-    { code: "PRD-1004", name: "Red Velvet Slice", unit: "NOS", closing: "8", group: "Cakes" },
-    { code: "PRD-1005", name: "Chicken Puff", unit: "NOS", closing: "22", group: "Snacks" },
-    { code: "PRD-1006", name: "Black Forest Cake", unit: "KG", closing: "4", group: "Cakes" },
-    { code: "PRD-1008", name: "Chocolate Brownie", unit: "NOS", closing: "6", group: "Cakes" },
-    { code: "PRD-1009", name: "Blueberry Muffin", unit: "NOS", closing: "9", group: "Bakery" },
-    { code: "PRD-1010", name: "Garlic Bread", unit: "NOS", closing: "14", group: "Bakery" },
-    { code: "PRD-1011", name: "Pineapple Pastry", unit: "NOS", closing: "3", group: "Cakes" },
-    { code: "PRD-1012", name: "Veg Puff", unit: "NOS", closing: "25", group: "Snacks" },
-    { code: "PRD-1013", name: "Samosa", unit: "NOS", closing: "40", group: "Snacks" },
-    { code: "PRD-1014", name: "Donut", unit: "NOS", closing: "11", group: "Bakery" },
-    { code: "PRD-1015", name: "Strawberry Cake", unit: "KG", closing: "2", group: "Cakes" },
-    { code: "PRD-1016", name: "Cheese Sandwich", unit: "NOS", closing: "7", group: "Snacks" },
-    { code: "PRD-1017", name: "Almond Cookie", unit: "NOS", closing: "50", group: "Bakery" },
-    { code: "PRD-1018", name: "Fruit Cake", unit: "NOS", closing: "5", group: "Cakes" },
-    { code: "PRD-1019", name: "Masala Peanuts", unit: "NOS", closing: "36", group: "Snacks" },
-    { code: "PRD-1020", name: "Cream Roll", unit: "NOS", closing: "15", group: "Bakery" },
-    { code: "PRD-1021", name: "Truffle Cake", unit: "NOS", closing: "1", group: "Cakes" },
-    { code: "PRD-1022", name: "Banana Chips", unit: "NOS", closing: "28", group: "Snacks" },
-    { code: "PRD-1023", name: "Mango Drink", unit: "LTR", closing: "20", group: "Beverages" },
-    { code: "PRD-1024", name: "Fresh Milk", unit: "LTR", closing: "24", group: "Dairy" },
-    { code: "PRD-1025", name: "Vanilla Scoop", unit: "NOS", closing: "13", group: "Ice Cream" },
-    { code: "PRD-1026", name: "White Bread", unit: "NOS", closing: "17", group: "Breads" },
-    { code: "PRD-1027", name: "Butter Cookies", unit: "NOS", closing: "32", group: "Cookies" },
-    { code: "PRD-1028", name: "Milk Chocolate", unit: "NOS", closing: "19", group: "Chocolates" },
-    { code: "PRD-1029", name: "Gulab Jamun", unit: "NOS", closing: "45", group: "Sweets" },
-    { code: "PRD-1030", name: "Namkeen Mixture", unit: "NOS", closing: "27", group: "Savouries" },
-    { code: "PRD-1031", name: "Orange Juice", unit: "LTR", closing: "10", group: "Juices" },
-    { code: "PRD-1032", name: "Frozen Paratha", unit: "NOS", closing: "21", group: "Frozen" },
-    { code: "PRD-1033", name: "Cashew Nuts", unit: "KG", closing: "8", group: "Dry Fruits" },
-    { code: "PRD-1034", name: "Garam Masala", unit: "KG", closing: "6", group: "Spices" },
-    { code: "PRD-1035", name: "Basmati Rice", unit: "KG", closing: "35", group: "Rice" },
-    { code: "PRD-1036", name: "Sunflower Oil", unit: "LTR", closing: "12", group: "Oils" },
-    { code: "PRD-1037", name: "Assam Tea", unit: "NOS", closing: "16", group: "Tea" }
-];
+const SEARCH_LIMIT = 30;
+
+const getFinancialYearId = (date = new Date()) => {
+    const year = date.getFullYear();
+    return String(date.getMonth() >= 3 ? year : year - 1);
+};
+
+const readRows = (response) => {
+    const result = response?.data ?? response;
+    if (Array.isArray(result)) return result;
+    if (Array.isArray(result?.value)) return result.value;
+    if (Array.isArray(result?.data)) return result.data;
+    if (Array.isArray(result?.Data)) return result.Data;
+    return [];
+};
+
+const mapProduct = (row) => ({
+    id: row.PRDID,
+    code: String(row.PRDCODE ?? "").trim(),
+    name: String(row.PRDNAME ?? "").trim(),
+    barcode: String(row.BARCODE ?? "").trim(),
+    group: String(row.GROUP ?? "").trim(),
+    closing: row.STOCK == null ? "" : String(row.STOCK),
+    mrp: Number(row.MRP) || 0,
+    srate: Number(row.SRATE) || 0
+});
+
+const matchesField = (product, field, needle) => {
+    if (field === "code") {
+        return product.code.toLowerCase().includes(needle)
+            || product.barcode.toLowerCase().includes(needle);
+    }
+    return product.name.toLowerCase().includes(needle);
+};
 
 const blankLine = (id) => ({
     id,
@@ -112,9 +111,30 @@ const formatQty = (value) => {
     });
 };
 
+const BRANCH_STORAGE_KEY = "stockTakeBranch";
+
+const readStoredBranch = () => {
+    try {
+        const stored = JSON.parse(localStorage.getItem(BRANCH_STORAGE_KEY) || "null");
+        if (!stored || stored.SHOPID == null || stored.SHOPID === "" || !stored.dbCode) return null;
+        return stored;
+    } catch {
+        return null;
+    }
+};
+
 function StockTake() {
     const navigate = useNavigate();
+    const location = useLocation();
+    const { databaseCode } = useContext(AppShellContext);
     const isPhone = usePhoneLayout();
+    const dbCode = location.state?.dbCode || databaseCode;
+    const storedBranch = readStoredBranch();
+    const initialBranch = storedBranch?.dbCode === dbCode ? storedBranch : null;
+    const [branch, setBranch] = useState(initialBranch);
+    const [askBranch, setAskBranch] = useState(() => Boolean(dbCode) && !initialBranch);
+    const shopName = branch?.SHOPNAME || "";
+    const shopId = branch?.SHOPID;
     const [transNo, setTransNo] = useState("");
     const [transDate, setTransDate] = useState(getToday);
     const [stockType, setStockType] = useState("Running Stock");
@@ -125,6 +145,13 @@ function StockTake() {
     const [lines, setLines] = useState([blankLine(1)]);
     const [nextId, setNextId] = useState(2);
     const [nameQuery, setNameQuery] = useState("");
+    const [products, setProducts] = useState([]);
+    const [productsLoading, setProductsLoading] = useState(
+        () => Boolean(initialBranch) && Boolean(dbCode)
+    );
+    const [productsReady, setProductsReady] = useState(false);
+    const [productRequest, setProductRequest] = useState(0);
+    const [productsError, setProductsError] = useState("");
     const nameSearchRef = useRef(null);
     const actualRefs = useRef({});
     const pendingActualFocus = useRef(null);
@@ -134,14 +161,97 @@ function StockTake() {
         [lines]
     );
 
+    useEffect(() => {
+        if (!dbCode) {
+            setAskBranch(false);
+            return;
+        }
+        const stored = readStoredBranch();
+        if (stored?.dbCode === dbCode) {
+            setBranch(stored);
+            setAskBranch(false);
+            return;
+        }
+        setBranch(null);
+        setProducts([]);
+        setProductsReady(false);
+        setProductsLoading(false);
+        setAskBranch(true);
+    }, [dbCode]);
+
+    const chooseBranch = (shop) => {
+        const saved = {
+            dbCode,
+            SHOPID: shop.SHOPID,
+            SHOPCODE: shop.SHOPCODE,
+            SHOPNAME: shop.SHOPNAME,
+            SHOPALIAS: shop.SHOPALIAS
+        };
+        localStorage.setItem(BRANCH_STORAGE_KEY, JSON.stringify(saved));
+        const changed = String(saved.SHOPID) !== String(shopId ?? "");
+        setAskBranch(false);
+        setBranch(saved);
+        setProducts([]);
+        setProductsError("");
+        setProductsReady(false);
+        setProductsLoading(true);
+        setProductRequest((current) => current + 1);
+        if (!changed) return;
+        setLines([blankLine(1)]);
+        setNextId(2);
+        setGroupSearch("");
+        setShowGroupResults(false);
+        setNameQuery("");
+        setNotice("");
+    };
+
+    useEffect(() => {
+        if (shopId == null || shopId === "" || !dbCode) return undefined;
+        let ignore = false;
+        const loadProducts = async () => {
+            setProductsLoading(true);
+            setProductsReady(false);
+            setProductsError("");
+            try {
+                const parsed = transDate ? new Date(`${transDate}T00:00:00`) : new Date();
+                const yearDate = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+                const response = await getProductListAPI(dbCode, {
+                    MODE: "SAPRDNew",
+                    SHOPID: String(shopId),
+                    YEARID: getFinancialYearId(yearDate)
+                });
+                if (ignore) return;
+                if (!response) throw new Error("No response");
+                setProducts(
+                    readRows(response)
+                        .map(mapProduct)
+                        .filter((product) => product.code || product.name)
+                );
+                setProductsReady(true);
+            } catch {
+                if (ignore) return;
+                setProducts([]);
+                setProductsReady(false);
+                setProductsError("Could not load products.");
+            } finally {
+                if (!ignore) setProductsLoading(false);
+            }
+        };
+        loadProducts();
+        return () => {
+            ignore = true;
+        };
+    }, [dbCode, productRequest, shopId, transDate]);
+
     const groupNeedle = groupSearch.trim().toLowerCase();
-    const allGroups = [...new Set(DEMO_PRODUCTS.map((product) => product.group))];
+    const allGroups = [...new Set(products.map((product) => product.group).filter(Boolean))]
+        .sort((left, right) => left.localeCompare(right));
     const matchingGroups = groupNeedle
         ? allGroups.filter((group) => group.toLowerCase().includes(groupNeedle))
         : allGroups;
     const catalogue = groupNeedle
-        ? DEMO_PRODUCTS.filter((product) => product.group.toLowerCase().includes(groupNeedle))
-        : DEMO_PRODUCTS;
+        ? products.filter((product) => product.group.toLowerCase().includes(groupNeedle))
+        : products;
 
     const nameSearch = nameQuery.trim().toLowerCase();
     const visibleLines = nameSearch
@@ -263,7 +373,7 @@ function StockTake() {
                         codeSearch: product.code,
                         name: product.name,
                         nameSearch: product.name,
-                        unit: product.unit,
+                        unit: product.unit || line.unit,
                         closing: product.closing,
                         actual: line.code.trim().toLowerCase() === product.code.toLowerCase()
                             ? line.actual
@@ -283,16 +393,24 @@ function StockTake() {
     const matchProduct = (field, value) => {
         const needle = value.trim().toLowerCase();
         if (!needle) return null;
-        const exact = catalogue.find((product) => product[field].toLowerCase() === needle);
+        const exact = catalogue.find((product) => (
+            field === "code"
+                ? product.code.toLowerCase() === needle || product.barcode.toLowerCase() === needle
+                : product.name.toLowerCase() === needle
+        ));
         if (exact) return exact;
-        const matches = catalogue.filter((product) => product[field].toLowerCase().includes(needle));
+        const matches = catalogue.filter((product) => matchesField(product, field, needle));
         return matches.length === 1 ? matches[0] : null;
+    };
+
+    const chooseProduct = (lineId, product) => {
+        if (selectProduct(lineId, product)) pendingActualFocus.current = lineId;
     };
 
     const confirmSearch = (lineId, field, value) => {
         const product = matchProduct(field, value);
         if (!product) return;
-        if (selectProduct(lineId, product)) pendingActualFocus.current = lineId;
+        chooseProduct(lineId, product);
     };
 
     const chooseGroup = (group) => {
@@ -341,33 +459,68 @@ function StockTake() {
         setNotice("");
     };
 
+    const goBack = () => {
+        navigate("/", { state: { dbCode } });
+    };
+
+    const branchModal = (
+        <BranchModal
+            show={askBranch}
+            dbCode={dbCode}
+            dismissible={Boolean(branch)}
+            onClose={() => setAskBranch(false)}
+            onSelect={chooseBranch}
+        />
+    );
+
     if (isPhone) {
-        return <StockTakeMobile />;
+        return (
+            <>
+                {branchModal}
+                <StockTakeMobile
+                    shopName={shopName}
+                    onBack={goBack}
+                    products={products}
+                    productsLoading={productsLoading}
+                    productsError={productsError}
+                    catalogReady={Boolean(branch)}
+                    shopId={shopId}
+                    onUpdateBranch={() => setAskBranch(true)}
+                />
+            </>
+        );
     }
 
     return (
         <div className="take-page">
+            {branchModal}
             <Container fluid className="take-wrap">
                 <header className="take-heading">
                     <button
                         type="button"
                         className="take-back"
-                        onClick={() => navigate("/")}
-                        aria-label="Back to dashboard"
+                        onClick={goBack}
+                        aria-label="Back to home"
                     >
                         <ArrowLeft size={18} />
                     </button>
                     <div>
                         <p className="take-kicker">Transaction</p>
                         <h1>Stock Take</h1>
-                        <p>Record physical stock count and adjust inventory levels</p>
+                        <p>{shopName || "Record physical stock count and adjust inventory levels"}</p>
                     </div>
+                    {branch && (
+                        <button type="button" className="take-update" onClick={() => setAskBranch(true)}>
+                            <SquarePen size={18} />
+                            Update branch info
+                        </button>
+                    )}
                 </header>
 
                 <section className={`take-card take-master${showGroupResults ? " is-searching" : ""}`}>
                     <h2>Transaction Details (Master Info)</h2>
                     <div className="take-fields">
-                        <label>
+                        {/* <label>
                             <span>Trans Number</span>
                             <span className="take-field">
                                 <input value={transNo} onChange={(event) => setTransNo(event.target.value)} />
@@ -375,7 +528,7 @@ function StockTake() {
                                     <Copy size={15} />
                                 </button>
                             </span>
-                        </label>
+                        </label> */}
                         <label>
                             <span>Trans Date</span>
                             <span className="take-field take-date">
@@ -384,6 +537,7 @@ function StockTake() {
                                     selected={transDate ? new Date(`${transDate}T00:00:00`) : null}
                                     onConfirm={(date) => setTransDate(toIsoDate(date))}
                                     placeholderText="Select date"
+                                    disabled
                                 />
                                 <CalendarDays size={16} />
                             </span>
@@ -432,11 +586,21 @@ function StockTake() {
                                             ))
                                         ) : (
                                             <li className="list-group-item text-muted">
-                                                No groups found
+                                                {productsLoading ? "Loading groups..." : "No groups found"}
                                             </li>
                                         )}
                                     </ul>
                                 )}
+                            </span>
+                        </label>
+                        <label>
+                            <span>Shop</span>
+                            <span className="take-field">
+                                <input
+                                    value={shopName}
+                                    disabled
+                                    aria-label="Selected shop"
+                                />
                             </span>
                         </label>
                         <label className="take-note">
@@ -450,9 +614,36 @@ function StockTake() {
                                 />
                             </span>
                         </label>
+                        <div className="take-actions">
+                            <button
+                                type="button"
+                                className="take-save"
+                                onClick={() => setNotice("Stock take kept for this session.")}
+                            >
+                                <Save size={16} />
+                                Save
+                            </button>
+                            <button type="button" className="take-quiet take-reset" onClick={refreshSheet}>
+                                <RotateCcw size={16} />
+                                Reset
+                            </button>
+                            <button type="button" className="take-quiet" onClick={goBack}>
+                                <X size={16} />
+                                Close
+                            </button>
+                        </div>
                     </div>
+                    {notice && <p className="take-notice">{notice}</p>}
                 </section>
 
+                {productsLoading && (
+                    <div className="take-loading" role="status">
+                        <Spinner animation="border" />
+                        <p>Loading products...</p>
+                    </div>
+                )}
+                {!productsLoading && productsError && <p className="take-notice">{productsError}</p>}
+                {productsReady && !productsLoading && (
                 <section className="take-card">
                     <div className="take-sheet-head">
                         <h2>Line Items</h2>
@@ -474,7 +665,9 @@ function StockTake() {
                                 </button>
                             </span>
                         </label>
-                        <span className="take-count">{itemCount} {itemCount === 1 ? "item" : "items"}</span>
+                        <span className="take-count">
+                            {itemCount} {itemCount === 1 ? "item" : "items"}
+                        </span>
                     </div>
                     <div className="take-sheet-scroll">
                         <table>
@@ -503,13 +696,16 @@ function StockTake() {
                                     const balance = toNumber(line.actual) - toNumber(line.closing);
                                     const hasAmounts = line.closing !== "" || line.actual !== "";
                                     const codeQuery = line.codeSearch.trim().toLowerCase();
-                                    const filteredCodes = catalogue.filter((product) => (
-                                        product.code.toLowerCase().includes(codeQuery)
-                                    ));
+                                    const filteredCodes = codeQuery
+                                        ? catalogue.filter((product) => matchesField(product, "code", codeQuery))
+                                        : [];
                                     const nameQueryText = line.nameSearch.trim().toLowerCase();
-                                    const filteredNames = catalogue.filter((product) => (
-                                        product.name.toLowerCase().includes(nameQueryText)
-                                    ));
+                                    const filteredNames = nameQueryText
+                                        ? catalogue.filter((product) => matchesField(product, "name", nameQueryText))
+                                        : [];
+                                    const searchStatus = productsLoading
+                                        ? "Loading products..."
+                                        : productsError || "No products found";
                                     return (
                                         <tr key={line.id}>
                                             <td className="take-sl">{index + 1}</td>
@@ -532,11 +728,12 @@ function StockTake() {
                                                     {line.showCodeResults && line.codeSearch.trim() !== "" && (
                                                         <ul className="list-group position-absolute w-100 product-dropdown z-3">
                                                             {filteredCodes.length > 0 ? (
-                                                                filteredCodes.map((product) => (
+                                                                filteredCodes.slice(0, SEARCH_LIMIT).map((product) => (
                                                                     <li
-                                                                        key={product.code}
+                                                                        key={product.id ?? product.code}
                                                                         className="list-group-item list-group-item-action"
-                                                                        onClick={() => selectProduct(line.id, product)}
+                                                                        onMouseDown={(event) => event.preventDefault()}
+                                                                        onClick={() => chooseProduct(line.id, product)}
                                                                     >
                                                                         {product.code}
                                                                         <span>{product.name}</span>
@@ -544,7 +741,12 @@ function StockTake() {
                                                                 ))
                                                             ) : (
                                                                 <li className="list-group-item text-muted">
-                                                                    No products found
+                                                                    {searchStatus}
+                                                                </li>
+                                                            )}
+                                                            {filteredCodes.length > SEARCH_LIMIT && (
+                                                                <li className="list-group-item text-muted">
+                                                                    Showing first {SEARCH_LIMIT} matches
                                                                 </li>
                                                             )}
                                                         </ul>
@@ -570,11 +772,12 @@ function StockTake() {
                                                     {line.showNameResults && line.nameSearch.trim() !== "" && (
                                                         <ul className="list-group position-absolute w-100 product-dropdown z-3">
                                                             {filteredNames.length > 0 ? (
-                                                                filteredNames.map((product) => (
+                                                                filteredNames.slice(0, SEARCH_LIMIT).map((product) => (
                                                                     <li
-                                                                        key={product.code}
+                                                                        key={product.id ?? product.code}
                                                                         className="list-group-item list-group-item-action"
-                                                                        onClick={() => selectProduct(line.id, product)}
+                                                                        onMouseDown={(event) => event.preventDefault()}
+                                                                        onClick={() => chooseProduct(line.id, product)}
                                                                     >
                                                                         {product.name}
                                                                         <span>{product.code}</span>
@@ -582,7 +785,12 @@ function StockTake() {
                                                                 ))
                                                             ) : (
                                                                 <li className="list-group-item text-muted">
-                                                                    No products found
+                                                                    {searchStatus}
+                                                                </li>
+                                                            )}
+                                                            {filteredNames.length > SEARCH_LIMIT && (
+                                                                <li className="list-group-item text-muted">
+                                                                    Showing first {SEARCH_LIMIT} matches
                                                                 </li>
                                                             )}
                                                         </ul>
@@ -636,26 +844,8 @@ function StockTake() {
                         Add Line
                     </button>
                 </section>
+                )}
 
-                <div className="take-actions">
-                    <button
-                        type="button"
-                        className="take-save"
-                        onClick={() => setNotice("Stock take kept for this session.")}
-                    >
-                        <Save size={16} />
-                        Save
-                    </button>
-                    <button type="button" className="take-quiet take-reset" onClick={refreshSheet}>
-                        <RotateCcw size={16} />
-                        Reset
-                    </button>
-                    <button type="button" className="take-quiet" onClick={() => navigate("/")}>
-                        <X size={16} />
-                        Close
-                    </button>
-                </div>
-                {notice && <p className="take-notice">{notice}</p>}
             </Container>
         </div>
     );
