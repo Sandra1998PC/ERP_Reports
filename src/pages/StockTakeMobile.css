@@ -820,37 +820,6 @@ button.take-phone-card.is-counted {
     font-weight: 600;
 }
 
-.take-phone-narration {
-    display: block;
-    margin: 4px 18px 0;
-}
-
-.take-phone-narration span {
-    display: block;
-    margin-bottom: 6px;
-    color: var(--tone-mid);
-    font-size: 13px;
-    font-weight: 800;
-}
-
-.take-phone-narration textarea {
-    width: 100%;
-    min-height: 64px;
-    resize: vertical;
-    border: 1px solid var(--tone-line);
-    border-radius: 12px;
-    padding: 8px 10px;
-    color: #0f172a;
-    font-size: 14px;
-    line-height: 1.4;
-    outline: none;
-}
-
-.take-phone-narration textarea:focus {
-    border-color: var(--tone-mid);
-    box-shadow: 0 0 0 3px var(--tone-ring);
-}
-
 .take-phone-stepper {
     display: flex;
     align-items: center;
@@ -928,6 +897,7 @@ button.take-phone-card.is-counted {
 .take-phone-cart-tools {
     display: flex;
     align-items: center;
+    flex-shrink: 0;
     gap: 10px;
     padding: 14px 14px 0;
 }
@@ -1057,6 +1027,7 @@ button.take-phone-card.is-counted {
 
 .take-phone-details {
     position: relative;
+    flex-shrink: 0;
     overflow: hidden;
     margin: 0 14px 12px;
     padding: 14px 14px 22px;
@@ -1100,21 +1071,29 @@ button.take-phone-card.is-counted {
 
 .take-phone-stats {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.7fr) minmax(0, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
     gap: 8px;
     margin-top: 12px;
 }
 
 .take-phone-stats p {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 58px;
     margin: 0;
-    padding: 8px;
+    padding: 8px 4px;
     border-radius: 12px;
     background: rgba(255, 255, 255, 0.72);
+    text-align: center;
 }
 
 .take-phone-stats span,
 .take-phone-stats strong {
     display: block;
+    max-width: 100%;
 }
 
 .take-phone-stats span {
@@ -1122,14 +1101,17 @@ button.take-phone-card.is-counted {
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.04em;
+    line-height: 1.2;
     text-transform: uppercase;
 }
 
 .take-phone-stats strong {
-    margin-top: 2px;
+    margin-top: 4px;
     color: var(--tone-deep);
     font-size: 13px;
     font-weight: 800;
+    line-height: 1.2;
+    white-space: nowrap;
 }
 
 .take-phone-line {
@@ -1201,12 +1183,6 @@ button.take-phone-card.is-counted {
     font-size: 13px;
     font-weight: 600;
     line-height: 1.45;
-}
-
-.take-phone-line-copy .take-phone-line-note {
-    margin-top: 4px;
-    color: var(--tone-ink);
-    font-style: italic;
 }
 
 .take-phone-line-actions {

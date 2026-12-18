@@ -47,10 +47,8 @@ function StockTakeMobile({
     const [showGroupResults, setShowGroupResults] = useState(false);
     const [query, setQuery] = useState("");
     const [cart, setCart] = useState({});
-    const [notes, setNotes] = useState({});
     const [draft, setDraft] = useState(null);
     const [draftQty, setDraftQty] = useState(1);
-    const [draftNote, setDraftNote] = useState("");
     const [viewCart, setViewCart] = useState(false);
     const [cartQuery, setCartQuery] = useState("");
     const [detailsOpen, setDetailsOpen] = useState(true);
@@ -81,7 +79,6 @@ function StockTakeMobile({
 
     useEffect(() => {
         setCart({});
-        setNotes({});
         setCartQuery("");
         setQuery("");
         setDraft(null);
@@ -105,7 +102,7 @@ function StockTakeMobile({
         const placeDialog = () => {
             const top = viewport ? Math.max(0, viewport.offsetTop) : 0;
             const visible = viewport?.height || window.innerHeight;
-            const card = 300;
+            const card = 230;
             const margin = 12;
             const preferred = (visible - card) * 0.32;
             const maxOffset = visible - card - margin;
@@ -184,7 +181,6 @@ function StockTakeMobile({
         const editing = current > 0;
         setDraft(product);
         setDraftQty(editing ? current : 1);
-        setDraftNote(editing ? notes[product.code] || "" : "");
     };
 
     const openProductByCode = async () => {
@@ -239,19 +235,9 @@ function StockTakeMobile({
 
     const addToCart = () => {
         if (!draft) return;
-        const editing = Number(cart[draft.code]) > 0;
         const quantity = quantityValue(draftQty);
         setDraftQty(quantity);
         setCart((current) => ({ ...current, [draft.code]: quantity }));
-        if (editing) {
-            const narration = draftNote.trim();
-            setNotes((current) => {
-                const next = { ...current };
-                if (narration) next[draft.code] = narration;
-                else delete next[draft.code];
-                return next;
-            });
-        }
         setDraft(null);
         setQuery("");
         window.requestAnimationFrame(() => {
@@ -277,11 +263,6 @@ function StockTakeMobile({
             delete next[product.code];
             return next;
         });
-        setNotes((current) => {
-            const next = { ...current };
-            delete next[product.code];
-            return next;
-        });
     };
 
     const clearCart = async () => {
@@ -299,7 +280,6 @@ function StockTakeMobile({
         });
         if (!result.isConfirmed) return;
         setCart({});
-        setNotes({});
         setCartQuery("");
         setDraft(null);
         if (!viewCart) window.setTimeout(() => searchRef.current?.focus(), 50);
@@ -325,7 +305,6 @@ function StockTakeMobile({
         });
         if (!result.isConfirmed) return;
         setCart({});
-        setNotes({});
         setCartQuery("");
         setQuery("");
         setDraft(null);
@@ -637,17 +616,6 @@ function StockTakeMobile({
                             <span>{formatMoney(draft.srate)}</span>
                             <span>{draft.code}</span>
                         </div>
-                        {Number(cart[draft.code]) > 0 && (
-                            <label className="take-phone-narration">
-                                <span>Narration</span>
-                                <textarea
-                                    rows={2}
-                                    value={draftNote}
-                                    placeholder="Add a note for this product"
-                                    onChange={(event) => setDraftNote(event.target.value)}
-                                />
-                            </label>
-                        )}
                         </div>
                         <div className="take-phone-stepper">
                             <button
