@@ -347,6 +347,12 @@ function StockTakeMobile({
                     <h1>Stock Take</h1>
                     {shopName && <p>{shopName}</p>}
                 </div>
+                {shopName && (
+                    <button type="button" className="take-phone-update" onClick={onUpdateBranch}>
+                        <SquarePen size={16} />
+                        Update branch info
+                    </button>
+                )}
             </header>
 
             {viewCart ? (
@@ -444,12 +450,6 @@ function StockTakeMobile({
                 </div>
             ) : (
             <>
-            {shopName && (
-                <button type="button" className="take-phone-update" onClick={onUpdateBranch}>
-                    <SquarePen size={18} />
-                    Update branch info
-                </button>
-            )}
             <div className="take-phone-tools">
                 <label className="take-phone-group">
                     <span className="take-phone-sr">Stock type</span>

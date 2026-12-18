@@ -60,24 +60,25 @@
 }
 
 .take-phone-update {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    justify-content: flex-start;
-    gap: 10px;
+    justify-content: center;
+    gap: 6px;
     flex-shrink: 0;
-    height: 48px;
-    margin: 12px 16px 0;
-    padding: 0 16px;
+    height: 36px;
+    margin: 0;
+    padding: 0 10px;
     border: none;
-    border-radius: 12px;
-    background: var(--tone);
-    color: #ffffff;
-    font-size: 15px;
+    border-radius: 10px;
+    background: #ffffff;
+    color: var(--tone);
+    font-size: 12px;
     font-weight: 700;
+    white-space: nowrap;
 }
 
 .take-phone-update:active {
-    background: var(--tone-mid);
+    background: var(--tone-soft);
 }
 
 .take-phone-bar h1 {
