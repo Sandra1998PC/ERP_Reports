@@ -86,7 +86,7 @@ const formatPhoneAmount = (value) => (
 
 const sumShopRows = (rows) => rows.reduce(
     (total, row) => ({
-        bill: total.bill + toAmount(row["Order Amt"]),
+        bill: total.bill + toAmount(row["Bill Amt"]),
         advance: total.advance + toAmount(row.Advance),
         balance: total.balance + toAmount(row.Balance)
     }),

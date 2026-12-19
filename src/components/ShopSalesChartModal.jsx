@@ -3,7 +3,7 @@ import { Modal } from "react-bootstrap";
 import { X } from "lucide-react";
 import "./ShopSalesChartModal.css";
 
-const SERIES = [
+const DEFAULT_SERIES = [
     { key: "advance", label: "Advance", color: "#7c3aed" },
     { key: "balance", label: "Balance", color: "#c4b5fd" },
     { key: "bill", label: "Bill Amount", color: "#94a3b8" }
@@ -25,9 +25,20 @@ const niceScale = (maxValue) => {
     return { max, step };
 };
 
-function ShopSalesChartModal({ rows, show, onClose }) {
+function ShopSalesChartModal({
+    rows,
+    show,
+    onClose,
+    title = "Shop Sales Breakdown",
+    amountLabel = "Bill Amount",
+    emptyMessage = "No shops with sales amounts for this period.",
+    chartLabel = "Shop sales breakdown chart"
+}) {
     const [hideZero, setHideZero] = useState(true);
     const [drawn, setDrawn] = useState(false);
+    const SERIES = DEFAULT_SERIES.map((series) => (
+        series.key === "bill" ? { ...series, label: amountLabel } : series
+    ));
 
     useEffect(() => {
         if (!show) {
@@ -97,7 +108,7 @@ function ShopSalesChartModal({ rows, show, onClose }) {
             <Modal.Body className={`shop-sales-chart-body${drawn ? " is-drawn" : ""}`}>
                 <div className="shop-sales-chart-top">
                     <div>
-                        <h5>Shop Sales Breakdown</h5>
+                        <h5>{title}</h5>
                         <span>
                             Showing {hideZero ? activeCount : (rows || []).length} {hideZero
                                 ? ((hideZero ? activeCount : 0) === 1 ? "active shop" : "active shops")
@@ -137,9 +148,9 @@ function ShopSalesChartModal({ rows, show, onClose }) {
                 </div>
 
                 {shops.length === 0 ? (
-                    <p className="shop-sales-chart-empty">No shops with sales amounts for this period.</p>
+                    <p className="shop-sales-chart-empty">{emptyMessage}</p>
                 ) : (
-                    <div className="shop-sales-chart-plot" role="img" aria-label="Shop sales breakdown chart">
+                    <div className="shop-sales-chart-plot" role="img" aria-label={chartLabel}>
                         <div className="shop-sales-chart-rows">
                             {shops.map((shop) => (
                                 <div className="shop-sales-chart-row" key={shop.id}>

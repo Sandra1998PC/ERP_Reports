@@ -63,3 +63,11 @@ export const getShopSalesReportAPI = async (dbCode,reqBody) => {
 export const getSalesStatementModewiseReportAPI = async (dbCode,reqBody) => {
     return await commonAPI("POST",`https://reports.pensoft.in/api/General/Post?Con=${dbCode}&Procedure=sp_Rpt_For_App_SalesStatementPayModeWise`,reqBody)
 };
+
+export const getShopOrdersReportAPI = async (dbCode,reqBody) => {
+    return await commonAPI("POST",`https://reports.pensoft.in/api/General/Post?Con=${dbCode}&Procedure=sp_Rpt_For_App_ShopWiseOrderSummary`,reqBody)
+};
+
+export const getOrdersStatementModewiseReportAPI = async (dbCode,reqBody) => {
+    return await commonAPI("POST",`https://reports.pensoft.in/api/General/Post?Con=${dbCode}&Procedure=sp_Rpt_For_App_SalesOrderStatementPayModeWise`,reqBody)
+};
