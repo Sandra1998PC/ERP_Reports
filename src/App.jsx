@@ -19,6 +19,7 @@ import HomePage from './Homepage'
 import About from './pages/About'
 import NotFound from './pages/NotFound'
 import { DailyStatement, SalesOrders, SalesReports } from './pages/OpticalReports'
+import DailyStatementReport from './pages/DailyStatementReport'
 import AppShell, { AppShellContext } from './components/AppShell'
 
 function OpticalOnly({ children }) {
@@ -54,7 +55,7 @@ function App() {
         <Route path="/sales-reports" element={<OpticalOnly><SalesReports /></OpticalOnly>} />
         <Route path="/sales-reports/branch" element={<OpticalOnly><BranchReport fallbackName="Sales reports" /></OpticalOnly>} />
         <Route path="/daily-statement" element={<OpticalOnly><DailyStatement /></OpticalOnly>} />
-        <Route path="/daily-statement/branch" element={<OpticalOnly><BranchReport fallbackName="Daily statement" /></OpticalOnly>} />
+        <Route path="/daily-statement/branch" element={<OpticalOnly><DailyStatementReport /></OpticalOnly>} />
         <Route path="/about" element={<About />} />
         <Route path="/*" element={<NotFound />} />
       </Route>
