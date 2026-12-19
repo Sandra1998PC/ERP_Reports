@@ -1,0 +1,116 @@
+.modewise-page .modewise-content.container-fluid {
+    max-width: 1280px;
+}
+
+.modewise-page .sales-heading {
+    align-items: center;
+}
+
+.modewise-page .sales-heading h1 {
+    color: var(--tone-ink);
+}
+
+.modewise-page .sales-heading p:last-child {
+    color: var(--tone-mid);
+    font-weight: 600;
+}
+
+.modewise-card {
+    overflow-x: auto;
+    border: 1px solid var(--tone-line);
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.modewise-card table {
+    width: 100%;
+    min-width: 980px;
+    border-collapse: collapse;
+}
+
+.modewise-card th,
+.modewise-card td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--tone-soft);
+    color: var(--tone-ink);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.modewise-card th {
+    background: var(--tone-wash);
+    color: var(--tone-ink);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: left;
+    border-bottom: 1px solid var(--tone-line);
+}
+
+.modewise-card th.is-amount,
+.modewise-card td.is-amount {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.modewise-card td.is-amount {
+    font-weight: 700;
+}
+
+.modewise-card tbody tr:nth-child(even) td {
+    background: var(--tone-soft);
+}
+
+.modewise-card tbody tr:hover td {
+    background: var(--tone-wash);
+}
+
+.modewise-card tfoot td {
+    background: linear-gradient(90deg, var(--tone-wash) 0%, var(--tone-soft) 100%);
+    color: var(--tone-deep);
+    font-weight: 800;
+    border-bottom: none;
+    border-top: 1px solid var(--tone-line);
+}
+
+.modewise-page .sales-alert {
+    border-color: var(--tone-line);
+    background: var(--tone-soft);
+    color: var(--tone-ink);
+}
+
+.modewise-page .sales-loading {
+    color: var(--tone-ink);
+}
+
+@media (max-width: 768px) {
+    .modewise-page .sales-heading {
+        flex-wrap: wrap;
+    }
+
+    .modewise-page .sales-heading h1 {
+        color: #ffffff;
+    }
+
+    .modewise-page .sales-heading p:last-child {
+        display: block;
+        margin: 2px 0 0;
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .modewise-card {
+        margin: 0 12px;
+        border-radius: 14px;
+    }
+
+    .modewise-card th,
+    .modewise-card td {
+        padding: 7px 8px;
+        font-size: 12px;
+    }
+}

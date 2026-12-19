@@ -1,0 +1,497 @@
+.shop-sales-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.shop-sales-toolbar h2 {
+    margin: 0;
+    color: var(--tone-ink);
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.shop-sales-count,
+.shop-sales-phone-note,
+.shop-sales-date-phone,
+.shop-sales-phone {
+    display: none;
+}
+
+.shop-sales-toolbar p {
+    margin: 2px 0 0;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.shop-sales-chart-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    flex-shrink: 0;
+    cursor: pointer;
+    color: #ffffff;
+    background: linear-gradient(160deg, var(--tone) 0%, var(--tone-mid) 100%);
+    box-shadow: 0 8px 16px var(--tone-shadow);
+    transition: transform 0.2s ease;
+}
+
+.shop-sales-chart-button:hover {
+    transform: scale(1.08);
+}
+
+.shop-sales-chart-button:focus-visible {
+    outline: 2px solid var(--tone-mid);
+    outline-offset: 3px;
+}
+
+.shop-sales-card {
+    overflow-x: auto;
+    overflow-y: hidden;
+    border: 1px solid var(--tone-line);
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.shop-sales-card table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.shop-sales-card th {
+    padding: 10px 16px;
+    background: var(--tone-wash);
+    color: var(--tone-ink);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: right;
+    border-bottom: 1px solid var(--tone-line);
+}
+
+.shop-sales-card th:first-child,
+.shop-sales-card td:first-child {
+    text-align: left;
+}
+
+.shop-sales-card td {
+    padding: 12px 16px;
+    color: var(--tone-ink);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--tone-soft);
+}
+
+.shop-sales-card tbody tr:nth-child(even) td {
+    background: var(--tone-soft);
+}
+
+.shop-sales-card td:first-child {
+    color: var(--tone-ink);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: normal;
+}
+
+.shop-sales-name-cell {
+    cursor: pointer;
+}
+
+.shop-sales-name-cell .shop-sales-name-link {
+    display: block;
+    width: 100%;
+}
+
+.shop-sales-name-link {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--tone-mid);
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.shop-sales-name-link:hover,
+.shop-sales-name-link:focus-visible {
+    text-decoration: underline;
+}
+
+.shop-sales-card tfoot td {
+    background: linear-gradient(90deg, var(--tone-wash) 0%, var(--tone-soft) 100%);
+    color: var(--tone-deep);
+    font-weight: 700;
+    border-bottom: none;
+    border-top: 1px solid var(--tone-line);
+}
+
+@media (max-width: 768px) {
+    .shop-sales-page {
+        background: #f4f2fb;
+    }
+
+    .shop-sales-page .sales-filter-card {
+        margin: 12px 12px 0;
+    }
+
+    .shop-sales-page .sales-alert,
+    .shop-sales-page .sales-loading {
+        margin-left: 12px;
+        margin-right: 12px;
+    }
+
+    .shop-sales-date-card {
+        height: 100%;
+        padding: 12px 14px 10px;
+        border: 1px solid #ece7f8;
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .shop-sales-page .sales-filter-card .form-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 4px;
+        color: var(--tone-mid);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .shop-sales-page .sales-filter-card .form-label svg {
+        display: block;
+        color: var(--tone-mid);
+    }
+
+    .shop-sales-date-desktop,
+    .shop-sales-desk-note,
+    .shop-sales-page .shop-sales-card {
+        display: none;
+    }
+
+    .shop-sales-date-phone,
+    .shop-sales-phone {
+        display: block;
+    }
+
+    .shop-sales-page .sales-filter-card .react-datepicker__input-container input.form-control,
+    .shop-sales-page .sales-filter-card .react-datepicker__input-container input.form-control[readonly],
+    .shop-sales-page .sales-filter-card .react-datepicker__input-container input.form-control:focus {
+        height: auto;
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        color: #0f172a;
+        font-size: 15px;
+        font-weight: 600;
+        box-shadow: none;
+    }
+
+    .shop-sales-page .shop-sales-toolbar,
+    .shop-sales-phone {
+        margin: 16px 12px 0;
+    }
+
+    .shop-sales-toolbar h2 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--tone-mid);
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+    }
+
+    .shop-sales-count {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: var(--tone-wash);
+        color: var(--tone-mid);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0;
+    }
+
+    .shop-sales-phone-note {
+        display: block;
+        margin: 2px 0 0;
+        color: #94a3b8;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .shop-sales-hero {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        overflow: hidden;
+        padding: 18px 18px 20px;
+        border-radius: 22px;
+        background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 55%, #8b5cf6 100%);
+        color: #ffffff;
+        box-shadow: 0 12px 24px rgba(109, 40, 217, 0.28);
+    }
+
+    .shop-sales-hero::after {
+        content: "";
+        position: absolute;
+        right: -18px;
+        bottom: -28px;
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+        pointer-events: none;
+    }
+
+    .shop-sales-hero > div > span {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .shop-sales-hero strong {
+        display: block;
+        margin-top: 6px;
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .shop-sales-hero-icon {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.16);
+        flex-shrink: 0;
+    }
+
+    .shop-sales-kpis {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .shop-sales-kpis article {
+        padding: 14px;
+        border: 1px solid #ece7f8;
+        border-radius: 16px;
+        background: #ffffff;
+    }
+
+    .shop-sales-kpi-advance {
+        background: #f6f1ff;
+        border-color: #eadffd;
+    }
+
+    .shop-sales-kpis span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--tone-mid);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .shop-sales-kpis strong {
+        display: block;
+        margin-top: 8px;
+        color: var(--tone-ink);
+        font-size: 20px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .shop-sales-phone-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 12px;
+    }
+
+    .shop-sales-phone-card {
+        overflow: hidden;
+        border: 1px solid #ece7f8;
+        border-left: 4px solid var(--tone);
+        border-radius: 16px;
+        background: #ffffff;
+    }
+
+    .shop-sales-phone-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 12px 12px 8px;
+        border: none;
+        background: transparent;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .shop-sales-rank {
+        color: var(--tone-mid);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .shop-sales-phone-head .shop-sales-name-link {
+        flex: 1;
+        min-width: 0;
+        color: #0f172a;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .shop-sales-phone-head svg {
+        color: #cbd5e1;
+        flex-shrink: 0;
+    }
+
+    .shop-sales-phone-card > div {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        margin: 0 10px 10px;
+        padding: 10px 8px;
+        border-radius: 12px;
+        background: #f6f3ff;
+    }
+
+    .shop-sales-grand > div {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        padding: 0;
+    }
+
+    .shop-sales-phone-card em,
+    .shop-sales-grand em {
+        display: block;
+        color: #94a3b8;
+        font-size: 10px;
+        font-style: normal;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .shop-sales-metric-advance em,
+    .shop-sales-metric-balance em {
+        color: var(--tone-mid);
+    }
+
+    .shop-sales-phone-card b {
+        display: inline-block;
+        margin-top: 4px;
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .shop-sales-metric-advance b,
+    .shop-sales-metric-balance b {
+        color: var(--tone-ink);
+    }
+
+    .shop-sales-phone-card b.is-top {
+        padding: 2px 6px;
+        border-radius: 6px;
+        background: #2563eb;
+        color: #ffffff;
+    }
+
+    .shop-sales-grand {
+        margin: 12px 0 8px;
+        padding: 14px 12px 12px;
+        border-radius: 20px;
+        background: linear-gradient(160deg, #3b0764 0%, #4c1d95 55%, #5b21b6 100%);
+        color: #ffffff;
+    }
+
+    .shop-sales-grand header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .shop-sales-grand header span {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .shop-sales-grand header em {
+        color: rgba(255, 255, 255, 0.8);
+        letter-spacing: 0;
+        text-transform: none;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .shop-sales-grand > div {
+        padding: 0;
+    }
+
+    .shop-sales-grand > div span {
+        padding: 10px 8px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.1);
+        text-align: center;
+    }
+
+    .shop-sales-grand em {
+        color: rgba(255, 255, 255, 0.72);
+    }
+
+    .shop-sales-grand strong {
+        display: block;
+        margin-top: 4px;
+        font-size: 13px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+}

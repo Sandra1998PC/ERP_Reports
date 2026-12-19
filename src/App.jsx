@@ -18,8 +18,10 @@ import BranchReport from './pages/BranchReport'
 import HomePage from './Homepage'
 import About from './pages/About'
 import NotFound from './pages/NotFound'
-import { DailyStatement, SalesOrders, SalesReports } from './pages/OpticalReports'
+import { DailyStatement, SalesOrders } from './pages/OpticalReports'
 import DailyStatementReport from './pages/DailyStatementReport'
+import ShopSalesReport from './pages/ShopSalesReport'
+import SalesStatementModewiseReport from './pages/SalesStatementModewiseReport'
 import AppShell, { AppShellContext } from './components/AppShell'
 
 function OpticalOnly({ children }) {
@@ -52,8 +54,9 @@ function App() {
         <Route path="/products/branch" element={<BranchReport fallbackName="Products" />} />
         <Route path="/sales-orders" element={<OpticalOnly><SalesOrders /></OpticalOnly>} />
         <Route path="/sales-orders/branch" element={<OpticalOnly><BranchReport fallbackName="Sales orders" /></OpticalOnly>} />
-        <Route path="/sales-reports" element={<OpticalOnly><SalesReports /></OpticalOnly>} />
-        <Route path="/sales-reports/branch" element={<OpticalOnly><BranchReport fallbackName="Sales reports" /></OpticalOnly>} />
+        <Route path="/sales-reports" element={<OpticalOnly><ShopSalesReport /></OpticalOnly>} />
+        <Route path="/sales-reports/modewise" element={<OpticalOnly><SalesStatementModewiseReport /></OpticalOnly>} />
+        <Route path="/sales-reports/branch" element={<Navigate to="/sales-reports" replace />} />
         <Route path="/daily-statement" element={<OpticalOnly><DailyStatement /></OpticalOnly>} />
         <Route path="/daily-statement/branch" element={<OpticalOnly><DailyStatementReport /></OpticalOnly>} />
         <Route path="/about" element={<About />} />

@@ -15,5 +15,4 @@ const OpticalReport = ({ path }) => {
 };
 
 export const SalesOrders = () => <OpticalReport path="/sales-orders" />;
-export const SalesReports = () => <OpticalReport path="/sales-reports" />;
 export const DailyStatement = () => <OpticalReport path="/daily-statement" />;
