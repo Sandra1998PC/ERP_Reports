@@ -1,0 +1,252 @@
+.orders-modewise-page .orders-modewise-content.container-fluid {
+    max-width: 1280px;
+}
+
+.orders-modewise-page .sales-heading {
+    align-items: center;
+}
+
+.orders-modewise-page .sales-heading h1 {
+    color: var(--tone-ink);
+}
+
+.orders-modewise-shop,
+.orders-modewise-page .modewise-shop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.orders-modewise-page .modewise-shop strong {
+    color: var(--tone-ink);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.orders-modewise-page .modewise-shop em {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--tone-wash);
+    color: var(--tone-mid);
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 700;
+}
+
+.orders-modewise-page .modewise-shop span {
+    color: #64748b;
+    font-weight: 500;
+}
+
+.orders-modewise-page .sales-filter-card {
+    background: #ffffff !important;
+}
+
+.orders-modewise-card {
+    overflow-x: auto;
+    border: 1px solid var(--tone-line);
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.orders-modewise-card table {
+    width: 100%;
+    min-width: 980px;
+    border-collapse: collapse;
+}
+
+.orders-modewise-card th,
+.orders-modewise-card td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--tone-soft);
+    color: #334155;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.orders-modewise-card th {
+    background: var(--tone-wash);
+    color: var(--tone-ink);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: left;
+    border-bottom: 1px solid var(--tone-line);
+}
+
+.orders-modewise-card th.is-amount,
+.orders-modewise-card td.is-amount {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.orders-modewise-card td.is-amount {
+    font-weight: 600;
+}
+
+.orders-modewise-card tbody tr:nth-child(even) td {
+    background: var(--tone-soft);
+}
+
+.orders-modewise-card tbody tr:hover td {
+    background: #f3e8ff;
+}
+
+.orders-modewise-card tfoot td {
+    background: var(--tone-wash);
+    color: var(--tone-deep);
+    font-weight: 700;
+    border-bottom: none;
+    border-top: 1px solid var(--tone-line);
+}
+
+.orders-modewise-page .sales-alert {
+    border-color: var(--tone-line);
+    background: var(--tone-soft);
+    color: var(--tone-ink);
+}
+
+.orders-modewise-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 14px;
+    padding: 10px 12px;
+    border: 1px solid var(--tone-line);
+    border-radius: 16px;
+    background: #ffffff;
+}
+
+.orders-modewise-pager p {
+    margin: 0;
+    color: var(--tone-mid);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.orders-modewise-pager-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.orders-modewise-pager button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
+    border: 1px solid var(--tone-line);
+    border-radius: 10px;
+    background: #ffffff;
+    color: var(--tone-ink);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.orders-modewise-pager button.is-current {
+    border-color: transparent;
+    background: var(--tone-mid);
+    color: #ffffff;
+}
+
+.orders-modewise-pager button:not(:disabled) {
+    cursor: pointer;
+}
+
+.orders-modewise-pager button:disabled {
+    opacity: 0.4;
+}
+
+@media (max-width: 768px) {
+    .orders-modewise-page .sales-heading {
+        flex-wrap: wrap;
+    }
+
+    .orders-modewise-page .sales-heading h1 {
+        color: #ffffff;
+    }
+
+    .orders-modewise-page .sales-heading p:last-child {
+        display: flex;
+        margin: 2px 0 0;
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .orders-modewise-page .modewise-shop strong,
+    .orders-modewise-page .modewise-shop span {
+        color: rgba(255, 255, 255, 0.92);
+    }
+
+    .orders-modewise-page .sales-filter-card {
+        margin: 0 12px 18px;
+        border: 1px solid var(--tone-line) !important;
+        border-radius: 16px !important;
+        background: #ffffff !important;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .orders-modewise-page .sales-filter-card::before {
+        display: block;
+    }
+
+    .orders-modewise-page .sales-filter-card .card-body {
+        padding: 14px;
+    }
+
+    .orders-modewise-page .sales-filter-card .form-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 6px;
+        color: var(--tone-mid);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .orders-modewise-page .sales-filter-card .form-label svg {
+        display: block;
+        color: var(--tone-mid);
+    }
+
+    .orders-modewise-card {
+        margin: 0 12px;
+        border-radius: 14px;
+    }
+
+    .orders-modewise-card th,
+    .orders-modewise-card td {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+
+    .orders-modewise-pager {
+        margin: 10px 12px 16px;
+        padding: 8px 10px;
+    }
+
+    .orders-modewise-pager p {
+        font-size: 12px;
+    }
+
+    .orders-modewise-pager button {
+        min-width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        font-size: 12px;
+    }
+}

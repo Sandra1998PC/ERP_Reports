@@ -17,6 +17,7 @@ import { AppShellContext } from "../components/AppShell";
 import { getShopOrdersReportAPI, getShopsDataAPI } from "../services/allAPIs";
 import "./SalesStatementReport.css";
 import "./ShopSalesReport.css";
+import "./ShopOrdersReport.css";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -115,7 +116,8 @@ function ShopOrdersReport() {
         const nextShops = extractRows(response)
             .map((shop) => ({
                 SHOPID: shop.SHOPID,
-                SHOPNAME: String(shop.SHOPNAME ?? "").trim() || "Unknown Branch"
+                SHOPNAME: String(shop.SHOPNAME ?? "").trim() || "Unknown Branch",
+                SHOPALIAS: String(shop.SHOPALIAS ?? "").trim()
             }))
             .filter((shop) => shop.SHOPID != null && shop.SHOPID !== "")
             .sort((left, right) => Number(left.SHOPID) - Number(right.SHOPID));
@@ -251,7 +253,7 @@ function ShopOrdersReport() {
     const highestBalance = rows.reduce((highest, row) => Math.max(highest, row.balance), 0);
 
     return (
-        <div className="sales-page shop-sales-page">
+        <div className="sales-page shop-orders-page">
             <Container fluid className="sales-content px-3 px-lg-5">
                 <header className="sales-heading">
                     <button

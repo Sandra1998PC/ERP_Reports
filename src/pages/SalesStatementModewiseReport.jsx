@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Alert, Card, Col, Container, Form, Row, Spinner } from "react-bootstrap";
-import { ArrowLeft, CalendarDays } from "lucide-react";
+import { ArrowLeft, CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import ReportDatePicker from "../components/ReportDatePicker";
+import ModewisePhoneView, { ModewisePhoneHeader } from "../components/ModewisePhoneView";
 import { getSalesStatementModewiseReportAPI } from "../services/allAPIs";
 import "./SalesStatementReport.css";
 import "./SalesStatementModewiseReport.css";
@@ -12,6 +13,7 @@ const HIDDEN_KEYS = new Set(["SHOPID", "YEARID", "SAID"]);
 const IDENTITY_KEYS = ["Bill Date", "Bill No", "Patient"];
 const AMOUNT_KEYS = ["Bill Amt", "Advance", "Bal.Sales Amt", "Cash", "Card", "Online", "Cheque"];
 const TEXT_KEYS = ["PAYMENTTYPE"];
+const PAGE_SIZE = 10;
 
 const getToday = () => {
     const today = new Date();
@@ -134,6 +136,7 @@ function SalesStatementModewiseReport() {
     const dbCode = location.state?.dbCode;
     const shopId = location.state?.shopId;
     const shopName = location.state?.shopName || "";
+    const shopAlias = location.state?.shopAlias || "";
     const backPath = location.state?.backPath || "/sales-reports";
 
     const [fromDate, setFromDate] = useState(() => location.state?.fromDate || getToday());
@@ -141,6 +144,7 @@ function SalesStatementModewiseReport() {
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const [page, setPage] = useState(1);
     const toDatePickerRef = useRef(null);
     const loadSeq = useRef(0);
 
@@ -224,6 +228,20 @@ function SalesStatementModewiseReport() {
         });
         return next;
     }, [columns, rows]);
+    const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+    const currentPage = Math.min(page, pageCount);
+    const pageStart = (currentPage - 1) * PAGE_SIZE;
+    const pageRows = rows.slice(pageStart, pageStart + PAGE_SIZE);
+    const pageNumbers = useMemo(() => {
+        const windowSize = 5;
+        const endPage = Math.min(pageCount, Math.max(currentPage + 2, windowSize));
+        const startPage = Math.max(1, endPage - windowSize + 1);
+        return Array.from({ length: endPage - startPage + 1 }, (_, index) => startPage + index);
+    }, [currentPage, pageCount]);
+
+    useEffect(() => {
+        setPage(1);
+    }, [rows, fromDate, toDate]);
 
     const renderCell = (row, key) => {
         if (key === "Bill Date") return formatDisplayDate(row[key]);
@@ -251,12 +269,20 @@ function SalesStatementModewiseReport() {
                     <div>
                         <p className="sales-kicker">Report</p>
                         <h1>Sales Statement Mode Wise</h1>
-                        <p>
-                            {shopName || "Shop"}
-                            {fromDate && toDate ? ` · From ${formatRangeDate(fromDate)} To ${formatRangeDate(toDate)}` : ""}
+                        <p className="modewise-shop">
+                            <strong>{shopName || "Shop"}</strong>
+                            {shopAlias && <em>{shopAlias}</em>}
+                            {fromDate && toDate ? <span>From {formatRangeDate(fromDate)} To {formatRangeDate(toDate)}</span> : null}
                         </p>
                     </div>
                 </header>
+
+                <ModewisePhoneHeader
+                    title="Sales Statement"
+                    shopName={shopName}
+                    countLabel={`${rows.length} ${rows.length === 1 ? "Bill" : "Bills"}`}
+                    onBack={goBack}
+                />
 
                 <Card className="sales-filter-card">
                     <Card.Body>
@@ -316,6 +342,30 @@ function SalesStatementModewiseReport() {
                 )}
 
                 {!loading && rows.length > 0 && (
+                    <ModewisePhoneView
+                        title="Sales Statement"
+                        shopName={shopName}
+                        itemNoun="Bill"
+                        itemNounPlural="Bills"
+                        searchPlaceholder="Search patient, bill no..."
+                        amountLabel="Bill Amt"
+                        typeLabel="Sales"
+                        numberKey="Bill No"
+                        dateKey="Bill Date"
+                        patientKey="Patient"
+                        totalKey="Bill Amt"
+                        advanceKey="Advance"
+                        balanceKey="Bal.Sales Amt"
+                        rows={rows}
+                        formatDisplayDate={formatDisplayDate}
+                        toAmount={toAmount}
+                        cellText={cellText}
+                        onBack={goBack}
+                        showHeader={false}
+                    />
+                )}
+
+                {!loading && rows.length > 0 && (
                     <div className="modewise-card">
                         <table>
                             <thead>
@@ -328,8 +378,8 @@ function SalesStatementModewiseReport() {
                                 </tr>
                             </thead>
                             <tbody>
-                                {rows.map((row, index) => (
-                                    <tr key={`${row.SAID ?? row["Bill No"] ?? index}`}>
+                                {pageRows.map((row, index) => (
+                                    <tr key={`${row.SAID ?? row["Bill No"] ?? pageStart + index}`}>
                                         {columns.map((key) => (
                                             <td key={key} className={isAmountKey(key) ? "is-amount" : ""}>
                                                 {renderCell(row, key)}
@@ -353,6 +403,44 @@ function SalesStatementModewiseReport() {
                             </tfoot>
                         </table>
                     </div>
+                )}
+
+                {!loading && !error && pageCount > 1 && (
+                    <nav className="modewise-pager" aria-label="Sales statement pages">
+                        <p>
+                            {pageStart + 1}–{pageStart + pageRows.length} of {rows.length}
+                        </p>
+                        <div className="modewise-pager-controls">
+                            <button
+                                type="button"
+                                onClick={() => setPage(currentPage - 1)}
+                                disabled={currentPage === 1}
+                                aria-label="Previous page"
+                            >
+                                <ChevronLeft size={16} />
+                            </button>
+                            {pageNumbers.map((number) => (
+                                <button
+                                    type="button"
+                                    key={number}
+                                    className={number === currentPage ? "is-current" : ""}
+                                    onClick={() => setPage(number)}
+                                    aria-label={`Page ${number}`}
+                                    aria-current={number === currentPage ? "page" : undefined}
+                                >
+                                    {number}
+                                </button>
+                            ))}
+                            <button
+                                type="button"
+                                onClick={() => setPage(currentPage + 1)}
+                                disabled={currentPage === pageCount}
+                                aria-label="Next page"
+                            >
+                                <ChevronRight size={16} />
+                            </button>
+                        </div>
+                    </nav>
                 )}
             </Container>
         </div>

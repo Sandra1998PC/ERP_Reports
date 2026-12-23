@@ -1,3 +1,38 @@
+.shop-sales-identity {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+}
+
+.shop-sales-identity strong {
+    color: var(--tone-ink);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+}
+
+.shop-sales-identity em {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--tone-wash);
+    color: var(--tone-mid);
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.shop-sales-name-link:hover .shop-sales-identity strong,
+.shop-sales-name-link:focus-visible .shop-sales-identity strong {
+    text-decoration: underline;
+}
+
 .shop-sales-toolbar {
     display: flex;
     align-items: center;
@@ -369,12 +404,23 @@
         font-weight: 600;
     }
 
-    .shop-sales-phone-head .shop-sales-name-link {
+    .shop-sales-phone-head .shop-sales-name-link,
+    .shop-sales-phone-head .shop-sales-identity {
         flex: 1;
         min-width: 0;
         color: #0f172a;
         font-size: 15px;
         font-weight: 600;
+    }
+
+    .shop-sales-phone-head .shop-sales-identity em {
+        display: inline-flex;
+        color: var(--tone-mid);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-transform: none;
+        background: var(--tone-wash);
     }
 
     .shop-sales-phone-head svg {
@@ -399,7 +445,7 @@
         padding: 0;
     }
 
-    .shop-sales-phone-card em,
+    .shop-sales-phone-card > div em,
     .shop-sales-grand em {
         display: block;
         color: #94a3b8;

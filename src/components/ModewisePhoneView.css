@@ -1,0 +1,385 @@
+.modewise-phone,
+.modewise-phone-header {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .modewise-phone {
+        display: block;
+        padding: 0 0 20px;
+        background: #f4f2fb;
+    }
+
+    .orders-modewise-page .sales-heading,
+    .modewise-page .sales-heading,
+    .orders-modewise-page .orders-modewise-card,
+    .modewise-page .modewise-card,
+    .orders-modewise-page .orders-modewise-pager,
+    .modewise-page .modewise-pager {
+        display: none;
+    }
+
+    .orders-modewise-page,
+    .modewise-page {
+        background: #f4f2fb;
+        padding-bottom: 0;
+    }
+
+    .orders-modewise-page .sales-filter-card,
+    .modewise-page .sales-filter-card {
+        margin: 12px 12px 12px;
+    }
+
+    .modewise-phone-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 12px 12px;
+        background: #ffffff;
+        border-bottom: 1px solid #efeaf8;
+    }
+
+    .modewise-phone-back {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        color: #1e1033;
+        cursor: pointer;
+    }
+
+    .modewise-phone-header h1 {
+        margin: 0;
+        color: #1e1033;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
+
+    .modewise-phone-header p {
+        margin: 2px 0 0;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .modewise-phone-search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 12px 12px 0;
+        padding: 0 12px;
+        height: 42px;
+        border: 1px solid #e6e1f2;
+        border-radius: 12px;
+        background: #ffffff;
+        color: #94a3b8;
+    }
+
+    .modewise-phone-search input {
+        width: 100%;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: #0f172a;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .modewise-phone-filters {
+        display: flex;
+        gap: 8px;
+        margin: 10px 12px 0;
+    }
+
+    .modewise-phone-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        padding: 7px 10px;
+        border: 1px solid #e6e1f2;
+        border-radius: 999px;
+        background: #ffffff;
+        color: #5b21b6;
+    }
+
+    .modewise-phone-chip select,
+    .modewise-phone-toolbar select {
+        max-width: 180px;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .modewise-phone-kpis {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin: 12px 12px 0;
+    }
+
+    .modewise-phone-kpis article {
+        min-width: 0;
+        padding: 10px 8px;
+        border-radius: 14px;
+        background: #ffffff;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .modewise-phone-kpis span,
+    .modewise-phone-kpis em {
+        display: block;
+        color: #64748b;
+        font-size: 10px;
+        font-style: normal;
+        font-weight: 600;
+    }
+
+    .modewise-phone-kpis strong {
+        display: block;
+        margin-top: 4px;
+        color: #1e1033;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        overflow-wrap: anywhere;
+    }
+
+    .modewise-phone-kpis .is-pending {
+        background: #fff7ed;
+    }
+
+    .modewise-phone-kpis .is-pending strong {
+        color: #c2410c;
+    }
+
+    .modewise-phone-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 14px 12px 8px;
+    }
+
+    .modewise-phone-toolbar p {
+        margin: 0;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .modewise-phone-toolbar label {
+        padding: 6px 8px;
+        border: 1px solid #e6e1f2;
+        border-radius: 999px;
+        background: #ffffff;
+    }
+
+    .modewise-phone-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin: 0 12px;
+    }
+
+    .modewise-phone-card {
+        padding: 12px;
+        border: 1px solid #efeaf8;
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .modewise-phone-card header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .modewise-phone-card header strong {
+        color: #1e1033;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .modewise-phone-card header span {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-left: auto;
+        color: #64748b;
+        font-size: 11px;
+        font-weight: 500;
+    }
+
+    .modewise-phone-card header em {
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #f3e8ff;
+        color: #6d28d9;
+        font-size: 10px;
+        font-style: normal;
+        font-weight: 700;
+    }
+
+    .modewise-phone-card h2 {
+        margin: 6px 0 10px;
+        color: #0f172a;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+    }
+
+    .modewise-phone-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .modewise-phone-metrics em {
+        display: block;
+        color: #94a3b8;
+        font-size: 11px;
+        font-style: normal;
+        font-weight: 500;
+    }
+
+    .modewise-phone-metrics b {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+        margin-top: 2px;
+        color: #1e1033;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .modewise-phone-metrics b.is-due {
+        color: #c2410c;
+    }
+
+    .modewise-phone-metrics b.is-paid {
+        color: #15803d;
+    }
+
+    .modewise-phone-metrics i {
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: #dcfce7;
+        color: #15803d;
+        font-size: 10px;
+        font-style: normal;
+        font-weight: 700;
+    }
+
+    .modewise-phone-card footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+    }
+
+    .modewise-phone-card footer span {
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: #f8fafc;
+        color: #475569;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .modewise-phone-card footer .is-cash {
+        background: #ecfdf5;
+        color: #047857;
+    }
+
+    .modewise-phone-card footer .is-card {
+        background: #f5f3ff;
+        color: #6d28d9;
+    }
+
+    .modewise-phone-card footer .is-online {
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    .modewise-phone-card footer .is-cheque {
+        background: #fff7ed;
+        color: #c2410c;
+    }
+
+    .modewise-phone-empty {
+        margin: 8px 12px 0;
+        padding: 18px 12px;
+        border-radius: 14px;
+        background: #ffffff;
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 500;
+        text-align: center;
+    }
+
+    .modewise-phone-pager {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin: 12px 12px 0;
+        padding: 10px 12px;
+        border: 1px solid #efeaf8;
+        border-radius: 16px;
+        background: #ffffff;
+    }
+
+    .modewise-phone-pager p {
+        margin: 0;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .modewise-phone-pager div {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+    }
+
+    .modewise-phone-pager button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 32px;
+        height: 32px;
+        padding: 0 8px;
+        border: 1px solid #e6e1f2;
+        border-radius: 999px;
+        background: #ffffff;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .modewise-phone-pager button.is-current {
+        border-color: transparent;
+        background: #6d28d9;
+        color: #ffffff;
+    }
+
+    .modewise-phone-pager button:not(:disabled) {
+        cursor: pointer;
+    }
+
+    .modewise-phone-pager button:disabled {
+        opacity: 0.4;
+    }
+}

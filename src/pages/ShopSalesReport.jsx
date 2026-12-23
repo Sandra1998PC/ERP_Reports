@@ -115,7 +115,8 @@ function ShopSalesReport() {
         const nextShops = extractRows(response)
             .map((shop) => ({
                 SHOPID: shop.SHOPID,
-                SHOPNAME: String(shop.SHOPNAME ?? "").trim() || "Unknown Branch"
+                SHOPNAME: String(shop.SHOPNAME ?? "").trim() || "Unknown Branch",
+                SHOPALIAS: String(shop.SHOPALIAS ?? "").trim()
             }))
             .filter((shop) => shop.SHOPID != null && shop.SHOPID !== "")
             .sort((left, right) => Number(left.SHOPID) - Number(right.SHOPID));
@@ -166,6 +167,7 @@ function ShopSalesReport() {
                     return {
                         shopId: shop.SHOPID,
                         shopName: shop.SHOPNAME,
+                        shopAlias: shop.SHOPALIAS,
                         bill: amounts.bill,
                         advance: amounts.advance,
                         balance: amounts.balance,
@@ -176,6 +178,7 @@ function ShopSalesReport() {
                     return {
                         shopId: shop.SHOPID,
                         shopName: shop.SHOPNAME,
+                        shopAlias: shop.SHOPALIAS,
                         bill: 0,
                         advance: 0,
                         balance: 0,
@@ -220,6 +223,7 @@ function ShopSalesReport() {
                 dbCode,
                 shopId: row.shopId,
                 shopName: row.shopName,
+                shopAlias: row.shopAlias,
                 fromDate,
                 toDate,
                 backPath: "/sales-reports"
