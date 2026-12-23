@@ -1031,7 +1031,10 @@ function DailyStatementReport() {
                         <h1>{salesShop ? "Daily Statement" : reportName}</h1>
                         {!salesShop && <p>Daily Statement Summary</p>}
                         {salesShop && (
-                            <p className="dash-header-alias">{salesShop.SHOPALIAS || salesShop.SHOPNAME}</p>
+                            <p className="dash-header-alias">
+                                <strong>{salesShop.SHOPNAME}</strong>
+                                {salesShop.SHOPALIAS ? <em>{salesShop.SHOPALIAS}</em> : null}
+                            </p>
                         )}
                     </div>
                 </header>
@@ -1136,7 +1139,10 @@ function DailyStatementReport() {
                                         aria-expanded={open}
                                         onClick={() => toggleShop(shop)}
                                     >
-                                        <span>{shop.SHOPNAME}</span>
+                                        <span className="statement-accordion-identity">
+                                            <strong>{shop.SHOPNAME}</strong>
+                                            {shop.SHOPALIAS ? <em>{shop.SHOPALIAS}</em> : null}
+                                        </span>
                                         <ChevronDown size={20} />
                                     </button>
                                     {open && (
