@@ -70,9 +70,13 @@ function ShopSalesChartModal({
             const bill = Math.max(Number(row.bill) || 0, 0);
             const advance = Math.max(Number(row.advance) || 0, 0);
             const balance = Math.max(Number(row.balance) || 0, 0);
+            const name = row.shopName || row.shopAlias || "Shop";
+            const alias = row.shopAlias && row.shopAlias !== row.shopName ? row.shopAlias : "";
             return {
                 id: row.shopId,
-                name: row.shopName,
+                name,
+                alias,
+                label: alias ? `${name} (${alias})` : name,
                 bill,
                 advance,
                 balance,
@@ -82,7 +86,7 @@ function ShopSalesChartModal({
 
         return prepared
             .filter((shop) => !hideZero || shop.total > 0)
-            .sort((left, right) => right.total - left.total || String(left.name).localeCompare(String(right.name)));
+            .sort((left, right) => right.total - left.total || String(left.label).localeCompare(String(right.label)));
     }, [rows, hideZero]);
 
     const peak = shops.reduce((highest, shop) => Math.max(highest, shop.total), 0);
@@ -154,7 +158,10 @@ function ShopSalesChartModal({
                         <div className="shop-sales-chart-rows">
                             {shops.map((shop) => (
                                 <div className="shop-sales-chart-row" key={shop.id}>
-                                    <span className="shop-sales-chart-name" title={shop.name}>{shop.name}</span>
+                                    <span className="shop-sales-chart-name" title={shop.label}>
+                                        <strong>{shop.name}</strong>
+                                        {shop.alias ? <em>{shop.alias}</em> : null}
+                                    </span>
                                     <div className="shop-sales-chart-track">
                                         <div
                                             className="shop-sales-chart-stack"
@@ -168,7 +175,7 @@ function ShopSalesChartModal({
                                                             width: `${(shop[series.key] / shop.total) * 100}%`,
                                                             background: series.color
                                                         }}
-                                                        title={`${shop.name}: ${series.label} ${formatAmount(shop[series.key])}`}
+                                                        title={`${shop.label}: ${series.label} ${formatAmount(shop[series.key])}`}
                                                     />
                                                 ) : null
                                             ))}

@@ -62,10 +62,26 @@
     }
 
     .modewise-phone-header p {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
         margin: 2px 0 0;
         color: #64748b;
         font-size: 12px;
         font-weight: 500;
+    }
+
+    .modewise-phone-header p em {
+        display: inline-flex;
+        align-items: center;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: #f3e8ff;
+        color: #6d28d9;
+        font-size: 10px;
+        font-style: normal;
+        font-weight: 700;
     }
 
     .modewise-phone-search {
@@ -203,12 +219,45 @@
         display: flex;
         align-items: center;
         gap: 8px;
+        flex-wrap: wrap;
     }
 
     .modewise-phone-card header strong {
+        min-width: 0;
         color: #1e1033;
         font-size: 13px;
         font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .modewise-phone-card header strong.modewise-phone-order-no {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 4px;
+        max-width: 100%;
+        padding: 3px 8px;
+        border: 1px solid #ddd6fe;
+        border-radius: 8px;
+        background: linear-gradient(180deg, #f5f3ff 0%, #ede9fe 100%);
+        color: #5b21b6;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    .modewise-phone-card header strong.modewise-phone-order-no span {
+        margin-left: 0;
+        color: #6d28d9;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+    }
+
+    .modewise-phone-card header strong.modewise-phone-order-no b {
+        color: #4c1d95;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.01em;
     }
 
     .modewise-phone-card header span {

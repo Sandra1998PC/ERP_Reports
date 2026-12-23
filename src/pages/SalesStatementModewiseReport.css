@@ -44,6 +44,96 @@
     background: #ffffff !important;
 }
 
+.sales-modewise-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.sales-modewise-search,
+.sales-modewise-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--tone-line);
+    border-radius: 12px;
+    background: #ffffff;
+    color: var(--tone-mid);
+}
+
+.sales-modewise-search {
+    flex: 1 1 260px;
+}
+
+.sales-modewise-search input,
+.sales-modewise-chip select {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--tone-ink);
+    font-size: 14px;
+    font-weight: 500;
+    outline: none;
+}
+
+.sales-modewise-chip select {
+    cursor: pointer;
+}
+
+.sales-modewise-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.sales-modewise-kpis article {
+    min-width: 0;
+    padding: 16px 18px;
+    border: 1px solid var(--tone-line);
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.sales-modewise-kpis span,
+.sales-modewise-kpis em {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 600;
+}
+
+.sales-modewise-kpis strong {
+    display: block;
+    margin-top: 6px;
+    color: var(--tone-ink);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+}
+
+.sales-modewise-kpis em {
+    margin-top: 4px;
+    color: var(--tone-mid);
+}
+
+.sales-modewise-kpis .is-pending {
+    background: #fff7ed;
+    border-color: #fed7aa;
+}
+
+.sales-modewise-kpis .is-pending strong {
+    color: #c2410c;
+}
+
 .modewise-card {
     overflow-x: auto;
     border: 1px solid var(--tone-line);
@@ -220,6 +310,12 @@
     .modewise-page .sales-filter-card .form-label svg {
         display: block;
         color: var(--tone-mid);
+    }
+
+    .sales-modewise-filters,
+    .sales-modewise-kpis,
+    .sales-modewise-empty {
+        display: none;
     }
 
     .modewise-card {

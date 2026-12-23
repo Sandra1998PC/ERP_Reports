@@ -376,7 +376,10 @@ function ShopSalesReport() {
                                                 className="shop-sales-name-link"
                                                 onClick={() => openModewiseReport(row)}
                                             >
-                                                {row.shopName}
+                                                <span className="shop-sales-identity">
+                                                    <strong>{row.shopName}</strong>
+                                                    {row.shopAlias ? <em>{row.shopAlias}</em> : null}
+                                                </span>
                                             </button>
                                         </td>
                                         <td>{formatAmount(row.bill)}</td>
@@ -424,7 +427,10 @@ function ShopSalesReport() {
                                         onClick={() => openModewiseReport(row)}
                                     >
                                         <span className="shop-sales-rank">#{index + 1}</span>
-                                        <span className="shop-sales-name-link">{row.shopName}</span>
+                                        <span className="shop-sales-identity">
+                                            <strong>{row.shopName}</strong>
+                                            {row.shopAlias ? <em>{row.shopAlias}</em> : null}
+                                        </span>
                                         <ChevronRight size={18} />
                                     </button>
                                     <div>

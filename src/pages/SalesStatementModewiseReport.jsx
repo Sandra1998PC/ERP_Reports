@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Alert, Card, Col, Container, Form, Row, Spinner } from "react-bootstrap";
-import { ArrowLeft, CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, Filter, Search } from "lucide-react";
 import ReportDatePicker from "../components/ReportDatePicker";
 import ModewisePhoneView, { ModewisePhoneHeader } from "../components/ModewisePhoneView";
 import { getSalesStatementModewiseReportAPI } from "../services/allAPIs";
@@ -14,6 +14,11 @@ const IDENTITY_KEYS = ["Bill Date", "Bill No", "Patient"];
 const AMOUNT_KEYS = ["Bill Amt", "Advance", "Bal.Sales Amt", "Cash", "Card", "Online", "Cheque"];
 const TEXT_KEYS = ["PAYMENTTYPE"];
 const PAGE_SIZE = 10;
+const PAYMENT_KEYS = ["Cash", "Card", "Online", "Cheque"];
+const MONTH_INDEX = {
+    Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5,
+    Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11
+};
 
 const getToday = () => {
     const today = new Date();
@@ -111,7 +116,27 @@ const formatAmount = (value, blankZero = false) => {
     }).format(amount);
 };
 
+const formatKpiAmount = (value) => `₹${formatAmount(value)}`;
+
 const isAmountKey = (key) => AMOUNT_KEYS.includes(key) || /amt|amount|cash|card|online|cheque|credit|gpay|advance/i.test(key);
+
+const parseRowDate = (value) => {
+    const text = String(value ?? "").trim();
+    const named = text.match(/^(\d{1,2})[\/\-]([A-Za-z]{3})[\/\-](\d{2,4})$/);
+    if (named) {
+        const year = named[3].length === 2 ? 2000 + Number(named[3]) : Number(named[3]);
+        const month = MONTH_INDEX[named[2].slice(0, 1).toUpperCase() + named[2].slice(1, 3).toLowerCase()];
+        if (month != null) return new Date(year, month, Number(named[1])).getTime();
+    }
+    const iso = Date.parse(text);
+    return Number.isFinite(iso) ? iso : 0;
+};
+
+const paymentEntries = (row) => (
+    PAYMENT_KEYS
+        .map((key) => ({ key, amount: toAmount(row[key]) }))
+        .filter((entry) => entry.amount > 0)
+);
 
 const buildColumns = (rows) => {
     const keys = [];
@@ -145,6 +170,9 @@ function SalesStatementModewiseReport() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [page, setPage] = useState(1);
+    const [query, setQuery] = useState("");
+    const [paymentFilter, setPaymentFilter] = useState("all");
+    const [sortOrder, setSortOrder] = useState("latest");
     const toDatePickerRef = useRef(null);
     const loadSeq = useRef(0);
 
@@ -219,19 +247,51 @@ function SalesStatementModewiseReport() {
     };
 
     const columns = useMemo(() => buildColumns(rows), [rows]);
+    const paymentOptions = useMemo(() => {
+        const found = new Set();
+        rows.forEach((row) => {
+            paymentEntries(row).forEach((entry) => found.add(entry.key));
+        });
+        return ["all", ...PAYMENT_KEYS.filter((key) => found.has(key))];
+    }, [rows]);
+    const visibleRows = useMemo(() => {
+        const needle = query.trim().toLowerCase();
+        const filtered = rows.filter((row) => {
+            const haystack = `${cellText(row.Patient)} ${cellText(row["Bill No"])}`.toLowerCase();
+            if (needle && !haystack.includes(needle)) return false;
+            if (paymentFilter === "all") return true;
+            if (toAmount(row[paymentFilter]) > 0) return true;
+            return cellText(row.PAYMENTTYPE).toLowerCase() === paymentFilter.toLowerCase();
+        });
+
+        return [...filtered].sort((left, right) => {
+            const dateDiff = parseRowDate(left["Bill Date"]) - parseRowDate(right["Bill Date"]);
+            const numberDiff = String(cellText(left["Bill No"])).localeCompare(String(cellText(right["Bill No"])), undefined, { numeric: true });
+            const result = dateDiff || numberDiff;
+            return sortOrder === "latest" ? -result : result;
+        });
+    }, [paymentFilter, query, rows, sortOrder]);
     const totals = useMemo(() => {
         const next = {};
         columns.forEach((key) => {
             if (isAmountKey(key)) {
-                next[key] = rows.reduce((sum, row) => sum + toAmount(row[key]), 0);
+                next[key] = visibleRows.reduce((sum, row) => sum + toAmount(row[key]), 0);
             }
         });
         return next;
-    }, [columns, rows]);
-    const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+    }, [columns, visibleRows]);
+    const kpiTotals = useMemo(() => visibleRows.reduce(
+        (sum, row) => ({
+            total: sum.total + toAmount(row["Bill Amt"]),
+            advance: sum.advance + toAmount(row.Advance),
+            balance: sum.balance + toAmount(row["Bal.Sales Amt"])
+        }),
+        { total: 0, advance: 0, balance: 0 }
+    ), [visibleRows]);
+    const pageCount = Math.max(1, Math.ceil(visibleRows.length / PAGE_SIZE));
     const currentPage = Math.min(page, pageCount);
     const pageStart = (currentPage - 1) * PAGE_SIZE;
-    const pageRows = rows.slice(pageStart, pageStart + PAGE_SIZE);
+    const pageRows = visibleRows.slice(pageStart, pageStart + PAGE_SIZE);
     const pageNumbers = useMemo(() => {
         const windowSize = 5;
         const endPage = Math.min(pageCount, Math.max(currentPage + 2, windowSize));
@@ -241,7 +301,7 @@ function SalesStatementModewiseReport() {
 
     useEffect(() => {
         setPage(1);
-    }, [rows, fromDate, toDate]);
+    }, [rows, fromDate, toDate, query, paymentFilter, sortOrder]);
 
     const renderCell = (row, key) => {
         if (key === "Bill Date") return formatDisplayDate(row[key]);
@@ -280,6 +340,7 @@ function SalesStatementModewiseReport() {
                 <ModewisePhoneHeader
                     title="Sales Statement"
                     shopName={shopName}
+                    shopAlias={shopAlias}
                     countLabel={`${rows.length} ${rows.length === 1 ? "Bill" : "Bills"}`}
                     onBack={goBack}
                 />
@@ -362,10 +423,79 @@ function SalesStatementModewiseReport() {
                         cellText={cellText}
                         onBack={goBack}
                         showHeader={false}
+                        query={query}
+                        onQueryChange={setQuery}
+                        paymentFilter={paymentFilter}
+                        onPaymentFilterChange={setPaymentFilter}
+                        sortOrder={sortOrder}
+                        onSortOrderChange={setSortOrder}
                     />
                 )}
 
                 {!loading && rows.length > 0 && (
+                    <div className="sales-modewise-kpis">
+                        <article>
+                            <span>Total Bills</span>
+                            <strong>{formatKpiAmount(kpiTotals.total)}</strong>
+                            <em>{visibleRows.length} {visibleRows.length === 1 ? "Bill" : "Bills"}</em>
+                        </article>
+                        <article>
+                            <span>Advance Paid</span>
+                            <strong>{formatKpiAmount(kpiTotals.advance)}</strong>
+                        </article>
+                        <article className="is-pending">
+                            <span>Bal. Pending</span>
+                            <strong>{formatKpiAmount(kpiTotals.balance)}</strong>
+                        </article>
+                    </div>
+                )}
+
+                {!loading && rows.length > 0 && (
+                    <div className="sales-modewise-filters">
+                        <label className="sales-modewise-search">
+                            <Search size={16} />
+                            <input
+                                type="search"
+                                value={query}
+                                onChange={(event) => setQuery(event.target.value)}
+                                placeholder="Search patient, bill no..."
+                                aria-label="Search patient, bill no..."
+                            />
+                        </label>
+                        <label className="sales-modewise-chip">
+                            <Filter size={14} />
+                            <select
+                                value={paymentFilter}
+                                onChange={(event) => setPaymentFilter(event.target.value)}
+                                aria-label="Filter by payment type"
+                            >
+                                {paymentOptions.map((option) => (
+                                    <option key={option} value={option}>
+                                        {option === "all" ? "Filter by Payment Type" : option}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        <label className="sales-modewise-chip">
+                            <select
+                                value={sortOrder}
+                                onChange={(event) => setSortOrder(event.target.value)}
+                                aria-label="Sort order"
+                            >
+                                <option value="latest">Latest first</option>
+                                <option value="oldest">Oldest first</option>
+                            </select>
+                        </label>
+                    </div>
+                )}
+
+                {!loading && rows.length > 0 && visibleRows.length === 0 && (
+                    <Alert variant="light" className="sales-alert sales-modewise-empty">
+                        No matching bills for this search.
+                    </Alert>
+                )}
+
+                {!loading && visibleRows.length > 0 && (
                     <div className="modewise-card">
                         <table>
                             <thead>
@@ -405,10 +535,10 @@ function SalesStatementModewiseReport() {
                     </div>
                 )}
 
-                {!loading && !error && pageCount > 1 && (
+                {!loading && !error && visibleRows.length > 0 && pageCount > 1 && (
                     <nav className="modewise-pager" aria-label="Sales statement pages">
                         <p>
-                            {pageStart + 1}–{pageStart + pageRows.length} of {rows.length}
+                            {pageStart + 1}–{pageStart + pageRows.length} of {visibleRows.length}
                         </p>
                         <div className="modewise-pager-controls">
                             <button

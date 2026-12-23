@@ -168,6 +168,7 @@ function ShopOrdersReport() {
                     return {
                         shopId: shop.SHOPID,
                         shopName: shop.SHOPNAME,
+                        shopAlias: shop.SHOPALIAS,
                         bill: amounts.bill,
                         advance: amounts.advance,
                         balance: amounts.balance,
@@ -178,6 +179,7 @@ function ShopOrdersReport() {
                     return {
                         shopId: shop.SHOPID,
                         shopName: shop.SHOPNAME,
+                        shopAlias: shop.SHOPALIAS,
                         bill: 0,
                         advance: 0,
                         balance: 0,
@@ -222,6 +224,7 @@ function ShopOrdersReport() {
                 dbCode,
                 shopId: row.shopId,
                 shopName: row.shopName,
+                shopAlias: row.shopAlias,
                 fromDate,
                 toDate,
                 backPath: "/sales-orders"
@@ -374,7 +377,10 @@ function ShopOrdersReport() {
                                                 className="shop-sales-name-link"
                                                 onClick={() => openModewiseReport(row)}
                                             >
-                                                {row.shopName}
+                                                <span className="shop-sales-identity">
+                                                    <strong>{row.shopName}</strong>
+                                                    {row.shopAlias ? <em>{row.shopAlias}</em> : null}
+                                                </span>
                                             </button>
                                         </td>
                                         <td>{formatAmount(row.bill)}</td>
@@ -422,7 +428,10 @@ function ShopOrdersReport() {
                                         onClick={() => openModewiseReport(row)}
                                     >
                                         <span className="shop-sales-rank">#{index + 1}</span>
-                                        <span className="shop-sales-name-link">{row.shopName}</span>
+                                        <span className="shop-sales-identity">
+                                            <strong>{row.shopName}</strong>
+                                            {row.shopAlias ? <em>{row.shopAlias}</em> : null}
+                                        </span>
                                         <ChevronRight size={18} />
                                     </button>
                                     <div>

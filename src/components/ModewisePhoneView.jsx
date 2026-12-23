@@ -35,7 +35,7 @@ const paymentEntries = (row, toAmount) => {
     return entries;
 };
 
-export function ModewisePhoneHeader({ title, shopName, countLabel, onBack }) {
+export function ModewisePhoneHeader({ title, shopName, shopAlias, countLabel, onBack }) {
     return (
         <header className="modewise-phone-header">
             <button type="button" className="modewise-phone-back" onClick={onBack} aria-label="Back">
@@ -43,7 +43,11 @@ export function ModewisePhoneHeader({ title, shopName, countLabel, onBack }) {
             </button>
             <div>
                 <h1>{title}</h1>
-                <p>{shopName || "Shop"} • {countLabel}</p>
+                <p>
+                    <span>{shopName || "Shop"}</span>
+                    {shopAlias ? <em>{shopAlias}</em> : null}
+                    <span>• {countLabel}</span>
+                </p>
             </div>
         </header>
     );
@@ -58,6 +62,7 @@ function ModewisePhoneView({
     amountLabel,
     typeLabel,
     numberKey,
+    numberLabel,
     dateKey,
     patientKey,
     totalKey,
@@ -68,12 +73,24 @@ function ModewisePhoneView({
     toAmount,
     cellText,
     onBack,
-    showHeader = true
+    showHeader = true,
+    query: queryProp,
+    onQueryChange,
+    paymentFilter: paymentFilterProp,
+    onPaymentFilterChange,
+    sortOrder: sortOrderProp,
+    onSortOrderChange
 }) {
-    const [query, setQuery] = useState("");
-    const [paymentFilter, setPaymentFilter] = useState("all");
-    const [sortOrder, setSortOrder] = useState("latest");
+    const [internalQuery, setInternalQuery] = useState("");
+    const [internalPaymentFilter, setInternalPaymentFilter] = useState("all");
+    const [internalSortOrder, setInternalSortOrder] = useState("latest");
     const [page, setPage] = useState(1);
+    const query = queryProp ?? internalQuery;
+    const paymentFilter = paymentFilterProp ?? internalPaymentFilter;
+    const sortOrder = sortOrderProp ?? internalSortOrder;
+    const setQuery = onQueryChange ?? setInternalQuery;
+    const setPaymentFilter = onPaymentFilterChange ?? setInternalPaymentFilter;
+    const setSortOrder = onSortOrderChange ?? setInternalSortOrder;
 
     const paymentOptions = useMemo(() => {
         const found = new Set();
@@ -211,7 +228,14 @@ function ModewisePhoneView({
                         return (
                             <article className="modewise-phone-card" key={`${cellText(row[numberKey]) || pageStart + index}`}>
                                 <header>
-                                    <strong>#{cellText(row[numberKey]) || "—"}</strong>
+                                    {numberLabel ? (
+                                        <strong className="modewise-phone-order-no">
+                                            <span>{numberLabel} :</span>
+                                            <b>{cellText(row[numberKey]) || "—"}</b>
+                                        </strong>
+                                    ) : (
+                                        <strong>#{cellText(row[numberKey]) || "—"}</strong>
+                                    )}
                                     <span>
                                         <CalendarDays size={12} />
                                         {formatDisplayDate(row[dateKey]) || "—"}
