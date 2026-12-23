@@ -412,6 +412,7 @@ function SalesStatementModewiseReport() {
                         amountLabel="Bill Amt"
                         typeLabel="Sales"
                         numberKey="Bill No"
+                        numberLabel="Bill No"
                         dateKey="Bill Date"
                         patientKey="Patient"
                         totalKey="Bill Amt"
