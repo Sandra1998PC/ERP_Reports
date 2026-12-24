@@ -79,6 +79,10 @@ const shopXml = (shopId) => (
     `<Root><Row><SHOPID>${String(shopId).replace(/[<>&]/g, "")}</SHOPID></Row></Root>`
 );
 
+const salesShopXml = (shopId) => (
+    `<root><row><shopid>${String(shopId).replace(/[<>&]/g, "")}</shopid></row></root>`
+);
+
 const cellText = (value) => {
     if (value == null || value === "") return "";
     if (typeof value === "number") return Number.isFinite(value) ? String(value) : "";
@@ -925,7 +929,7 @@ function DailyStatementReport() {
                 parYearID: getFinancialYearId(from),
                 parSDate: formatApiDate(from),
                 parEDate: formatApiDate(to),
-                parShopID: shopXml(shopId)
+                parShopID: salesShopXml(shopId)
             });
             if (seq !== salesSeq.current) return;
             setSalesRows(extractRows(response).sort(

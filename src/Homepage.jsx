@@ -1,6 +1,7 @@
 import { useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { Container, Row, Col } from "react-bootstrap";
+import { ChevronRight } from "lucide-react";
 import WelcomeSection from "./components/WelcomeSection";
 import ReportCard from "./components/ReportCard";
 import { AppShellContext } from "./components/AppShell";
@@ -14,14 +15,18 @@ const reports = [
         path: "/daybook",
         tone: "violet",
         spark: "violet",
-        sparkLabel: "Daily trend"
+        sparkLabel: "Daily trend",
+        featured: true,
+        phoneSpan: 12,
+        phoneKicker: "Today's summary"
     },
     {
         name: "Shop Status",
         description: "Monitor shop-wise business status.",
         path: "/shop-status",
         tone: "orange",
-        status: "Shop overview"
+        status: "Shop overview",
+        phoneDash: true
     },
     {
         name: "Stocks",
@@ -29,7 +34,8 @@ const reports = [
         path: "/stocks",
         tone: "green",
         spark: "green",
-        sparkLabel: "Stock levels"
+        sparkLabel: "Stock levels",
+        phoneBadge: "Stock levels"
     },
     {
         name: "Sales Statement",
@@ -37,14 +43,16 @@ const reports = [
         path: "/sales-statement",
         tone: "blue",
         spark: "blue",
-        sparkLabel: "Sales volume"
+        sparkLabel: "Sales volume",
+        phoneSpark: true
     },
     {
         name: "Bank Cash",
         description: "Manage bank accounts & cash flows.",
         path: "/bank-cash",
         tone: "sky",
-        spark: "sky"
+        spark: "sky",
+        phoneDash: true
     },
     {
         name: "GRN Statement",
@@ -56,13 +64,17 @@ const reports = [
         name: "Products",
         description: "Catalog inventory & product analytics.",
         path: "/products",
-        tone: "cyan"
+        tone: "cyan",
+        phoneBadge: "Inventory list"
     },
     {
         name: "About",
         description: "Database code, year and company details.",
         path: "/about",
-        tone: "amber"
+        tone: "amber",
+        phoneSpan: 12,
+        wide: true,
+        phoneAbout: "System & Support Info"
     }
 ];
 
@@ -71,7 +83,22 @@ const transactions = [
         name: "Stock Take",
         description: "Enter a stock take transaction.",
         path: "/stock-take",
-        tone: "teal"
+        tone: "teal",
+        phoneBadge: "Enter count"
+    },
+    {
+        name: "Shop Order",
+        description: "Create and update shop orders.",
+        path: "/shop-order",
+        tone: "violet",
+        phoneBadge: "Shop orders"
+    },
+    {
+        name: "Party Order",
+        description: "Create and update party orders.",
+        path: "/party-order",
+        tone: "blue",
+        phoneBadge: "Party orders"
     }
 ];
 
@@ -122,7 +149,7 @@ const HomePage = () => {
 
                             <Row className="g-4 report-grid">
                                 {visibleReports.map((report) => (
-                                    <Col key={report.name} xs={4} sm={6} xl={3}>
+                                    <Col key={report.name} xs={report.phoneSpan || 6} sm={6} xl={3}>
                                         <ReportCard
                                             report={report}
                                             onClick={() => openReport(report)}
@@ -141,11 +168,12 @@ const HomePage = () => {
                                 <span className="modules-pill">
                                     {transactions.length} {transactions.length === 1 ? "Transaction" : "Transactions"}
                                 </span>
+                                <ChevronRight className="section-phone-chevron" size={20} aria-hidden="true" />
                             </div>
 
                             <Row className="g-4 report-grid">
                                 {transactions.map((item) => (
-                                    <Col key={item.name} xs={4} sm={6} xl={3}>
+                                    <Col key={item.name} xs={item.phoneSpan || 6} sm={6} xl={3}>
                                         <ReportCard
                                             report={item}
                                             onClick={() => openReport(item)}

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Modal, Form, Spinner } from "react-bootstrap";
-import { Store } from "lucide-react";
+import { ChevronRight, Search, Store, X } from "lucide-react";
 import { getShopsDataAPI } from "../services/allAPIs";
 import "./DatabaseModal.css";
+import "./BranchModal.css";
 
 const extractRows = (response) => {
     const result = response?.data ?? response;
@@ -11,6 +12,15 @@ const extractRows = (response) => {
     if (Array.isArray(result?.data)) return result.data;
     if (Array.isArray(result?.Data)) return result.Data;
     return [];
+};
+
+const branchNumber = (shop, index) => {
+    const raw = shop.SHOPID ?? shop.SHOPCODE ?? index + 1;
+    const numeric = Number(raw);
+    if (Number.isFinite(numeric) && String(raw).trim() !== "") {
+        return String(numeric).padStart(2, "0");
+    }
+    return String(raw || index + 1).padStart(2, "0");
 };
 
 function BranchModal({ show, dbCode, onSelect, onClose, dismissible = false }) {
@@ -76,22 +86,37 @@ function BranchModal({ show, dbCode, onSelect, onClose, dismissible = false }) {
             backdrop={dismissible ? true : "static"}
             keyboard={dismissible}
             onHide={dismissible ? onClose : undefined}
-            dialogClassName="database-modal-dialog"
+            dialogClassName="branch-modal-dialog"
         >
-            <Modal.Body className="database-modal-body">
-                <div className="database-icon">
+            <Modal.Body className="branch-modal-body">
+                {dismissible && (
+                    <button
+                        type="button"
+                        className="branch-modal-close"
+                        onClick={onClose}
+                        aria-label="Close"
+                    >
+                        <X size={16} />
+                    </button>
+                )}
+
+                <div className="branch-modal-icon">
                     <Store size={30} />
                 </div>
 
-                <Form.Label>Select Branch</Form.Label>
-                <Form.Control
-                    type="search"
-                    placeholder="Search by name or code"
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                    aria-label="Search branches"
-                    autoFocus
-                />
+                <h2 className="branch-modal-title">Select Branch</h2>
+
+                <div className="branch-modal-search">
+                    <Search size={18} />
+                    <Form.Control
+                        type="search"
+                        placeholder="Search by name or code"
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                        aria-label="Search branches"
+                        autoFocus
+                    />
+                </div>
 
                 {loading && (
                     <div className="branch-modal-status" role="status">
@@ -100,31 +125,30 @@ function BranchModal({ show, dbCode, onSelect, onClose, dismissible = false }) {
                     </div>
                 )}
 
-                {!loading && error && <div className="database-error">{error}</div>}
+                {!loading && error && <div className="branch-modal-error">{error}</div>}
 
                 {!loading && !error && visibleShops.length === 0 && (
-                    <div className="database-error">No branches match your search.</div>
+                    <div className="branch-modal-error">No branches match your search.</div>
                 )}
 
                 {!loading && visibleShops.length > 0 && (
                     <div className="branch-modal-list">
-                        {visibleShops.map((shop) => (
+                        {visibleShops.map((shop, index) => (
                             <button
                                 type="button"
                                 key={shop.SHOPID ?? shop.SHOPCODE ?? shop.SHOPNAME}
-                                className="branch-modal-item"
+                                className={`branch-modal-item${index === 0 ? " is-active" : ""}`}
                                 onClick={() => onSelect(shop)}
                             >
-                                <strong>{shop.SHOPNAME}</strong>
-                                {(shop.SHOPCODE || shop.SHOPALIAS) && (
-                                    <span>{shop.SHOPCODE || shop.SHOPALIAS}</span>
-                                )}
+                                <span className="branch-modal-index">{branchNumber(shop, index)}</span>
+                                <span className="branch-modal-name">{shop.SHOPNAME}</span>
+                                <ChevronRight size={18} />
                             </button>
                         ))}
                     </div>
                 )}
 
-                <div className="database-footer">
+                <div className="branch-modal-footer">
                     <Store size={14} />
                     ERP Reports
                 </div>

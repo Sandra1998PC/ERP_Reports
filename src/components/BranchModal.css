@@ -1,0 +1,217 @@
+.branch-modal-dialog {
+    max-width: 520px;
+}
+
+.branch-modal-dialog .modal-content {
+    border: none;
+    border-radius: 28px;
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.18);
+    overflow: hidden;
+}
+
+.branch-modal-body {
+    position: relative;
+    padding: 36px 28px 22px;
+}
+
+.branch-modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: #94a3b8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.branch-modal-close:hover,
+.branch-modal-close:focus-visible {
+    background: #e2e8f0;
+    color: #64748b;
+    outline: none;
+}
+
+.branch-modal-icon {
+    width: 72px;
+    height: 72px;
+    margin: 8px auto 18px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(160deg, #8b5cf6 0%, #6d28d9 100%);
+    color: #ffffff;
+    box-shadow: 0 12px 24px rgba(109, 40, 217, 0.28);
+}
+
+.branch-modal-title {
+    margin: 0 0 22px;
+    text-align: center;
+    color: #1e1b4b;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+}
+
+.branch-modal-search {
+    position: relative;
+}
+
+.branch-modal-search svg {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    pointer-events: none;
+}
+
+.branch-modal-search .form-control {
+    height: 48px;
+    padding-left: 42px;
+    border: 1px solid #e9e4f5;
+    border-radius: 12px;
+    background: #f6f3ff;
+    color: #334155;
+    font-size: 14px;
+    box-shadow: none;
+}
+
+.branch-modal-search .form-control::placeholder {
+    color: #94a3b8;
+}
+
+.branch-modal-search .form-control:focus {
+    border-color: #c4b5fd;
+    background: #f8f5ff;
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.12);
+}
+
+.branch-modal-status {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.branch-modal-status p {
+    margin: 0;
+}
+
+.branch-modal-status .spinner-border {
+    color: #6d28d9;
+}
+
+.branch-modal-error {
+    margin-top: 16px;
+    color: #dc2626;
+    font-size: 13px;
+    text-align: center;
+}
+
+.branch-modal-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 320px;
+    margin-top: 16px;
+    padding-right: 4px;
+    overflow: auto;
+}
+
+.branch-modal-item {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 58px;
+    padding: 10px 14px;
+    border: 1px solid #e8edf5;
+    border-radius: 14px;
+    background: #ffffff;
+    text-align: left;
+}
+
+.branch-modal-index {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 6px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #f3e8ff;
+    color: #6d28d9;
+    font-size: 13px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.branch-modal-name {
+    flex: 1;
+    min-width: 0;
+    color: #1e293b;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-align: left;
+}
+
+.branch-modal-item svg {
+    color: #c4b5fd;
+    flex-shrink: 0;
+}
+
+.branch-modal-item:hover,
+.branch-modal-item:focus-visible,
+.branch-modal-item.is-active {
+    border-color: #c4b5fd;
+    background: #f5f0ff;
+    outline: none;
+}
+
+.branch-modal-item:hover .branch-modal-index,
+.branch-modal-item:focus-visible .branch-modal-index,
+.branch-modal-item.is-active .branch-modal-index {
+    background: #ede9fe;
+}
+
+.branch-modal-footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #eef2f7;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+@media (max-width: 576px) {
+    .branch-modal-dialog {
+        margin: 12px;
+    }
+
+    .branch-modal-body {
+        padding: 28px 16px 18px;
+    }
+
+    .branch-modal-title {
+        font-size: 22px;
+    }
+
+    .branch-modal-list {
+        max-height: 46vh;
+    }
+}

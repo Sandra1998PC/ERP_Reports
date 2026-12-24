@@ -12,7 +12,8 @@ export const opticalReports = [
         path: "/sales-orders",
         tone: "violet",
         icon: ShoppingCart,
-        subtitle: "Sales orders"
+        subtitle: "Sales orders",
+        phoneBadge: "Live tracking"
     },
     {
         name: "Sales reports",
@@ -22,7 +23,8 @@ export const opticalReports = [
         spark: "blue",
         sparkLabel: "Sales activity",
         icon: ChartColumn,
-        subtitle: "Sales reports"
+        subtitle: "Sales reports",
+        phoneBars: true
     },
     {
         name: "Daily statement",
@@ -32,6 +34,9 @@ export const opticalReports = [
         spark: "green",
         sparkLabel: "Daily totals",
         icon: CalendarDays,
-        subtitle: "Daily statement"
+        subtitle: "Daily statement",
+        phoneSpan: 12,
+        wide: true,
+        phoneBadge: "Updated daily"
     }
 ];

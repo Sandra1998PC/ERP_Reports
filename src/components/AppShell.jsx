@@ -10,6 +10,7 @@ import {
     LayoutDashboard,
     Package,
     Settings,
+    Balloon,
     Store,
     ChartNoAxesCombined
 } from "lucide-react";
@@ -63,7 +64,9 @@ const reportNav = [
 ];
 
 const transactionNav = [
-    { name: "Stock Take", path: "/stock-take", icon: ClipboardCheck }
+    { name: "Stock Take", path: "/stock-take", icon: ClipboardCheck },
+    { name: "Shop Order", path: "/shop-order", icon: Store },
+    { name: "Party Order", path: "/party-order", icon: Balloon }
 ];
 
 const isCurrent = (path, pathname) => {

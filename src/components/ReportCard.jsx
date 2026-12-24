@@ -11,7 +11,9 @@ import {
     Package,
     Info,
     ArrowUpRight,
+    ChevronRight,
     ShoppingCart,
+    Balloon,
     ChartColumn,
     CalendarDays
 } from "lucide-react";
@@ -21,6 +23,8 @@ const iconMap = {
     "Shop Status": Store,
     Stocks: Boxes,
     "Stock Take": ClipboardCheck,
+    "Shop Order": Store,
+    "Party Order": Balloon,
     "Sales Statement": ChartNoAxesCombined,
     "Bank Cash": Landmark,
     "GRN Statement": ClipboardList,
@@ -51,11 +55,25 @@ const Sparkline = ({ tone }) => (
     </svg>
 );
 
+const MiniBars = () => (
+    <span className="report-phone-bars" aria-hidden="true">
+        <i style={{ height: "8px" }} />
+        <i style={{ height: "14px" }} />
+        <i style={{ height: "10px" }} />
+        <i style={{ height: "16px" }} />
+        <i style={{ height: "12px" }} />
+    </span>
+);
+
 const ReportCard = ({ report, onClick }) => {
     const Icon = iconMap[report.name];
+    const showPhoneChevron = Boolean(report.featured || report.phoneAbout || report.wide);
 
     return (
-        <Card className={`report-card tone-${report.tone} h-100`} onClick={onClick}>
+        <Card
+            className={`report-card tone-${report.tone} h-100${report.featured ? " is-featured" : ""}${report.wide ? " is-wide" : ""}${report.phoneAbout ? " is-about" : ""}`}
+            onClick={onClick}
+        >
             <Card.Body>
                 <div className="report-card-top">
                     <div className="report-icon">
@@ -67,7 +85,18 @@ const ReportCard = ({ report, onClick }) => {
                 </div>
 
                 <div className="report-card-details">
-                    <h5>{report.name}</h5>
+                    {report.phoneKicker && (
+                        <span className="report-phone-kicker">
+                            <span className="report-phone-kicker-dot" />
+                            {report.phoneKicker}
+                        </span>
+                    )}
+                    <h5>
+                        {report.name}
+                        {report.phoneAbout && (
+                            <span className="report-phone-about"> • {report.phoneAbout}</span>
+                        )}
+                    </h5>
                     <p>{report.description}</p>
                     {report.kind && <span className="report-kind">{report.kind}</span>}
                     {report.status && (
@@ -77,12 +106,23 @@ const ReportCard = ({ report, onClick }) => {
                         </span>
                     )}
                     {report.spark && (
-                        <span className={`report-sparkline tone-${report.spark}`}>
+                        <span className={`report-sparkline tone-${report.spark}${report.phoneSpark ? " is-phone-spark" : ""}`}>
                             <Sparkline tone={report.spark} />
                             {report.sparkLabel && <span>{report.sparkLabel}</span>}
                         </span>
                     )}
+                    {report.phoneBadge && (
+                        <span className="report-phone-badge">{report.phoneBadge}</span>
+                    )}
+                    {report.phoneDash && <span className="report-phone-dash" />}
+                    {report.phoneBars && <MiniBars />}
                 </div>
+
+                {showPhoneChevron && (
+                    <span className="report-phone-chevron" aria-hidden="true">
+                        <ChevronRight size={18} />
+                    </span>
+                )}
             </Card.Body>
         </Card>
     );
