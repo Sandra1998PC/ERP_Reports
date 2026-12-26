@@ -1,7 +1,7 @@
 .statement-toolbar {
     display: flex;
     justify-content: flex-end;
-    margin: -12px 0 14px;
+    margin: 8px 0 16px;
 }
 
 .statement-expand-all {
@@ -705,7 +705,7 @@
     }
 
     .statement-page .statement-toolbar {
-        margin-top: -8px;
+        margin-top: 16px;
         margin-bottom: 12px;
     }
 
