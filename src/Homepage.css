@@ -184,6 +184,7 @@ body:has(.modal.show) .home-shell {
 .home-shell .bank-cash-page,
 .home-shell .take-page,
 .home-shell .shop-order-page,
+.home-shell .party-order-page,
 .home-shell .not-found-container {
     min-height: 0;
 }
@@ -824,18 +825,21 @@ body:has(.modal.show) .home-shell {
     }
 
     .home-main:has(.take-phone),
-    .home-main:has(.shop-order-page.is-phone) {
+    .home-main:has(.shop-order-page.is-phone),
+    .home-main:has(.party-order-page.is-phone) {
         overflow: hidden;
     }
 
     .home-main:has(.take-phone) > .take-phone,
-    .home-main:has(.shop-order-page.is-phone) > .shop-order-page {
+    .home-main:has(.shop-order-page.is-phone) > .shop-order-page,
+    .home-main:has(.party-order-page.is-phone) > .party-order-page {
         flex: 1 1 auto;
         min-height: 0;
     }
 
     .home-main:has(.take-phone) > .app-footer,
-    .home-main:has(.shop-order-page.is-phone) > .app-footer {
+    .home-main:has(.shop-order-page.is-phone) > .app-footer,
+    .home-main:has(.party-order-page.is-phone) > .app-footer {
         display: none;
     }
 
@@ -869,6 +873,7 @@ body:has(.modal.show) .home-shell {
     .home-main:has(.take-phone),
     .home-main:has(.take-page),
     .home-main:has(.shop-order-page),
+    .home-main:has(.party-order-page),
     .home-main:has(.sales-page),
     .home-main:has(.bank-cash-page),
     .home-main:has(.shop-status-page),

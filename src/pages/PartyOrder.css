@@ -1,0 +1,210 @@
+.party-order-page {
+    min-height: 100%;
+    background: #f6f4fb;
+    color: #0f172a;
+    padding: 24px 24px 40px;
+}
+
+.po-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.po-heading > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.po-back,
+.po-phone-back {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(180deg, var(--tone) 0%, var(--tone-mid) 100%);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.po-kicker {
+    margin: 0 0 2px;
+    color: var(--tone-mid);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.po-heading h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+}
+
+.po-heading p:last-child {
+    margin: 4px 0 0;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.po-form {
+    max-width: 860px;
+    padding: 22px;
+    border: 1px solid var(--tone-line);
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+.po-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 18px;
+}
+
+.po-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.po-field span {
+    color: #475569;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.po-field input,
+.po-field select,
+.po-field .react-datepicker-wrapper,
+.po-field .react-datepicker__input-container,
+.po-field .react-datepicker__input-container input {
+    width: 100%;
+}
+
+.po-field input,
+.po-field select {
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--tone-line);
+    border-radius: 12px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.po-field input:focus,
+.po-field select:focus {
+    outline: none;
+    border-color: var(--tone);
+    box-shadow: 0 0 0 3px var(--tone-ring);
+}
+
+.po-field em {
+    color: #b91c1c;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 600;
+}
+
+.po-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 22px;
+}
+
+.po-next {
+    min-width: 140px;
+    height: 44px;
+    padding: 0 22px;
+    border: none;
+    border-radius: 12px;
+    background: var(--tone);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.po-next:hover {
+    background: var(--tone-mid);
+}
+
+@media (max-width: 768px) {
+    .party-order-page.is-phone {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        padding: 0;
+        background: #f4f6fb;
+        overflow: hidden;
+    }
+
+    .po-phone-bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 14px 16px;
+        background: linear-gradient(90deg, var(--tone-deep) 0%, var(--tone-mid) 52%, var(--tone-light) 100%);
+        color: #ffffff;
+    }
+
+    .po-phone-back {
+        width: 36px;
+        height: 36px;
+        background: transparent;
+        border-radius: 8px;
+    }
+
+    .po-phone-bar > div {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .po-phone-bar h1 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+    }
+
+    .po-phone-bar p {
+        margin: 2px 0 0;
+        font-size: 12px;
+        opacity: 0.9;
+    }
+
+    .party-order-page.is-phone .po-form {
+        flex: 1;
+        min-height: 0;
+        max-width: none;
+        margin: 0;
+        padding: 16px 12px 20px;
+        overflow: auto;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        background: transparent;
+    }
+
+    .po-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .po-actions {
+        margin-top: 20px;
+    }
+
+    .po-next {
+        width: 100%;
+    }
+}
