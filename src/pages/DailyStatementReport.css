@@ -1,3 +1,34 @@
+.statement-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin: -12px 0 14px;
+}
+
+.statement-expand-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid var(--tone-line);
+    border-radius: 12px;
+    background: #ffffff;
+    color: var(--tone-ink);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.statement-expand-all:hover {
+    border-color: var(--tone);
+    background: var(--tone-wash);
+}
+
+.statement-expand-all:focus-visible {
+    outline: 2px solid var(--tone);
+    outline-offset: 2px;
+}
+
 .statement-accordion {
     display: flex;
     flex-direction: column;
@@ -666,9 +697,16 @@
 }
 
 @media (max-width: 768px) {
+    .statement-page .statement-toolbar,
     .statement-page .statement-accordion,
     .statement-page .sales-order {
-        margin: 0 12px;
+        margin-left: 12px;
+        margin-right: 12px;
+    }
+
+    .statement-page .statement-toolbar {
+        margin-top: -8px;
+        margin-bottom: 12px;
     }
 
     .statement-accordion-head {

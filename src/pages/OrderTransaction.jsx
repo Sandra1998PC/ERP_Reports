@@ -29,13 +29,6 @@ const OrderTransaction = ({ title, description }) => {
     );
 };
 
-export const ShopOrder = () => (
-    <OrderTransaction
-        title="Shop Order"
-        description="Create and update shop orders."
-    />
-);
-
 export const PartyOrder = () => (
     <OrderTransaction
         title="Party Order"

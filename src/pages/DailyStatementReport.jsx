@@ -7,6 +7,8 @@ import {
     ChartColumn,
     ChartPie,
     ChevronDown,
+    ChevronsDownUp,
+    ChevronsUpDown,
     Coffee,
     CreditCard,
     Droplets,
@@ -820,7 +822,7 @@ function DailyStatementReport() {
     const [shops, setShops] = useState([]);
     const [shopsLoading, setShopsLoading] = useState(false);
     const [shopsError, setShopsError] = useState("");
-    const [openShopId, setOpenShopId] = useState(null);
+    const [openShopIds, setOpenShopIds] = useState(() => new Set());
     const [reports, setReports] = useState({});
     const [salesShop, setSalesShop] = useState(null);
     const [salesRows, setSalesRows] = useState([]);
@@ -950,7 +952,7 @@ function DailyStatementReport() {
     }, [dbCode]);
 
     useEffect(() => {
-        setOpenShopId(null);
+        setOpenShopIds(new Set());
         setReports({});
         setSalesShop(null);
         loadShops();
@@ -958,7 +960,11 @@ function DailyStatementReport() {
 
     const reloadOpenReports = (from, to) => {
         setReports({});
-        if (openShopId != null) fetchReport(openShopId, from, to);
+        shops.forEach((shop) => {
+            if (openShopIds.has(shopKey(shop.SHOPID))) {
+                fetchReport(shop.SHOPID, from, to);
+            }
+        });
         if (salesShop) fetchSales(salesShop.SHOPID, from, to);
     };
 
@@ -979,15 +985,36 @@ function DailyStatementReport() {
 
     const toggleShop = (shop) => {
         const key = shopKey(shop.SHOPID);
-        if (openShopId === key) {
-            setOpenShopId(null);
-            return;
-        }
-        setOpenShopId(key);
+        const opening = !openShopIds.has(key);
+        setOpenShopIds((current) => {
+            const next = new Set(current);
+            if (next.has(key)) next.delete(key);
+            else next.add(key);
+            return next;
+        });
+        if (!opening) return;
         const cached = reports[key];
         if (!cached || cached.error) {
             fetchReport(shop.SHOPID, rangeRef.current.fromDate, rangeRef.current.toDate);
         }
+    };
+
+    const allShopsOpen = shops.length > 0 && shops.every((shop) => openShopIds.has(shopKey(shop.SHOPID)));
+
+    const toggleAllShops = () => {
+        if (allShopsOpen) {
+            setOpenShopIds(new Set());
+            return;
+        }
+        setOpenShopIds(new Set(shops.map((shop) => shopKey(shop.SHOPID))));
+        const { fromDate: from, toDate: to } = rangeRef.current;
+        shops.forEach((shop) => {
+            const key = shopKey(shop.SHOPID);
+            const cached = reports[key];
+            if (!cached || cached.error) {
+                fetchReport(shop.SHOPID, from, to);
+            }
+        });
     };
 
     const openSales = (shop) => {
@@ -1010,8 +1037,6 @@ function DailyStatementReport() {
         navigate("/");
     };
 
-    const openReport = openShopId ? reports[openShopId] : null;
-    const openSections = groupRows(openReport?.rows || []);
     const salesSummaryRows = salesShop ? (reports[shopKey(salesShop.SHOPID)]?.rows || []) : [];
     const dashboard = useMemo(
         () => buildDashboard(salesRows, salesSummaryRows),
@@ -1129,12 +1154,24 @@ function DailyStatementReport() {
                 )}
 
                 {!salesShop && !shopsLoading && !shopsError && shops.length > 0 && (
+                    <>
+                    <div className="statement-toolbar">
+                        <button
+                            type="button"
+                            className="statement-expand-all"
+                            onClick={toggleAllShops}
+                            aria-expanded={allShopsOpen}
+                        >
+                            {allShopsOpen ? <ChevronsDownUp size={16} /> : <ChevronsUpDown size={16} />}
+                            {allShopsOpen ? "Collapse all" : "Expand all"}
+                        </button>
+                    </div>
                     <div className="statement-accordion">
                         {shops.map((shop) => {
                             const key = shopKey(shop.SHOPID);
-                            const open = openShopId === key;
+                            const open = openShopIds.has(key);
                             const report = reports[key];
-                            const sections = open ? openSections : [];
+                            const sections = open ? groupRows(report?.rows || []) : [];
                             return (
                                 <section className={`statement-accordion-item${open ? " is-open" : ""}`} key={key}>
                                     <button
@@ -1214,6 +1251,7 @@ function DailyStatementReport() {
                             );
                         })}
                     </div>
+                    </>
                 )}
             </Container>
         </div>
