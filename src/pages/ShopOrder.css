@@ -1082,12 +1082,34 @@
         min-height: 36px;
     }
 
+    .so-product-media,
+    .so-thumb.is-listing,
+    .so-thumb.is-listing.has-image {
+        aspect-ratio: 4 / 3;
+    }
+
     .so-product-body {
-        padding: 10px 10px 12px;
+        gap: 2px;
+        padding: 8px 10px 10px;
+    }
+
+    .so-product-card h3 {
+        font-size: 13px;
+        min-height: 2.4em;
+    }
+
+    .so-product-card p,
+    .so-stock {
+        margin-top: 2px;
+    }
+
+    .so-product-price {
+        margin-top: 2px;
+        font-size: 15px;
     }
 
     .so-product-qty {
-        padding: 0 10px 10px;
+        padding: 0 10px 8px;
     }
 
     .so-product-qty .so-qty button,
@@ -1098,15 +1120,6 @@
 
     .so-product-qty .so-qty input {
         width: 36px;
-    }
-
-    .so-product-card h3 {
-        font-size: 13px;
-        min-height: 2.6em;
-    }
-
-    .so-product-price {
-        font-size: 16px;
     }
 
     .so-phone-footer {
