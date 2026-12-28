@@ -227,138 +227,144 @@ function SalesStatement() {
     };
 
     return (
-        <div className="branch-select-page sales-statement-page">
-            <Container fluid className="branch-select-content px-3 px-lg-5">
-                <header className="branch-heading">
+        <div className="sales-statement-page">
+            <header className="ss-hero">
+                <div className="ss-hero-inner">
                     <button
                         type="button"
-                        className="branch-select-back"
+                        className="ss-back"
                         onClick={() => navigate("/")}
                         aria-label="Back to home"
                     >
                         <ArrowLeft size={18} />
                     </button>
                     <div>
-                        <p className="branch-kicker">Report</p>
+                        <p className="ss-kicker">Report</p>
                         <h1>{reportName}</h1>
                         <p>Sales statement</p>
                     </div>
-                </header>
+                </div>
+            </header>
 
-                <Card className="sales-filter-card">
-                    <Card.Body>
-                        <Row className="align-items-end g-3">
-                            <Col xs={6}>
-                                <Form.Group>
-                                    <Form.Label>
-                                        <CalendarDays size={15} />
-                                        From Date
-                                    </Form.Label>
-                                    <ReportDatePicker
-                                        dialogTitle="Select From Date"
-                                        selected={getDateObject(fromDate)}
-                                        onConfirm={handleFromDate}
-                                        maxDate={getDateObject(toDate)}
-                                        placeholderText="Select From Date"
-                                    />
-                                </Form.Group>
-                            </Col>
-                            <Col xs={6}>
-                                <Form.Group>
-                                    <Form.Label>
-                                        <CalendarDays size={15} />
-                                        To Date
-                                    </Form.Label>
-                                    <ReportDatePicker
-                                        ref={toDatePickerRef}
-                                        dialogTitle="Select To Date"
-                                        selected={getDateObject(toDate)}
-                                        onConfirm={handleToDate}
-                                        minDate={getDateObject(fromDate)}
-                                        placeholderText="Select To Date"
-                                    />
-                                </Form.Group>
-                            </Col>
-                        </Row>
-                    </Card.Body>
-                </Card>
+            <Container fluid className="ss-content">
+                <div className="ss-toolbar">
+                    <Card className="sales-filter-card ss-date-card">
+                        <Card.Body>
+                            <p className="ss-date-range-label">Date Range</p>
+                            <Row className="align-items-end g-3">
+                                <Col xs={6}>
+                                    <Form.Group>
+                                        <Form.Label>
+                                            <CalendarDays size={15} />
+                                            From Date
+                                        </Form.Label>
+                                        <ReportDatePicker
+                                            dialogTitle="Select From Date"
+                                            selected={getDateObject(fromDate)}
+                                            onConfirm={handleFromDate}
+                                            maxDate={getDateObject(toDate)}
+                                            placeholderText="Select From Date"
+                                        />
+                                    </Form.Group>
+                                </Col>
+                                <Col xs={6}>
+                                    <Form.Group>
+                                        <Form.Label>
+                                            <CalendarDays size={15} />
+                                            To Date
+                                        </Form.Label>
+                                        <ReportDatePicker
+                                            ref={toDatePickerRef}
+                                            dialogTitle="Select To Date"
+                                            selected={getDateObject(toDate)}
+                                            onConfirm={handleToDate}
+                                            minDate={getDateObject(fromDate)}
+                                            placeholderText="Select To Date"
+                                        />
+                                    </Form.Group>
+                                </Col>
+                            </Row>
+                        </Card.Body>
+                    </Card>
 
-                {!loading && shops.length > 0 && (
-                    <div className="sales-summary sales-statement-grand">
-                        <div>
-                            <h5>All branches</h5>
-                            <p>
-                                {totalsLoading
-                                    ? "Loading totals..."
-                                    : `${visibleShops.length} ${visibleShops.length === 1 ? "branch" : "branches"}`}
-                            </p>
-                        </div>
-                        <div className="sales-summary-total">
-                            <span>Total</span>
-                            <strong>₹ {formatAmount(grandTotal)}</strong>
-                        </div>
-                    </div>
-                )}
-
-                <div className="branch-board sales-statement-board">
-                    <label className="branch-select-search sales-statement-search">
-                        <Search size={18} />
-                        <input
-                            type="search"
-                            value={search}
-                            onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Search by name or code"
-                            aria-label="Search branches"
-                        />
-                    </label>
-
-                    {loading && (
-                        <div className="branch-select-loading">
-                            <Spinner animation="border" variant="primary" />
-                            <p>Loading branches...</p>
-                        </div>
-                    )}
-
-                    {!loading && error && (
-                        <Alert variant="danger" className="branch-select-alert">
-                            {error}
-                        </Alert>
-                    )}
-
-                    {!loading && !error && visibleShops.length === 0 && (
-                        <Alert variant="light" className="branch-select-alert">
-                            No branches match your search.
-                        </Alert>
-                    )}
-
-                    {!loading && visibleShops.length > 0 && (
-                        <div className="branch-board-list">
-                            {visibleShops.map((shop) => {
-                                const entry = totals[shopKey(shop.SHOPID)];
-                                return (
-                                    <button
-                                        type="button"
-                                        key={shop.SHOPID ?? shop.SHOPCODE ?? shop.SHOPNAME}
-                                        className="branch-line sales-statement-line"
-                                        onClick={() => openShop(shop)}
-                                    >
-                                        <span className="branch-line-code">
-                                            {shop.SHOPCODE || shop.SHOPID}
-                                        </span>
-                                        <span className="branch-line-copy">
-                                            <strong>{shop.SHOPNAME}</strong>
-                                            {shop.SHOPALIAS && <em>{shop.SHOPALIAS}</em>}
-                                        </span>
-                                        <span className="sales-statement-amount">
-                                            {!entry ? "…" : entry.failed ? "—" : `₹ ${formatAmount(entry.amount)}`}
-                                        </span>
-                                        <ChevronRight size={18} />
-                                    </button>
-                                );
-                            })}
+                    {!loading && shops.length > 0 && (
+                        <div className="ss-total-card">
+                            <p className="ss-total-kicker">Total Revenue Summary</p>
+                            <div className="ss-total-main">
+                                <div>
+                                    <h5>All branches</h5>
+                                    <p>
+                                        {totalsLoading
+                                            ? "Loading totals..."
+                                            : `${visibleShops.length} ${visibleShops.length === 1 ? "branch" : "branches"}`}
+                                    </p>
+                                </div>
+                                <div className="ss-total-amount">
+                                    <span>Total</span>
+                                    <strong>₹ {formatAmount(grandTotal)}</strong>
+                                </div>
+                            </div>
                         </div>
                     )}
                 </div>
+
+                <label className="ss-search">
+                    <Search size={18} />
+                    <input
+                        type="search"
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                        placeholder="Search by name or code"
+                        aria-label="Search branches"
+                    />
+                </label>
+
+                {loading && (
+                    <div className="branch-select-loading">
+                        <Spinner animation="border" variant="primary" />
+                        <p>Loading branches...</p>
+                    </div>
+                )}
+
+                {!loading && error && (
+                    <Alert variant="danger" className="branch-select-alert">
+                        {error}
+                    </Alert>
+                )}
+
+                {!loading && !error && visibleShops.length === 0 && (
+                    <Alert variant="light" className="branch-select-alert">
+                        No branches match your search.
+                    </Alert>
+                )}
+
+                {!loading && visibleShops.length > 0 && (
+                    <div className="ss-branch-list">
+                        {visibleShops.map((shop, index) => {
+                            const entry = totals[shopKey(shop.SHOPID)];
+                            return (
+                                <button
+                                    type="button"
+                                    key={shop.SHOPID ?? shop.SHOPCODE ?? shop.SHOPNAME}
+                                    className="ss-branch-line"
+                                    onClick={() => openShop(shop)}
+                                >
+                                    <span className="ss-branch-index">
+                                        {String(index + 1).padStart(2, "0")}
+                                    </span>
+                                    <span className="ss-branch-copy">
+                                        <strong>{shop.SHOPNAME}</strong>
+                                        {shop.SHOPALIAS && <em>{shop.SHOPALIAS}</em>}
+                                    </span>
+                                    <span className="ss-branch-amount">
+                                        {!entry ? "…" : entry.failed ? "—" : `₹ ${formatAmount(entry.amount)}`}
+                                    </span>
+                                    <ChevronRight size={18} />
+                                </button>
+                            );
+                        })}
+                    </div>
+                )}
             </Container>
         </div>
     );

@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Spinner } from "react-bootstrap";
 import {
     ArrowLeft,
+    ArrowLeftRight,
     ArrowRight,
     Cake,
     ChevronDown,
@@ -332,7 +333,6 @@ function ShopOrder() {
     const [groupOpen, setGroupOpen] = useState(false);
     const groupWrapRef = useRef(null);
     const qtyRef = useRef(null);
-    const [draftQty, setDraftQty] = useState({});
     const [wishlist, setWishlist] = useState([]);
     const [cart, setCart] = useState([]);
     const [cartDraft, setCartDraft] = useState(null);
@@ -427,7 +427,6 @@ function ShopOrder() {
         }
         setWishlist(readStoredLines("wish", dbCode, shopId));
         setCart(readStoredLines("cart", dbCode, shopId));
-        setDraftQty({});
         setTab("browse");
         setProductQuery("");
         setGroupQuery("");
@@ -559,12 +558,6 @@ function ShopOrder() {
         setProductRequest((current) => current + 1);
     };
 
-    const qtyFor = (id) => draftQty[id] || 1;
-
-    const setQtyFor = (id, qty) => {
-        setDraftQty((current) => ({ ...current, [id]: Math.max(1, qty) }));
-    };
-
     const upsertLine = (lines, id, qty, replace = false) => {
         const existing = lines.find((line) => line.id === id);
         if (!existing) return [...lines, { id, qty }];
@@ -573,7 +566,7 @@ function ShopOrder() {
         ));
     };
 
-    const addToCart = (id, qty = qtyFor(id)) => {
+    const addToCart = (id, qty = 1) => {
         setCart((current) => upsertLine(current, id, qty));
     };
 
@@ -602,15 +595,8 @@ function ShopOrder() {
         setWishlist((current) => (
             current.some((line) => line.id === id)
                 ? current.filter((line) => line.id !== id)
-                : [...current, { id, qty: qtyFor(id) }]
+                : [...current, { id, qty: 1 }]
         ));
-    };
-
-    const updateWishlistQty = (id, qty) => {
-        setWishlist((current) => current.map((line) => (
-            line.id === id ? { ...line, qty: Math.max(1, qty) } : line
-        )));
-        setQtyFor(id, qty);
     };
 
     const updateCartQty = (id, qty) => {
@@ -1044,7 +1030,6 @@ function ShopOrder() {
                                 </div>
                             </div>
                             <div className="so-product-actions">
-                                <QtyStepper value={line.qty} onChange={(qty) => updateWishlistQty(line.id, qty)} />
                                 <button
                                     type="button"
                                     className="so-primary"
@@ -1157,17 +1142,24 @@ function ShopOrder() {
     );
 
     const phoneFooter = isPhone && tab !== "browse" ? (
-        <div className="so-phone-footer">
+        <div className={`so-phone-footer${tab === "wishlist" ? " is-wishlist" : ""}`}>
             {tab === "wishlist" ? (
                 <>
-                    <div>
-                        <p>Wishlist: {wishCount} Items</p>
-                        <strong>Total: {formatMoney(wishTotal)}</strong>
+                    <div className="so-phone-wish-summary">
+                        <span className="so-phone-wish-icon" aria-hidden="true">
+                            <Heart size={16} />
+                        </span>
+                        <div>
+                            <p>Wishlist • {wishCount} {wishCount === 1 ? "Item" : "Items"}</p>
+                            <strong>Total: <b>{formatMoney(wishTotal)}</b></strong>
+                        </div>
                     </div>
                     <button type="button" className="so-ghost" onClick={addAllWishlistToCart} disabled={!wishCount}>
-                        MOVE ALL TO CART
+                        <ArrowLeftRight size={15} />
+                        Move All to Cart
                     </button>
                     <button type="button" className="so-primary" onClick={addAllWishlistToCart} disabled={!wishCount}>
+                        <ShoppingCart size={15} />
                         Add All to Cart
                     </button>
                 </>

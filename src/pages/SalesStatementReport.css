@@ -352,6 +352,30 @@
     font-variant-numeric: tabular-nums;
 }
 
+.sales-kicker-phone,
+.sales-branch-icon,
+.sales-bill-invoice,
+.sales-bill-pill,
+.sales-summary-total .sales-total-phone,
+.sales-bill-party svg,
+.sales-bill-date svg,
+.sales-print-icon-phone {
+    display: none;
+}
+
+.sales-bill-top {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.sales-bill-party,
+.sales-bill-date {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
 .sales-print-sheet {
     display: none;
 }
@@ -726,6 +750,366 @@
         color: var(--tone-mid);
     }
 
+}
+
+@media (max-width: 768px) {
+    .sales-statement-report-page.sales-page {
+        padding: 0 0 24px;
+        background: #f4f6fb;
+    }
+
+    .sales-statement-report-page .sales-content.container-fluid {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    .sales-statement-report-page .sales-heading {
+        align-items: flex-start;
+        gap: 12px;
+        margin: 0;
+        padding: 16px 14px 18px;
+        background: linear-gradient(90deg, #6d28d9 0%, #5b21b6 48%, #4c1d95 100%);
+        color: #ffffff;
+    }
+
+    .sales-statement-report-page .sales-content.container-fluid {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sales-statement-report-page .sales-heading {
+        order: 1;
+    }
+
+    .sales-statement-report-page .sales-filter-card {
+        order: 2;
+    }
+
+    .sales-statement-report-page .sales-summary {
+        order: 3;
+    }
+
+    .sales-statement-report-page .sales-tools {
+        order: 4;
+    }
+
+    .sales-statement-report-page .sales-loading,
+    .sales-statement-report-page .sales-alert,
+    .sales-statement-report-page .sales-list {
+        order: 5;
+    }
+
+    .sales-statement-report-page .sales-kicker {
+        display: block;
+    }
+
+    .sales-statement-report-page .sales-kicker-desktop,
+    .sales-statement-report-page .sales-summary-total .sales-total-desktop,
+    .sales-statement-report-page .sales-bill-count-text {
+        display: none;
+    }
+
+    .sales-statement-report-page .sales-kicker-phone,
+    .sales-statement-report-page .sales-bill-pill {
+        display: inline;
+    }
+
+    .sales-statement-report-page .sales-summary-total .sales-total-phone {
+        display: block;
+    }
+
+    .sales-statement-report-page .sales-kicker {
+        margin: 0 0 2px;
+        color: rgba(255, 255, 255, 0.78);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .sales-statement-report-page .sales-heading h1 {
+        margin: 0;
+        color: #ffffff;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+    }
+
+    .sales-statement-report-page .sales-heading p.sales-branch-name {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 6px 0 0;
+        color: rgba(255, 255, 255, 0.86);
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .sales-statement-report-page .sales-branch-icon {
+        display: block;
+        flex-shrink: 0;
+    }
+
+    .sales-statement-report-page .sales-back {
+        width: 38px;
+        height: 38px;
+        margin-top: 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.16);
+        box-shadow: none;
+        color: #ffffff;
+    }
+
+    .sales-statement-report-page .sales-filter-card {
+        margin: 14px 14px 0;
+        border: none !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none;
+    }
+
+    .sales-statement-report-page .sales-filter-card .card-body {
+        padding: 0;
+    }
+
+    .sales-statement-report-page .sales-filter-card .form-label {
+        margin-bottom: 6px;
+        color: #6d28d9;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .sales-statement-report-page .sales-filter-card .form-label svg {
+        display: block;
+        color: #7c3aed;
+    }
+
+    .sales-statement-report-page .sales-filter-card .react-datepicker__input-container input.form-control,
+    .sales-statement-report-page .sales-filter-card .react-datepicker__input-container input.form-control[readonly],
+    .sales-statement-report-page .sales-filter-card .react-datepicker__input-container input.form-control:focus {
+        height: 44px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: none;
+        color: #0f172a;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .sales-statement-report-page .sales-summary {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 14px 14px 12px;
+        padding: 16px 16px 14px;
+        border: 1px solid #ece7f6;
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .sales-statement-report-page .sales-summary::before {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #6d28d9 0%, #7c3aed 52%, #8b5cf6 100%);
+    }
+
+    .sales-statement-report-page .sales-summary h5 {
+        margin: 0 0 8px;
+        color: #0f172a;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+    }
+
+    .sales-statement-report-page .sales-summary p {
+        display: block;
+        margin: 0;
+    }
+
+    .sales-statement-report-page .sales-bill-pill {
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: #f3e8ff;
+        color: #6d28d9;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .sales-statement-report-page .sales-summary-total {
+        display: block;
+        text-align: right;
+    }
+
+    .sales-statement-report-page .sales-summary-total span,
+    .sales-statement-report-page .sales-summary-total strong {
+        color: inherit;
+        letter-spacing: 0;
+        text-transform: none;
+    }
+
+    .sales-statement-report-page .sales-summary-total span {
+        display: block;
+        margin-bottom: 4px;
+        color: #94a3b8;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .sales-statement-report-page .sales-summary-total span::after {
+        content: none;
+    }
+
+    .sales-statement-report-page .sales-summary-total strong {
+        color: #0f172a;
+        font-size: 20px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .sales-statement-report-page .sales-tools {
+        margin: 0 14px 12px;
+        gap: 10px;
+    }
+
+    .sales-statement-report-page .sales-search {
+        height: 44px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: none;
+    }
+
+    .sales-statement-report-page .sales-search svg {
+        color: #94a3b8;
+    }
+
+    .sales-statement-report-page .sales-search input {
+        font-weight: 500;
+    }
+
+    .sales-statement-report-page .sales-print-button {
+        width: auto;
+        height: 44px;
+        padding: 0 14px;
+        border-radius: 12px;
+        background: linear-gradient(160deg, #7c3aed 0%, #6d28d9 100%);
+        box-shadow: 0 8px 16px rgba(109, 40, 217, 0.22);
+        font-weight: 600;
+    }
+
+    .sales-statement-report-page .sales-print-button span {
+        display: inline;
+    }
+
+    .sales-statement-report-page .sales-print-icon-desktop {
+        display: none;
+    }
+
+    .sales-statement-report-page .sales-print-icon-phone {
+        display: block;
+    }
+
+    .sales-statement-report-page .sales-list {
+        display: grid;
+        gap: 10px;
+        margin: 0 14px;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .sales-statement-report-page .sales-list::before {
+        display: none;
+    }
+
+    .sales-statement-report-page .sales-bill,
+    .sales-statement-report-page .sales-bill:nth-child(even) {
+        align-items: center;
+        gap: 10px;
+        padding: 12px 12px 12px 14px;
+        border: 1px solid #ece7f6;
+        border-radius: 14px;
+        background: #ffffff;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+    }
+
+    .sales-statement-report-page .sales-bill-main {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .sales-statement-report-page .sales-bill-invoice {
+        display: inline;
+        color: #94a3b8;
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 500;
+    }
+
+    .sales-statement-report-page .sales-bill strong {
+        color: #0f172a;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .sales-statement-report-page .sales-bill .sales-bill-party,
+    .sales-statement-report-page .sales-bill .sales-bill-date {
+        display: flex;
+        margin-top: 4px;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 500;
+        text-transform: none;
+    }
+
+    .sales-statement-report-page .sales-bill-party svg,
+    .sales-statement-report-page .sales-bill-date svg {
+        display: block;
+        flex-shrink: 0;
+        color: #94a3b8;
+    }
+
+    .sales-statement-report-page .sales-bill-side strong {
+        color: #6d28d9;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .sales-statement-report-page .sales-bill-share {
+        width: 32px;
+        height: 32px;
+        border: 1px solid #ece7f6;
+        border-radius: 50%;
+        background: #f8fafc;
+        color: #64748b;
+        box-shadow: none;
+    }
+
+    .sales-statement-report-page .sales-bill-share:hover,
+    .sales-statement-report-page .sales-bill-share:focus-visible {
+        transform: none;
+        background: #f5f3ff;
+        box-shadow: none;
+        color: #6d28d9;
+    }
+
+    .sales-statement-report-page .sales-loading,
+    .sales-statement-report-page .sales-alert {
+        margin-left: 14px;
+        margin-right: 14px;
+    }
 }
 
 @page {

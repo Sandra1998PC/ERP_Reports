@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Alert, Card, Col, Container, Form, Row, Spinner } from "react-bootstrap";
-import { ArrowLeft, CalendarDays, CornerDownRight, FileText, Search } from "lucide-react";
+import { ArrowLeft, Building, CalendarDays, Clock, CornerDownRight, FileText, Printer, Search, User } from "lucide-react";
 import ShopShareSheet from "../components/ShopShareSheet";
 import ReportDatePicker from "../components/ReportDatePicker";
 import { getSalesStatementReportDataAPI } from "../services/allAPIs";
@@ -47,6 +47,17 @@ const formatAmount = (value) => {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
     }).format(Number(value) || 0);
+};
+
+const formatBillDate = (value) => {
+    const text = String(value || "").trim();
+    if (!text) return "—";
+
+    const match = text.match(/^(\d{1,2})\/([A-Za-z]{3})\/(\d{4})\s+(.+)$/);
+    if (!match) return text;
+
+    const month = match[2].charAt(0).toUpperCase() + match[2].slice(1).toLowerCase();
+    return `${match[1].padStart(2, "0")}/${month}/${match[3]} • ${match[4]}`;
 };
 
 const formatShareAmount = (value) => {
@@ -247,7 +258,7 @@ function SalesStatementReport() {
     };
 
     return (
-        <div className="sales-page">
+        <div className="sales-page sales-statement-report-page">
             <Container fluid className="sales-content px-3 px-lg-5">
                 <header className="sales-heading">
                     <button
@@ -259,9 +270,15 @@ function SalesStatementReport() {
                         <ArrowLeft size={18} />
                     </button>
                     <div>
-                        <p className="sales-kicker">Report</p>
+                        <p className="sales-kicker">
+                            <span className="sales-kicker-desktop">Report</span>
+                            <span className="sales-kicker-phone">Report / Sales Statement</span>
+                        </p>
                         <h1>{reportName}</h1>
-                        <p>{shopName || "Sales statement"}</p>
+                        <p className="sales-branch-name">
+                            <Building className="sales-branch-icon" size={14} />
+                            {shopName || "Sales statement"}
+                        </p>
                     </div>
                 </header>
                 <Card className="sales-filter-card">
@@ -303,44 +320,55 @@ function SalesStatementReport() {
                     </Card.Body>
                 </Card>
 
-                <div className="sales-tools">
-                    <label className="sales-search">
-                        <Search size={18} />
-                        <input
-                            type="search"
-                            value={search}
-                            onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Search Bill No."
-                            aria-label="Search bill no."
-                        />
-                    </label>
+                {!loading && (
+                    <div className="sales-tools">
+                        <label className="sales-search">
+                            <Search size={18} />
+                            <input
+                                type="search"
+                                value={search}
+                                onChange={(event) => setSearch(event.target.value)}
+                                placeholder="Search Bill No."
+                                aria-label="Search bill no."
+                            />
+                        </label>
 
-                    <button
-                        type="button"
-                        className="sales-print-button"
-                        onClick={handlePrint}
-                        disabled={visibleRows.length === 0}
-                    >
-                        <FileText size={18} />
-                        <span>Print</span>
-                    </button>
-                </div>
+                        <button
+                            type="button"
+                            className="sales-print-button"
+                            onClick={handlePrint}
+                            disabled={visibleRows.length === 0}
+                        >
+                            <Printer className="sales-print-icon-desktop" size={18} />
+                            <FileText className="sales-print-icon-phone" size={18} />
+                            <span>Print</span>
+                        </button>
+                    </div>
+                )}
 
                 {!loading && (shopName || rows.length > 0) && (
                     <div className="sales-summary">
                         <div>
                             <h5>{shopName || "Sales Statement"}</h5>
                             <p>
-                                {rows.length
-                                    ? `${rows.length} ${rows.length === 1 ? "bill" : "bills"}`
-                                    : "No bills in this period"}
-                                {search.trim() && rows.length > 0
-                                    ? ` · ${visibleRows.length} shown`
-                                    : ""}
+                                {rows.length ? (
+                                    <>
+                                        <span className="sales-bill-count-text">
+                                            {`${rows.length} ${rows.length === 1 ? "bill" : "bills"}`}
+                                            {search.trim() && rows.length > 0
+                                                ? ` · ${visibleRows.length} shown`
+                                                : ""}
+                                        </span>
+                                        <span className="sales-bill-pill">
+                                            {rows.length} {rows.length === 1 ? "Bill" : "Bills"}
+                                        </span>
+                                    </>
+                                ) : "No bills in this period"}
                             </p>
                         </div>
                         <div className="sales-summary-total">
-                            <span>Total</span>
+                            <span className="sales-total-desktop">Total</span>
+                            <span className="sales-total-phone">Total Sales</span>
                             <strong>₹ {formatAmount(total)}</strong>
                         </div>
                     </div>
@@ -372,14 +400,23 @@ function SalesStatementReport() {
                                 className="sales-bill"
                                 key={`${row.SABILLNO ?? "bill"}-${index}`}
                             >
-                                <div>
-                                    <strong>{row.SABILLNO || "—"}</strong>
-                                    <span>{row.PARTYNAME?.trim() || "—"}</span>
+                                <div className="sales-bill-main">
+                                    <div className="sales-bill-top">
+                                        <strong>{row.SABILLNO || "—"}</strong>
+                                        <em className="sales-bill-invoice">Invoice</em>
+                                    </div>
+                                    <span className="sales-bill-party">
+                                        <User size={13} />
+                                        {row.PARTYNAME?.trim() || "—"}
+                                    </span>
                                 </div>
                                 <div className="sales-bill-actions">
                                     <div className="sales-bill-side">
                                         <strong>₹ {formatAmount(row.AMOUNT)}</strong>
-                                        <span>{row.TRANSDATE || "—"}</span>
+                                        <span className="sales-bill-date">
+                                            <Clock size={13} />
+                                            {formatBillDate(row.TRANSDATE)}
+                                        </span>
                                     </div>
                                     <button
                                         type="button"

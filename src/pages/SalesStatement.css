@@ -1,49 +1,380 @@
-.sales-statement-page .sales-filter-card {
-    margin-bottom: 18px;
+.sales-statement-page {
+    min-height: 100%;
+    background: #f4f6fb;
+    color: #0f172a;
+    padding: 0 0 40px;
 }
 
-.sales-statement-grand {
-    margin-bottom: 18px;
+.ss-hero {
+    background: linear-gradient(90deg, #6d28d9 0%, #5b21b6 48%, #4c1d95 100%);
+    color: #ffffff;
+    padding: 22px 0 78px;
 }
 
-.sales-statement-board {
-    grid-template-columns: minmax(0, 1fr);
+.ss-hero-inner,
+.ss-content.container-fluid {
+    max-width: 1180px;
 }
 
-.sales-statement-search {
+.ss-hero-inner {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.ss-back {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ss-kicker {
+    margin: 0 0 2px;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.ss-hero h1 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
+
+.ss-hero p:last-child {
+    margin: 4px 0 0;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.ss-content.container-fluid {
+    margin-top: -52px;
+    padding: 0 24px 20px;
+}
+
+.ss-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+    gap: 16px;
+    align-items: stretch;
+    margin-bottom: 16px;
+}
+
+.sales-statement-page .sales-filter-card.ss-date-card {
+    margin: 0;
+    border: 1px solid #ece7f6 !important;
+    border-radius: 18px !important;
+    background: #ffffff !important;
+    box-shadow: 0 12px 28px rgba(76, 29, 149, 0.08);
+}
+
+.sales-statement-page .sales-filter-card.ss-date-card::before {
+    display: none;
+}
+
+.sales-statement-page .ss-date-card .card-body {
+    padding: 18px 18px 16px;
+}
+
+.sales-statement-page .ss-date-card .form-label {
+    font-weight: 500;
+}
+
+.sales-statement-page .ss-date-card .react-datepicker__input-container input.form-control[readonly] {
+    background: #ffffff;
+    font-weight: 500;
+}
+
+.ss-date-range-label {
+    margin: 0 0 12px;
+    color: #6d28d9;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.ss-total-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 100%;
+    padding: 18px 20px 16px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 52%, #4c1d95 100%);
+    color: #ffffff;
+    box-shadow: 0 14px 30px rgba(76, 29, 149, 0.22);
+}
+
+.ss-total-kicker {
+    margin: 0 0 18px;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.ss-total-main {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.ss-total-card h5 {
+    margin: 0 0 4px;
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.ss-total-card p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.ss-total-amount {
+    text-align: right;
+}
+
+.ss-total-amount span {
+    display: block;
+    margin-bottom: 2px;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.ss-total-amount strong {
+    color: #ffffff;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.ss-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     width: 320px;
     max-width: 100%;
-    margin-bottom: 12px;
+    min-height: 46px;
+    margin: 0 0 16px;
+    padding: 0 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #94a3b8;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
 }
 
-.sales-statement-line {
-    grid-template-columns: 64px minmax(0, 1fr) auto auto;
-}
-
-.sales-statement-amount {
-    color: var(--tone-ink);
+.ss-search input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #0f172a;
     font-size: 14px;
-    font-weight: 800;
+}
+
+.ss-branch-list {
+    display: grid;
+    gap: 10px;
+}
+
+.ss-branch-line {
+    position: relative;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid #ece7f6;
+    border-radius: 16px;
+    background: #ffffff;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
+}
+
+.ss-branch-line:hover,
+.ss-branch-line:focus-visible {
+    background: #f5f3ff;
+    outline: none;
+}
+
+.ss-branch-line:hover::before,
+.ss-branch-line:focus-visible::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 10px;
+    width: 4px;
+    border-radius: 999px;
+    background: #7c3aed;
+}
+
+.ss-branch-index {
+    width: 46px;
+    height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 100%);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.ss-branch-copy {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.ss-branch-copy strong {
+    color: #0f172a;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+}
+
+.ss-branch-copy em {
+    color: #94a3b8;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.ss-branch-amount {
+    color: #6d28d9;
+    font-size: 15px;
+    font-weight: 600;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
 
+.ss-branch-line svg {
+    color: #cbd5e1;
+}
+
+.ss-branch-line:hover svg,
+.ss-branch-line:focus-visible svg {
+    color: #7c3aed;
+}
+
+@media (max-width: 980px) {
+    .ss-toolbar {
+        grid-template-columns: 1fr;
+    }
+}
+
 @media (max-width: 768px) {
-    .sales-statement-search {
-        width: 100%;
+    .ss-hero {
+        padding: 16px 0 64px;
     }
 
-    .sales-statement-line {
-        grid-template-columns: 52px minmax(0, 1fr) auto;
-        gap: 10px;
-        padding: 12px;
+    .ss-hero-inner,
+    .ss-content.container-fluid {
+        padding-left: 14px;
+        padding-right: 14px;
     }
 
-    .sales-statement-line svg {
+    .ss-hero h1 {
+        font-size: 26px;
+    }
+
+    .ss-content.container-fluid {
+        margin-top: -42px;
+    }
+
+    .ss-date-range-label,
+    .ss-total-kicker {
         display: none;
     }
 
-    .sales-statement-amount {
+    .sales-statement-page .ss-date-card .card-body {
+        padding: 16px 14px 14px;
+    }
+
+    .ss-total-card {
+        padding: 16px;
+    }
+
+    .ss-total-card h5 {
+        font-size: 16px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .ss-total-amount strong {
+        font-size: 22px;
+    }
+
+    .ss-search {
+        width: 100%;
+    }
+
+    .ss-branch-list {
+        gap: 0;
+        overflow: hidden;
+        border: 1px solid #ece7f6;
+        border-radius: 18px;
+        background: #ffffff;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .ss-branch-line {
+        border: none;
+        border-bottom: 1px solid #f1f5f9;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 12px;
+        gap: 10px;
+        grid-template-columns: 46px minmax(0, 1fr) auto auto;
+    }
+
+    .ss-branch-line:last-child {
+        border-bottom: none;
+    }
+
+    .ss-branch-index {
+        width: 42px;
+        height: 42px;
+        font-size: 13px;
+    }
+
+    .ss-branch-copy strong {
+        font-size: 14px;
+    }
+
+    .ss-branch-amount {
         font-size: 13px;
     }
 }
