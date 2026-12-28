@@ -396,7 +396,7 @@ function ShopOrder() {
         return quantities;
     }, [cart]);
 
-    const editingCartQty = Boolean(cartDraft && tab === "browse" && cartQtyById.has(cartDraft.id));
+    const editingCartQty = Boolean(cartDraft && cartQtyById.has(cartDraft.id));
     const cartCount = cartItems.length;
     const cartQty = cartItems.reduce((sum, line) => sum + line.qty, 0);
     const cartTotal = cartItems.reduce((sum, line) => sum + (line.product.srate * line.qty), 0);
@@ -583,7 +583,7 @@ function ShopOrder() {
     const confirmCartPopup = () => {
         if (!cartDraft) return;
         const quantity = quantityValue(cartDraftQty);
-        if (tab === "browse" && cartQtyById.has(cartDraft.id)) {
+        if (cartQtyById.has(cartDraft.id)) {
             updateCartQty(cartDraft.id, quantity);
         } else {
             addToCart(cartDraft.id, quantity);
@@ -603,13 +603,6 @@ function ShopOrder() {
         setCart((current) => current.map((line) => (
             line.id === id ? { ...line, qty: Math.max(1, qty) } : line
         )));
-    };
-
-    const addWishlistToCart = (id) => {
-        const line = wishlist.find((item) => item.id === id);
-        const product = productMap.get(id);
-        if (!line || !product) return;
-        openCartPopup(product, line.qty);
     };
 
     const addAllWishlistToCart = () => {
@@ -959,7 +952,7 @@ function ShopOrder() {
 
     const wishlistView = (
         <section className="so-panel">
-            <div className="so-panel-head">
+            <div className="so-panel-head so-wish-head">
                 <h2>{isPhone ? `Saved Items (${wishCount})` : `Saved Wishlist Items (${wishCount})`}</h2>
                 <div className="so-panel-actions">
                     <button type="button" className="so-ghost" onClick={addAllWishlistToCart} disabled={!wishCount}>
@@ -977,52 +970,40 @@ function ShopOrder() {
                 <div className={isPhone ? "so-stack" : "so-wish-grid"}>
                     {wishlistItems.map((line, index) => (
                         <article key={line.id} className="so-wish-card">
-                            <div className="so-wish-top">
+                            <button
+                                type="button"
+                                className="so-wish-open"
+                                onClick={() => openCartPopup(line.product, cartQtyById.get(line.id) || 1)}
+                            >
+                                <span className="so-wish-top">
+                                    <ProductThumb product={line.product} />
+                                    <span className="so-wish-info">
+                                        <h3>{index + 1}. {line.product.name}</h3>
+                                        <p>Code: {line.product.code || "—"}</p>
+                                    </span>
+                                </span>
+                                <span className="so-price-row">
+                                    <span className={line.product.mrp ? "is-priced" : ""}>MRP: {formatMoney(line.product.mrp)}</span>
+                                    <span className={line.product.srate ? "is-priced" : ""}>SRate: {formatMoney(line.product.srate)}</span>
+                                    <span className={`so-stock ${stockTone(line.product.stock)}`}>Stock: {formatQty(line.product.stock)} units</span>
+                                </span>
+                            </button>
+                            <div className="so-wish-tools">
                                 <button
                                     type="button"
-                                    className="so-product-open"
-                                    onClick={() => addWishlistToCart(line.id)}
+                                    className="so-heart is-on"
+                                    aria-label="Remove from wishlist"
+                                    onClick={() => toggleWishlist(line.id)}
                                 >
-                                    <div className="so-product-top">
-                                        <ProductThumb product={line.product} />
-                                        <div>
-                                            <h3>{index + 1}. {line.product.name}</h3>
-                                            <p>Code: {line.product.code || "—"}</p>
-                                        </div>
-                                    </div>
-                                    <div className="so-price-row">
-                                        <span className={line.product.mrp ? "is-priced" : ""}>MRP: {formatMoney(line.product.mrp)}</span>
-                                        <span className={line.product.srate ? "is-priced" : ""}>SRate: {formatMoney(line.product.srate)}</span>
-                                        <span className={`so-stock ${stockTone(line.product.stock)}`}>Stock: {formatQty(line.product.stock)} units</span>
-                                    </div>
+                                    <Heart size={16} fill="currentColor" />
                                 </button>
-                                <div className="so-wish-tools">
-                                    <button
-                                        type="button"
-                                        className="so-heart is-on"
-                                        aria-label="Remove from wishlist"
-                                        onClick={() => toggleWishlist(line.id)}
-                                    >
-                                        <Heart size={16} fill="currentColor" />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="so-icon-danger"
-                                        aria-label="Remove item"
-                                        onClick={() => toggleWishlist(line.id)}
-                                    >
-                                        <Trash2 size={15} />
-                                    </button>
-                                </div>
-                            </div>
-                            <div className="so-product-actions">
                                 <button
                                     type="button"
-                                    className="so-primary"
-                                    onClick={() => addWishlistToCart(line.id)}
+                                    className="so-icon-danger"
+                                    aria-label="Remove item"
+                                    onClick={() => toggleWishlist(line.id)}
                                 >
-                                    <ShoppingCart size={15} />
-                                    Add to Cart
+                                    <Trash2 size={15} />
                                 </button>
                             </div>
                         </article>

@@ -300,8 +300,30 @@
     cursor: pointer;
 }
 
-.so-wish-card .so-product-open .so-product-top {
-    padding-right: 40px;
+.so-wish-info {
+    display: block;
+    flex: 1;
+    min-width: 0;
+}
+
+.so-wish-open {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.so-wish-open .so-wish-top {
+    padding-right: 80px;
+}
+
+.so-wish-open .so-wish-info h3,
+.so-wish-open .so-wish-info p {
+    display: block;
 }
 
 .so-product-card .so-heart {
@@ -351,8 +373,7 @@
 }
 
 .so-product-top > div,
-.so-cart-info,
-.so-wish-top .so-product-open {
+.so-cart-info {
     flex: 1;
     min-width: 0;
 }
@@ -361,12 +382,20 @@
     align-items: flex-start;
 }
 
+.so-wish-card .so-price-row {
+    display: flex;
+    width: 100%;
+}
+
 .so-wish-tools {
     display: flex;
     align-items: center;
     gap: 4px;
     flex-shrink: 0;
-    margin-left: auto;
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 1;
 }
 
 .so-product-card h3,
@@ -558,10 +587,6 @@
     flex-wrap: wrap;
 }
 
-.so-wish-card .so-product-actions {
-    justify-content: flex-end;
-}
-
 .so-qty {
     display: inline-flex;
     align-items: center;
@@ -628,6 +653,7 @@
     border: 1px solid #ddd6fe;
     color: var(--tone);
     font-size: 13px;
+    white-space: nowrap;
 }
 
 .so-clear {
@@ -652,6 +678,7 @@
     color: #e11d48;
     font-size: 13px;
     font-weight: 700;
+    white-space: nowrap;
 }
 
 .so-panel,
@@ -664,10 +691,15 @@
     margin-bottom: 14px;
 }
 
+.so-wish-head h2 {
+    white-space: nowrap;
+}
+
 .so-panel-actions {
     display: flex;
     align-items: center;
     gap: 12px;
+    flex-shrink: 0;
 }
 
 .so-stack {
@@ -1248,15 +1280,38 @@
         color: #64748b;
     }
 
+    .so-wish-head {
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .so-wish-head h2 {
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+
+    .so-wish-head .so-panel-actions {
+        gap: 8px;
+        margin-left: auto;
+    }
+
+    .so-wish-head .so-ghost {
+        min-height: 34px;
+        padding: 0 10px;
+        font-size: 12px;
+    }
+
+    .so-wish-head .so-link-danger {
+        font-size: 12px;
+        padding: 0;
+    }
+
     .so-wish-card .so-thumb,
     .so-cart-card .so-thumb {
         display: inline-flex;
         width: 88px;
         height: 88px;
-    }
-
-    .so-wish-card .so-product-actions .so-primary {
-        min-height: 36px;
     }
 
     .so-thumb.is-listing,
