@@ -86,8 +86,8 @@ function SalesStatementReport() {
     const compId = location.state?.SHOPID;
     const backPath = location.state?.backPath || "/sales-statement";
 
-    const [fromDate, setFromDate] = useState(getToday);
-    const [toDate, setToDate] = useState(getToday);
+    const [fromDate, setFromDate] = useState(() => location.state?.fromDate || getToday());
+    const [toDate, setToDate] = useState(() => location.state?.toDate || getToday());
     const [rows, setRows] = useState([]);
     const [search, setSearch] = useState("");
     const [loading, setLoading] = useState(false);
@@ -149,11 +149,8 @@ function SalesStatementReport() {
             return;
         }
 
-        const today = getToday();
-        setFromDate(today);
-        setToDate(today);
-        fetchReport(today, today);
-    }, [compId, dbCode, fetchReport]);
+        fetchReport(fromDate, toDate);
+    }, [compId, dbCode, fetchReport, fromDate, toDate]);
 
     const visibleRows = useMemo(() => {
         const query = search.trim().toLowerCase();
@@ -214,7 +211,9 @@ function SalesStatementReport() {
         navigate(backPath, {
             state: {
                 reportName,
-                dbCode
+                dbCode,
+                fromDate,
+                toDate
             }
         });
     };

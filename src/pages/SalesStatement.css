@@ -1,0 +1,49 @@
+.sales-statement-page .sales-filter-card {
+    margin-bottom: 18px;
+}
+
+.sales-statement-grand {
+    margin-bottom: 18px;
+}
+
+.sales-statement-board {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.sales-statement-search {
+    width: 320px;
+    max-width: 100%;
+    margin-bottom: 12px;
+}
+
+.sales-statement-line {
+    grid-template-columns: 64px minmax(0, 1fr) auto auto;
+}
+
+.sales-statement-amount {
+    color: var(--tone-ink);
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 768px) {
+    .sales-statement-search {
+        width: 100%;
+    }
+
+    .sales-statement-line {
+        grid-template-columns: 52px minmax(0, 1fr) auto;
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .sales-statement-line svg {
+        display: none;
+    }
+
+    .sales-statement-amount {
+        font-size: 13px;
+    }
+}
