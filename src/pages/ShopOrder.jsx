@@ -897,24 +897,10 @@ function ShopOrder() {
                                         )}
                                     </div>
                                 </button>
-                                {isPhone && selectedQty === 0 && (
-                                    <button
-                                        type="button"
-                                        className="so-add-cart"
-                                        onClick={() => openCartPopup(product, 1)}
-                                    >
-                                        <Plus size={15} />
-                                        Add to Cart
-                                    </button>
-                                )}
                                 {selectedQty > 0 && (
                                     <div className="so-product-qty">
                                         <span>Qty</span>
-                                        <QtyStepper
-                                            value={selectedQty}
-                                            label={product.name}
-                                            onChange={(qty) => updateCartQty(product.id, qty)}
-                                        />
+                                        <strong>{formatQty(selectedQty)}</strong>
                                     </div>
                                 )}
                                 <button

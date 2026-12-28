@@ -282,14 +282,11 @@
     padding: 0 12px 12px;
 }
 
-.so-product-qty > span {
+.so-product-qty > span,
+.so-product-qty > strong {
     color: var(--tone);
     font-size: 12px;
     font-weight: 700;
-}
-
-.so-product-qty .so-qty {
-    flex-shrink: 0;
 }
 
 .so-product-open {
@@ -1251,22 +1248,6 @@
         color: #64748b;
     }
 
-    .so-add-cart {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        width: calc(100% - 20px);
-        min-height: 36px;
-        margin: 0 10px 10px;
-        border: 1px solid #ddd6fe;
-        border-radius: 10px;
-        background: #f5f3ff;
-        color: var(--tone);
-        font-size: 13px;
-        font-weight: 700;
-    }
-
     .so-wish-card .so-thumb,
     .so-cart-card .so-thumb {
         display: inline-flex;
@@ -1305,16 +1286,6 @@
 
     .so-product-qty {
         padding: 0 10px 8px;
-    }
-
-    .so-product-qty .so-qty button,
-    .so-product-qty .so-qty input {
-        width: 28px;
-        height: 28px;
-    }
-
-    .so-product-qty .so-qty input {
-        width: 36px;
     }
 
     .so-phone-footer {
