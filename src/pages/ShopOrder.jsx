@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Spinner } from "react-bootstrap";
 import {
     ArrowLeft,
+    ArrowRight,
     Cake,
     ChevronDown,
     ChevronLeft,
@@ -21,7 +22,8 @@ import {
     Search,
     ShoppingCart,
     SquarePen,
-    Trash2
+    Trash2,
+    User
 } from "lucide-react";
 import Swal from "sweetalert2";
 import "sweetalert2/dist/sweetalert2.min.css";
@@ -310,7 +312,7 @@ const QtyStepper = ({ value, onChange, label }) => {
 function ShopOrder() {
     const navigate = useNavigate();
     const location = useLocation();
-    const { databaseCode } = useContext(AppShellContext);
+    const { databaseCode, openDatabase } = useContext(AppShellContext);
     const isPhone = usePhoneLayout();
     const dbCode = location.state?.dbCode || databaseCode;
     const storedBranch = readStoredBranch();
@@ -742,7 +744,7 @@ function ShopOrder() {
             >
                 <Heart size={16} />
                 Wishlist
-                <span className="so-count">{wishCount}</span>
+                {isPhone ? ` (${wishCount})` : <span className="so-count">{wishCount}</span>}
             </button>
             <button
                 type="button"
@@ -753,7 +755,7 @@ function ShopOrder() {
             >
                 <ShoppingCart size={16} />
                 Cart
-                <span className="so-count">{cartCount}</span>
+                {isPhone ? ` (${cartCount})` : <span className="so-count">{cartCount}</span>}
             </button>
         </div>
     );
@@ -815,18 +817,18 @@ function ShopOrder() {
                         aria-label="Search product code or name"
                     />
                 </label>
-                {refreshButton}
-            </div>
-            <div className="so-group-wrap" ref={groupWrapRef}>
-                <button
-                    type="button"
-                    className="so-group-btn"
-                    onClick={() => setGroupOpen((open) => !open)}
-                >
-                    <span>Group: {selectedGroup || "All Groups"}</span>
-                    <ChevronDown size={16} />
-                </button>
-                {groupMenu}
+                <div className="so-group-wrap" ref={groupWrapRef}>
+                    <button
+                        type="button"
+                        className="so-group-btn"
+                        onClick={() => setGroupOpen((open) => !open)}
+                    >
+                        <Funnel size={15} />
+                        <span>{selectedGroup || "All Groups"}</span>
+                        <ChevronDown size={15} />
+                    </button>
+                    {groupMenu}
+                </div>
             </div>
         </div>
     ) : (
@@ -887,14 +889,38 @@ function ShopOrder() {
                                     <div className="so-product-body">
                                         <h3>{product.name}</h3>
                                         <p>Code: {product.code || "—"}</p>
-                                        <strong className="so-product-price">{formatMoney(product.srate)}</strong>
-                                        <span className="so-product-mrp">MRP: {formatMoney(product.mrp)}</span>
-                                        <span className={`so-stock ${stockTone(product.stock)}`}>
-                                            <i aria-hidden="true" />
-                                            {stockLabel(product.stock)}
-                                        </span>
+                                        {isPhone ? (
+                                            <>
+                                                <div className="so-phone-price">
+                                                    <strong className="so-product-price">{formatMoney(product.srate)}</strong>
+                                                    <span className="so-product-mrp">MRP: {formatMoney(product.mrp)}</span>
+                                                </div>
+                                                <span className={`so-stock so-stock-pill ${stockTone(product.stock)}`}>
+                                                    Stock: {formatQty(product.stock)} units
+                                                </span>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <strong className="so-product-price">{formatMoney(product.srate)}</strong>
+                                                <span className="so-product-mrp">MRP: {formatMoney(product.mrp)}</span>
+                                                <span className={`so-stock ${stockTone(product.stock)}`}>
+                                                    <i aria-hidden="true" />
+                                                    {stockLabel(product.stock)}
+                                                </span>
+                                            </>
+                                        )}
                                     </div>
                                 </button>
+                                {isPhone && selectedQty === 0 && (
+                                    <button
+                                        type="button"
+                                        className="so-add-cart"
+                                        onClick={() => openCartPopup(product, 1)}
+                                    >
+                                        <Plus size={15} />
+                                        Add to Cart
+                                    </button>
+                                )}
                                 {selectedQty > 0 && (
                                     <div className="so-product-qty">
                                         <span>Qty</span>
@@ -1160,11 +1186,11 @@ function ShopOrder() {
     ) : isPhone && tab === "browse" ? (
         <div className="so-phone-footer">
             <div>
-                <p>Items: {cartCount} • Qty: {formatQty(cartQty)}</p>
-                <strong>{formatMoney(cartTotal)}</strong>
+                <p>{cartCount} {cartCount === 1 ? "Item" : "Items"} • {formatMoney(cartTotal)}</p>
             </div>
             <button type="button" className="so-primary" onClick={() => setTab("cart")}>
-                VIEW CART ({cartCount})
+                View Cart ({cartCount})
+                <ArrowRight size={16} />
             </button>
         </div>
     ) : null;
@@ -1175,18 +1201,43 @@ function ShopOrder() {
             {isPhone ? (
                 <header className="so-phone-bar">
                     <button type="button" className="so-phone-back" onClick={goBack} aria-label="Back to home">
-                        <ArrowLeft size={18} />
+                        <ArrowLeft size={20} />
                     </button>
-                    <div>
-                        <h1>Shop Order</h1>
-                        <p><MapPin size={13} /> {shopName || "Select a branch"}</p>
+                    <div className="so-phone-brand">
+                        <span className="so-phone-logo" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 22 22">
+                                <rect x="2" y="11" width="4.2" height="9" rx="1.4" fill="#fb923c" />
+                                <rect x="8.9" y="6" width="4.2" height="14" rx="1.4" fill="#f43f5e" />
+                                <rect x="15.8" y="2" width="4.2" height="18" rx="1.4" fill="#818cf8" />
+                            </svg>
+                        </span>
+                        <div>
+                            <h1>Shop Order</h1>
+                            <p>
+                                <MapPin size={13} />
+                                <span>{shopName || "Select a branch"}</span>
+                                {branch && (
+                                    <button
+                                        type="button"
+                                        className="so-phone-edit"
+                                        onClick={() => setAskBranch(true)}
+                                        aria-label="Update branch info"
+                                    >
+                                        <SquarePen size={13} />
+                                    </button>
+                                )}
+                            </p>
+                        </div>
                     </div>
-                    {branch && (
-                        <button type="button" className="so-phone-update" onClick={() => setAskBranch(true)}>
-                            <SquarePen size={15} />
-                            Update branch info
-                        </button>
-                    )}
+                    <button
+                        type="button"
+                        className="so-phone-user"
+                        onClick={openDatabase}
+                        aria-label="Switch database"
+                    >
+                        <User size={16} />
+                        <ChevronDown size={14} />
+                    </button>
                 </header>
             ) : (
                 <header className="so-heading">
@@ -1220,6 +1271,18 @@ function ShopOrder() {
                     <div className="so-status">Select a branch to load products.</div>
                 ) : tab === "browse" ? browseList : tab === "wishlist" ? wishlistView : cartView}
             </div>
+
+            {isPhone && tab === "browse" && dbCode && branch ? (
+                <button
+                    type="button"
+                    className={`so-phone-refresh-fab${productsLoading ? " is-loading" : ""}`}
+                    aria-label="Refresh products"
+                    onClick={refreshProducts}
+                    disabled={productsLoading}
+                >
+                    <RefreshCw size={22} />
+                </button>
+            ) : null}
 
             {phoneFooter}
 

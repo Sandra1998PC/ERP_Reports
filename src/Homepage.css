@@ -830,6 +830,10 @@ body:has(.modal.show) .home-shell {
         overflow: hidden;
     }
 
+    .home-shell:has(.shop-order-page.is-phone) .erp-navbar {
+        display: none;
+    }
+
     .home-main:has(.take-phone) > .take-phone,
     .home-main:has(.shop-order-page.is-phone) > .shop-order-page,
     .home-main:has(.party-order-page.is-phone) > .party-order-page {
