@@ -202,7 +202,7 @@ const ProductThumb = ({ product, listing = false }) => {
 
     return (
         <span className={thumbClass} aria-hidden="true">
-            <Icon size={listing ? 36 : 18} />
+            <Icon size={listing ? 36 : 32} />
         </span>
     );
 };
@@ -246,17 +246,66 @@ const usePhoneLayout = () => {
     return isPhone;
 };
 
-const QtyStepper = ({ value, onChange }) => (
-    <div className="so-qty">
-        <button type="button" aria-label="Decrease quantity" onClick={() => onChange(Math.max(1, value - 1))}>
-            <Minus size={14} />
-        </button>
-        <span>{formatQty(value)}</span>
-        <button type="button" aria-label="Increase quantity" onClick={() => onChange(value + 1)}>
-            <Plus size={14} />
-        </button>
-    </div>
-);
+const QtyStepper = ({ value, onChange, label }) => {
+    const [draft, setDraft] = useState(null);
+    const [seenValue, setSeenValue] = useState(value);
+    if (value !== seenValue) {
+        setSeenValue(value);
+        setDraft(null);
+    }
+    const shown = draft ?? String(value);
+
+    const commit = (next) => {
+        const qty = Math.max(1, quantityValue(next));
+        setDraft(null);
+        onChange(qty);
+    };
+
+    return (
+        <div className="so-qty">
+            <button
+                type="button"
+                aria-label={label ? `Decrease quantity of ${label}` : "Decrease quantity"}
+                onClick={() => {
+                    setDraft(null);
+                    onChange(Math.max(1, value - 1));
+                }}
+            >
+                <Minus size={14} />
+            </button>
+            <input
+                inputMode="decimal"
+                aria-label={label ? `Quantity of ${label}` : "Quantity"}
+                value={shown}
+                onFocus={(event) => {
+                    setDraft(String(value));
+                    event.target.select();
+                }}
+                onChange={(event) => {
+                    const next = event.target.value.replace(",", ".");
+                    if (next === "" || /^\d{0,4}(\.\d{0,2})?$/.test(next)) {
+                        setDraft(next);
+                        if (next !== "" && Number(next) > 0) onChange(Math.max(1, quantityValue(next)));
+                    }
+                }}
+                onBlur={() => commit(shown)}
+                onKeyDown={(event) => {
+                    if (event.key === "Enter") event.currentTarget.blur();
+                }}
+            />
+            <button
+                type="button"
+                aria-label={label ? `Increase quantity of ${label}` : "Increase quantity"}
+                onClick={() => {
+                    setDraft(null);
+                    onChange(value + 1);
+                }}
+            >
+                <Plus size={14} />
+            </button>
+        </div>
+    );
+};
 
 function ShopOrder() {
     const navigate = useNavigate();
@@ -284,10 +333,10 @@ function ShopOrder() {
     const [draftQty, setDraftQty] = useState({});
     const [wishlist, setWishlist] = useState([]);
     const [cart, setCart] = useState([]);
-    const [orderType, setOrderType] = useState(ORDER_TYPES[0]);
-    const [remarks, setRemarks] = useState("");
     const [cartDraft, setCartDraft] = useState(null);
     const [cartDraftQty, setCartDraftQty] = useState(1);
+    const [orderType, setOrderType] = useState(ORDER_TYPES[0]);
+    const [remarks, setRemarks] = useState("");
     const [page, setPage] = useState(1);
 
     const productMap = useMemo(() => {
@@ -339,7 +388,13 @@ function ShopOrder() {
     const cartItems = cart
         .map((line) => ({ ...line, product: productMap.get(line.id) }))
         .filter((line) => line.product);
+    const cartQtyById = useMemo(() => {
+        const quantities = new Map();
+        cart.forEach((line) => quantities.set(line.id, line.qty));
+        return quantities;
+    }, [cart]);
 
+    const editingCartQty = Boolean(cartDraft && tab === "browse" && cartQtyById.has(cartDraft.id));
     const cartCount = cartItems.length;
     const cartQty = cartItems.reduce((sum, line) => sum + line.qty, 0);
     const cartTotal = cartItems.reduce((sum, line) => sum + (line.product.srate * line.qty), 0);
@@ -497,6 +552,8 @@ function ShopOrder() {
         setProductsError("");
         setProductsLoading(true);
         clearBrowseFilters();
+        setCartDraft(null);
+        setCartDraftQty(1);
         setProductRequest((current) => current + 1);
     };
 
@@ -514,23 +571,8 @@ function ShopOrder() {
         ));
     };
 
-    const showCartAlert = (title, text) => {
-        Swal.fire({
-            icon: "success",
-            title,
-            text,
-            confirmButtonText: "OK",
-            confirmButtonColor: "#7c3aed"
-        });
-    };
-
     const addToCart = (id, qty = qtyFor(id)) => {
-        const product = productMap.get(id);
         setCart((current) => upsertLine(current, id, qty));
-        showCartAlert(
-            "Added to cart",
-            `${product?.name || "Item"} · Qty ${formatQty(qty)}`
-        );
     };
 
     const openCartPopup = (product, qty = 1) => {
@@ -546,7 +588,11 @@ function ShopOrder() {
     const confirmCartPopup = () => {
         if (!cartDraft) return;
         const quantity = quantityValue(cartDraftQty);
-        addToCart(cartDraft.id, quantity);
+        if (tab === "browse" && cartQtyById.has(cartDraft.id)) {
+            updateCartQty(cartDraft.id, quantity);
+        } else {
+            addToCart(cartDraft.id, quantity);
+        }
         closeCartPopup();
     };
 
@@ -580,16 +626,11 @@ function ShopOrder() {
 
     const addAllWishlistToCart = () => {
         if (!wishlist.length) return;
-        const count = wishlist.length;
         setCart((current) => wishlist.reduce(
             (next, line) => upsertLine(next, line.id, line.qty),
             current
         ));
         setTab("cart");
-        showCartAlert(
-            "Added to cart",
-            `${count} wishlist ${count === 1 ? "item" : "items"} added to cart.`
-        );
     };
 
     const moveCartToWishlist = (id) => {
@@ -817,7 +858,7 @@ function ShopOrder() {
 
     const browseList = (
         <>
-            {browseFilters}
+            {!isPhone && browseFilters}
             {productsLoading ? (
                 <div className="so-status"><Spinner animation="border" size="sm" /> Loading products...</div>
             ) : productsError ? (
@@ -829,12 +870,16 @@ function ShopOrder() {
                 <div className="so-product-grid">
                     {browseProducts.map((product) => {
                         const wished = wishlist.some((line) => line.id === product.id);
+                        const selectedQty = cartQtyById.get(product.id) || 0;
                         return (
-                            <article key={product.id} className="so-product-card">
+                            <article
+                                key={product.id}
+                                className={`so-product-card${selectedQty ? " is-selected" : ""}`}
+                            >
                                 <button
                                     type="button"
                                     className="so-product-open"
-                                    onClick={() => openCartPopup(product, 1)}
+                                    onClick={() => openCartPopup(product, selectedQty || 1)}
                                 >
                                     <div className="so-product-media">
                                         <ProductThumb product={product} listing />
@@ -850,6 +895,16 @@ function ShopOrder() {
                                         </span>
                                     </div>
                                 </button>
+                                {selectedQty > 0 && (
+                                    <div className="so-product-qty">
+                                        <span>Qty</span>
+                                        <QtyStepper
+                                            value={selectedQty}
+                                            label={product.name}
+                                            onChange={(qty) => updateCartQty(product.id, qty)}
+                                        />
+                                    </div>
+                                )}
                                 <button
                                     type="button"
                                     className={`so-heart${wished ? " is-on" : ""}`}
@@ -964,6 +1019,14 @@ function ShopOrder() {
                             </div>
                             <div className="so-product-actions">
                                 <QtyStepper value={line.qty} onChange={(qty) => updateWishlistQty(line.id, qty)} />
+                                <button
+                                    type="button"
+                                    className="so-primary"
+                                    onClick={() => addWishlistToCart(line.id)}
+                                >
+                                    <ShoppingCart size={15} />
+                                    Add to Cart
+                                </button>
                             </div>
                         </article>
                     ))}
@@ -1148,6 +1211,8 @@ function ShopOrder() {
 
             {tabs}
 
+            {isPhone && tab === "browse" && dbCode && branch ? browseFilters : null}
+
             <div className="so-body">
                 {!dbCode ? (
                     <div className="so-status">Select a database to load products.</div>
@@ -1168,7 +1233,7 @@ function ShopOrder() {
                         onClick={(event) => event.stopPropagation()}
                     >
                         <div className="so-cart-dialog-body">
-                            <h2 id="so-cart-dialog-title">Add to cart</h2>
+                            <h2 id="so-cart-dialog-title">{editingCartQty ? "Edit quantity" : "Add to cart"}</h2>
                             <div className="so-cart-dialog-product">
                                 <strong>{cartDraft.name}</strong>
                                 <span>{formatPopupMoney(cartDraft.srate)}</span>
@@ -1208,7 +1273,7 @@ function ShopOrder() {
                         </div>
                         <div className="so-cart-dialog-actions">
                             <button type="button" onClick={closeCartPopup}>Cancel</button>
-                            <button type="button" onClick={confirmCartPopup}>Add to cart</button>
+                            <button type="button" onClick={confirmCartPopup}>{editingCartQty ? "Update" : "Add to cart"}</button>
                         </div>
                     </div>
                 </div>

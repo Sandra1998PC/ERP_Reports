@@ -112,9 +112,14 @@
 
 .so-desktop-filters,
 .so-phone-filters {
+    position: sticky;
+    top: 0;
+    z-index: 7;
     display: grid;
     gap: 12px;
     margin-bottom: 32px;
+    padding: 8px 0 12px;
+    background: #f6f4fb;
 }
 
 .so-desktop-filters {
@@ -265,6 +270,28 @@
     border-radius: 18px;
 }
 
+.so-product-card.is-selected {
+    border-color: var(--tone-line);
+}
+
+.so-product-qty {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 12px 12px;
+}
+
+.so-product-qty > span {
+    color: var(--tone);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.so-product-qty .so-qty {
+    flex-shrink: 0;
+}
+
 .so-product-open {
     display: block;
     width: 100%;
@@ -377,9 +404,9 @@
 }
 
 .so-thumb {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
+    width: 80px;
+    height: 80px;
+    border-radius: 14px;
     background: var(--tone-soft);
     color: var(--tone);
     display: inline-flex;
@@ -390,9 +417,6 @@
 }
 
 .so-thumb.has-image {
-    width: 80px;
-    height: 80px;
-    border-radius: 14px;
     background: #f8fafc;
 }
 
@@ -538,7 +562,11 @@
 }
 
 .so-wish-card .so-product-actions {
-    justify-content: flex-start;
+    justify-content: space-between;
+}
+
+.so-wish-card .so-product-actions .so-primary {
+    margin-left: auto;
 }
 
 .so-qty {
@@ -551,7 +579,7 @@
 }
 
 .so-qty button,
-.so-qty span {
+.so-qty input {
     width: 32px;
     height: 32px;
     border: none;
@@ -562,10 +590,13 @@
     color: #334155;
 }
 
-.so-qty span {
-    width: 36px;
+.so-qty input {
+    width: 42px;
+    padding: 0;
     font-size: 13px;
     font-weight: 600;
+    text-align: center;
+    outline: none;
 }
 
 .so-primary,
@@ -1016,6 +1047,16 @@
         padding: 12px 12px 88px;
     }
 
+    .so-phone-filters {
+        position: relative;
+        top: auto;
+        z-index: 7;
+        flex-shrink: 0;
+        margin: 0;
+        padding: 0 12px 12px;
+        background: #f4f6fb;
+    }
+
     .so-product-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
@@ -1030,18 +1071,33 @@
         flex: 1;
     }
 
-    .so-wish-card .so-thumb {
+    .so-wish-card .so-thumb,
+    .so-cart-card .so-thumb {
         display: inline-flex;
-    }
-
-    .so-wish-card .so-thumb.has-image,
-    .so-cart-card .so-thumb.has-image {
         width: 88px;
         height: 88px;
     }
 
+    .so-wish-card .so-product-actions .so-primary {
+        min-height: 36px;
+    }
+
     .so-product-body {
         padding: 10px 10px 12px;
+    }
+
+    .so-product-qty {
+        padding: 0 10px 10px;
+    }
+
+    .so-product-qty .so-qty button,
+    .so-product-qty .so-qty input {
+        width: 28px;
+        height: 28px;
+    }
+
+    .so-product-qty .so-qty input {
+        width: 36px;
     }
 
     .so-product-card h3 {
