@@ -6,6 +6,7 @@ import {
     ArrowLeftRight,
     ArrowRight,
     Cake,
+    Check,
     ChevronDown,
     ChevronLeft,
     ChevronRight,
@@ -24,7 +25,8 @@ import {
     Search,
     ShoppingCart,
     SquarePen,
-    Trash2
+    Trash2,
+    X
 } from "lucide-react";
 import Swal from "sweetalert2";
 import "sweetalert2/dist/sweetalert2.min.css";
@@ -244,7 +246,28 @@ const readStoredLines = (kind, dbCode, shopId) => {
 };
 
 const writeStoredLines = (kind, dbCode, shopId, lines) => {
-    localStorage.setItem(storageKey(kind, dbCode, shopId), JSON.stringify(lines));
+    const key = storageKey(kind, dbCode, shopId);
+    if (!lines.length) {
+        localStorage.removeItem(key);
+        return;
+    }
+    localStorage.setItem(key, JSON.stringify(lines));
+};
+
+const pruneShopOrderStorage = () => {
+    const keys = [];
+    for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index);
+        if (key?.startsWith("shopOrder:")) keys.push(key);
+    }
+    keys.forEach((key) => {
+        try {
+            const stored = JSON.parse(localStorage.getItem(key) || "[]");
+            if (!Array.isArray(stored) || stored.length === 0) localStorage.removeItem(key);
+        } catch {
+            localStorage.removeItem(key);
+        }
+    });
 };
 
 const usePhoneLayout = () => {
@@ -259,67 +282,6 @@ const usePhoneLayout = () => {
     }, []);
 
     return isPhone;
-};
-
-const QtyStepper = ({ value, onChange, label }) => {
-    const [draft, setDraft] = useState(null);
-    const [seenValue, setSeenValue] = useState(value);
-    if (value !== seenValue) {
-        setSeenValue(value);
-        setDraft(null);
-    }
-    const shown = draft ?? String(value);
-
-    const commit = (next) => {
-        const qty = Math.max(1, quantityValue(next));
-        setDraft(null);
-        onChange(qty);
-    };
-
-    return (
-        <div className="so-qty">
-            <button
-                type="button"
-                aria-label={label ? `Decrease quantity of ${label}` : "Decrease quantity"}
-                onClick={() => {
-                    setDraft(null);
-                    onChange(Math.max(1, value - 1));
-                }}
-            >
-                <Minus size={14} />
-            </button>
-            <input
-                inputMode="decimal"
-                aria-label={label ? `Quantity of ${label}` : "Quantity"}
-                value={shown}
-                onFocus={(event) => {
-                    setDraft(String(value));
-                    event.target.select();
-                }}
-                onChange={(event) => {
-                    const next = event.target.value.replace(",", ".");
-                    if (next === "" || /^\d{0,4}(\.\d{0,2})?$/.test(next)) {
-                        setDraft(next);
-                        if (next !== "" && Number(next) > 0) onChange(Math.max(1, quantityValue(next)));
-                    }
-                }}
-                onBlur={() => commit(shown)}
-                onKeyDown={(event) => {
-                    if (event.key === "Enter") event.currentTarget.blur();
-                }}
-            />
-            <button
-                type="button"
-                aria-label={label ? `Increase quantity of ${label}` : "Increase quantity"}
-                onClick={() => {
-                    setDraft(null);
-                    onChange(value + 1);
-                }}
-            >
-                <Plus size={14} />
-            </button>
-        </div>
-    );
 };
 
 function ShopOrder() {
@@ -354,9 +316,10 @@ function ShopOrder() {
     const [cart, setCart] = useState([]);
     const [cartDraft, setCartDraft] = useState(null);
     const [cartDraftQty, setCartDraftQty] = useState(1);
+    const [miniCartOpen, setMiniCartOpen] = useState(false);
     const [orderType, setOrderType] = useState(ORDER_TYPES[0]);
     const [productionUnit, setProductionUnit] = useState(PRODUCTION_UNITS[0]);
-    const [remarks, setRemarks] = useState("");
+    const [narration, setNarration] = useState("");
     const [page, setPage] = useState(1);
 
     const productMap = useMemo(() => {
@@ -422,6 +385,10 @@ function ShopOrder() {
     const wishTotal = wishlistItems.reduce((sum, line) => sum + (line.product.srate * line.qty), 0);
 
     useEffect(() => {
+        pruneShopOrderStorage();
+    }, []);
+
+    useEffect(() => {
         if (!dbCode) {
             setAskBranch(false);
             return;
@@ -452,8 +419,9 @@ function ShopOrder() {
         setGroupOpen(false);
         setUnitOpen(false);
         setCartUnitOpen(false);
-        setRemarks("");
+        setNarration("");
         setPage(1);
+        setMiniCartOpen(false);
     }, [dbCode, shopId]);
 
     useEffect(() => {
@@ -695,6 +663,7 @@ function ShopOrder() {
         if (!cart.length) return;
         if (await confirmClear("Clear cart?", "Cart items will be removed.")) {
             setCart([]);
+            setMiniCartOpen(false);
         }
     };
 
@@ -710,7 +679,7 @@ function ShopOrder() {
         });
         if (!result.isConfirmed) return;
         setCart([]);
-        setRemarks("");
+        setNarration("");
         await Swal.fire({
             title: "Order saved on this screen",
             text: "The shop order layout is ready. Connect the save API when it is available.",
@@ -831,6 +800,7 @@ function ShopOrder() {
                     setTab("wishlist");
                     setUnitOpen(false);
                     setCartUnitOpen(false);
+                    setMiniCartOpen(false);
                 }}
             >
                 <Heart size={16} />
@@ -846,6 +816,7 @@ function ShopOrder() {
                     setTab("cart");
                     setUnitOpen(false);
                     setCartUnitOpen(false);
+                    setMiniCartOpen(false);
                 }}
             >
                 <ShoppingCart size={16} />
@@ -1009,10 +980,10 @@ function ShopOrder() {
                                     </div>
                                 </button>
                                 {selectedQty > 0 && (
-                                    <div className="so-product-qty">
-                                        <span>Qty</span>
-                                        <strong>{formatQty(selectedQty)}</strong>
-                                    </div>
+                                    <span className="so-in-cart">
+                                        <Check size={12} />
+                                        In Cart: {formatQty(selectedQty)}
+                                    </span>
                                 )}
                                 <button
                                     type="button"
@@ -1176,11 +1147,11 @@ function ShopOrder() {
                 </select>
             </label>
             <label className="so-field">
-                <span>Remarks</span>
+                <span>Narration</span>
                 <textarea
-                    value={remarks}
-                    onChange={(event) => setRemarks(event.target.value)}
-                    placeholder="Transaction note..."
+                    value={narration}
+                    onChange={(event) => setNarration(event.target.value)}
+                    placeholder="Enter narration..."
                     rows={3}
                 />
             </label>
@@ -1214,13 +1185,19 @@ function ShopOrder() {
                     <div className="so-stack">
                         {cartItems.map((line, index) => (
                             <article key={line.id} className="so-cart-card">
-                                <ProductThumb product={line.product} />
-                                <div className="so-cart-info">
-                                    <h3>{index + 1}. {line.product.name}</h3>
-                                    <p>Code: {line.product.code || "—"}</p>
-                                    <p>{formatMoney(line.product.srate)} each</p>
-                                    <QtyStepper value={line.qty} onChange={(qty) => updateCartQty(line.id, qty)} />
-                                </div>
+                                <button
+                                    type="button"
+                                    className="so-cart-open"
+                                    onClick={() => openCartPopup(line.product, line.qty)}
+                                >
+                                    <ProductThumb product={line.product} />
+                                    <div className="so-cart-info">
+                                        <h3>{index + 1}. {line.product.name}</h3>
+                                        <p>Code: {line.product.code || "—"}</p>
+                                        <p>{formatMoney(line.product.srate)} each</p>
+                                        <p className="so-cart-qty">Qty: {formatQty(line.qty)}</p>
+                                    </div>
+                                </button>
                                 <div className="so-cart-side">
                                     <strong>{formatMoney(line.product.srate * line.qty)}</strong>
                                     <div className="so-cart-actions">
@@ -1286,6 +1263,9 @@ function ShopOrder() {
             <div>
                 <p>{cartCount} {cartCount === 1 ? "Item" : "Items"} • {formatMoney(cartTotal)}</p>
             </div>
+            <button type="button" className="so-ghost" onClick={() => setMiniCartOpen(true)} disabled={!cartCount}>
+                View Mini-Cart
+            </button>
             <button type="button" className="so-primary" onClick={() => setTab("cart")}>
                 View Cart ({cartCount})
                 <ArrowRight size={16} />
@@ -1293,8 +1273,100 @@ function ShopOrder() {
         </div>
     ) : null;
 
+    const showMiniCart = miniCartOpen && cartCount > 0;
+    const cartDock = !isPhone && tab === "browse" && cartCount > 0 ? (
+        <div className="so-cart-dock">
+            <p>
+                {cartCount} {cartCount === 1 ? "Item" : "Items"} in Cart ({formatQty(cartQty)} {cartQty === 1 ? "unit" : "units"} total) • {formatMoney(cartTotal)}
+            </p>
+            <button type="button" className="so-cart-dock-mini" onClick={() => setMiniCartOpen(true)}>
+                View Mini-Cart
+            </button>
+            <button
+                type="button"
+                className="so-cart-dock-cart"
+                onClick={() => {
+                    setMiniCartOpen(false);
+                    setTab("cart");
+                }}
+            >
+                View Cart
+                <ArrowRight size={15} />
+            </button>
+        </div>
+    ) : null;
+
+    const miniCartPanel = showMiniCart ? (
+        <>
+            {isPhone ? (
+                <button
+                    type="button"
+                    className="so-mini-cart-shade"
+                    aria-label="Close mini cart"
+                    onClick={() => setMiniCartOpen(false)}
+                />
+            ) : null}
+            <aside className="so-mini-cart" aria-label="Mini cart">
+                <div className="so-mini-cart-head">
+                    <div>
+                        <h2>Mini Cart ({cartCount} {cartCount === 1 ? "Item" : "Items"})</h2>
+                        <p>{formatQty(cartQty)} {cartQty === 1 ? "unit" : "units"} total • Total: {formatMoney(cartTotal)}</p>
+                    </div>
+                    <button
+                        type="button"
+                        className="so-mini-cart-close"
+                        aria-label="Close mini cart"
+                        onClick={() => setMiniCartOpen(false)}
+                    >
+                        <X size={18} />
+                    </button>
+                </div>
+                <div className="so-mini-cart-list">
+                    {cartItems.map((line) => (
+                        <article key={line.id} className="so-mini-cart-item">
+                            <ProductThumb product={line.product} />
+                            <div>
+                                <h3>{line.product.name}</h3>
+                                <p>Code: {line.product.code || "—"}</p>
+                                <p>Qty: {formatQty(line.qty)} • {formatMoney(line.product.srate * line.qty)}</p>
+                            </div>
+                            <button
+                                type="button"
+                                className="so-icon-danger"
+                                aria-label={`Remove ${line.product.name} from cart`}
+                                onClick={() => setCart((current) => current.filter((item) => item.id !== line.id))}
+                            >
+                                <Trash2 size={15} />
+                            </button>
+                        </article>
+                    ))}
+                </div>
+                <div className="so-mini-cart-foot">
+                    <div>
+                        <span>Total:</span>
+                        <strong>{formatQty(cartQty)} Units • {formatMoney(cartTotal)}</strong>
+                    </div>
+                    <button
+                        type="button"
+                        className="so-primary"
+                        onClick={() => {
+                            setMiniCartOpen(false);
+                            setTab("cart");
+                        }}
+                    >
+                        View Full Cart
+                        <ArrowRight size={16} />
+                    </button>
+                    <button type="button" className="so-mini-cart-clear" onClick={clearCart}>
+                        Clear Cart
+                    </button>
+                </div>
+            </aside>
+        </>
+    ) : null;
+
     return (
-        <div className={`shop-order-page${isPhone ? " is-phone" : ""}`}>
+        <div className={`shop-order-page${isPhone ? " is-phone" : ""}${showMiniCart && !isPhone ? " is-mini-cart" : ""}${!isPhone && tab === "browse" && cartCount > 0 ? " has-cart-dock" : ""}`}>
             {branchModal}
             <header className="so-hero">
                 <button type="button" className="so-hero-back" onClick={goBack} aria-label="Back to home">
@@ -1347,6 +1419,8 @@ function ShopOrder() {
             ) : null}
 
             {phoneFooter}
+            {cartDock}
+            {miniCartPanel}
 
             {cartDraft && (
                 <div className="so-cart-shade" role="presentation" onClick={closeCartPopup}>

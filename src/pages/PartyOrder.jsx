@@ -10,6 +10,7 @@ import {
     Calendar,
     CalendarCheck,
     CalendarDays,
+    Check,
     ChevronDown,
     ChevronLeft,
     ChevronRight,
@@ -18,6 +19,7 @@ import {
     CupSoda,
     Funnel,
     Hand,
+    MapPin,
     Milk,
     Minus,
     Package,
@@ -45,7 +47,6 @@ const OCCASIONS = ["Birth Day", "Wedding Anniversary", "Wedding Function", "Part
 const DELIVERY_TYPES = ["TAKE AWAY", "Home Delivery"];
 const DESKTOP_PAGE_SIZE = 12;
 const BRANCH_STORAGE_KEY = "partyOrderBranch";
-const SHOP_BRANCH_STORAGE_KEY = "shopOrderBranch";
 const CART_STORAGE_KEY = "partyOrderCart";
 
 // DEMO ONLY: sample product images for 50 codes. Remove this array after the demonstration.
@@ -109,6 +110,8 @@ const demoProductImage = (code) => (
 const emptyForm = {
     name: "",
     phone: "",
+    address1: "",
+    address2: "",
     deliveryDate: null,
     time: "",
     functionDate: null,
@@ -268,18 +271,22 @@ const stockLabel = (stock) => {
 };
 
 const readStoredBranch = (dbCode) => {
-    const keys = [BRANCH_STORAGE_KEY, SHOP_BRANCH_STORAGE_KEY];
-    for (const key of keys) {
-        try {
-            const stored = JSON.parse(localStorage.getItem(key) || "null");
-            if (stored?.dbCode === dbCode && stored.SHOPID != null && stored.SHOPID !== "") {
-                return stored;
-            }
-        } catch {
-            // Ignore unreadable branch storage and try the next key.
-        }
+    try {
+        const stored = JSON.parse(localStorage.getItem(BRANCH_STORAGE_KEY) || "null");
+        if (!stored || stored.SHOPID == null || stored.SHOPID === "" || stored.dbCode !== dbCode) return null;
+        return stored;
+    } catch {
+        return null;
     }
-    return null;
+};
+
+const prunePartyOrderStorage = () => {
+    const keys = [];
+    for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index);
+        if (key?.startsWith("partyOrder") && key !== BRANCH_STORAGE_KEY) keys.push(key);
+    }
+    keys.forEach((key) => localStorage.removeItem(key));
 };
 
 const readStoredCart = () => {
@@ -335,6 +342,7 @@ const validateForm = (form) => {
     const errors = {};
     if (!form.name.trim()) errors.name = "Enter the name.";
     if (!/^\d{10}$/.test(form.phone)) errors.phone = "Enter a 10-digit phone number.";
+    if (!form.address1.trim()) errors.address1 = "Enter the street address.";
     if (!form.deliveryDate) errors.deliveryDate = "Select the delivery date.";
     if (!form.time) errors.time = "Select the time.";
     if (!form.functionDate) errors.functionDate = "Select the function date.";
@@ -349,11 +357,12 @@ const PartyOrder = () => {
     const { databaseCode } = useContext(AppShellContext);
     const isPhone = usePhoneLayout();
     const dbCode = location.state?.dbCode || databaseCode;
+    const storedBranch = readStoredBranch(dbCode);
     const [form, setForm] = useState(emptyForm);
     const [errors, setErrors] = useState({});
     const [step, setStep] = useState("details");
-    const [pickedBranch, setPickedBranch] = useState(null);
-    const [askBranch, setAskBranch] = useState(false);
+    const [branch, setBranch] = useState(storedBranch);
+    const [askBranch, setAskBranch] = useState(() => Boolean(dbCode) && !storedBranch);
     const [products, setProducts] = useState([]);
     const [productsLoading, setProductsLoading] = useState(false);
     const [productsError, setProductsError] = useState("");
@@ -365,13 +374,13 @@ const PartyOrder = () => {
     const [cart, setCart] = useState(readStoredCart);
     const [cartDraft, setCartDraft] = useState(null);
     const [cartDraftQty, setCartDraftQty] = useState(1);
+    const [narration, setNarration] = useState("");
     const [page, setPage] = useState(1);
     const groupWrapRef = useRef(null);
     const qtyRef = useRef(null);
     const productSearchRef = useRef(null);
+    const productsLoadKeyRef = useRef("");
     const today = startOfToday();
-    const storedBranch = readStoredBranch(dbCode);
-    const branch = pickedBranch?.dbCode === dbCode ? pickedBranch : storedBranch;
     const shopId = branch?.SHOPID;
     const shopName = branch?.SHOPNAME || "";
     const catalogOpen = step !== "details";
@@ -435,6 +444,8 @@ const PartyOrder = () => {
     const orderDetails = {
         name: form.name.trim() || storedDetails?.name || "—",
         phone: form.phone || storedDetails?.phone || "—",
+        address1: form.address1.trim() || storedDetails?.address1 || "—",
+        address2: form.address2.trim() || storedDetails?.address2 || "—",
         deliveryDate: form.deliveryDate || storedDetails?.deliveryDate || "",
         time: form.time || storedDetails?.time || "",
         functionDate: form.functionDate || storedDetails?.functionDate || "",
@@ -445,6 +456,26 @@ const PartyOrder = () => {
     useEffect(() => {
         sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
     }, [cart]);
+
+    useEffect(() => {
+        prunePartyOrderStorage();
+    }, []);
+
+    useEffect(() => {
+        if (!dbCode) {
+            setAskBranch(false);
+            return;
+        }
+        const stored = readStoredBranch(dbCode);
+        if (stored) {
+            setBranch(stored);
+            setAskBranch(false);
+            return;
+        }
+        setBranch(null);
+        setProducts([]);
+        setAskBranch(true);
+    }, [dbCode]);
 
     useEffect(() => {
         if (!groupOpen) return undefined;
@@ -466,6 +497,8 @@ const PartyOrder = () => {
 
     useEffect(() => {
         if (!catalogOpen || shopId == null || shopId === "" || !dbCode) return undefined;
+        const loadKey = `${dbCode}:${shopId}:${productRequest}`;
+        if (productsLoadKeyRef.current === loadKey) return undefined;
         let ignore = false;
         const loadProducts = async () => {
             setProductsLoading(true);
@@ -483,8 +516,10 @@ const PartyOrder = () => {
                         .map(mapProduct)
                         .filter((product) => product.id && (product.code || product.name))
                 );
+                productsLoadKeyRef.current = loadKey;
             } catch {
                 if (ignore) return;
+                productsLoadKeyRef.current = "";
                 setProducts([]);
                 setProductsError("Could not load products.");
             } finally {
@@ -525,6 +560,10 @@ const PartyOrder = () => {
 
     const handleNext = (event) => {
         event.preventDefault();
+        if (!branch) {
+            setAskBranch(true);
+            return;
+        }
         const nextErrors = validateForm(form);
         setErrors(nextErrors);
         if (Object.keys(nextErrors).length > 0) return;
@@ -532,19 +571,16 @@ const PartyOrder = () => {
         sessionStorage.setItem("partyOrderDetails", JSON.stringify({
             name: form.name.trim(),
             phone: form.phone,
+            address1: form.address1.trim(),
+            address2: form.address2.trim(),
             deliveryDate: toIsoDate(form.deliveryDate),
             time: form.time,
             functionDate: toIsoDate(form.functionDate),
             occasion: form.occasion,
             deliveryType: form.deliveryType
         }));
-        setProductQuery("");
-        setGroupQuery("");
-        setSelectedGroup("");
         setGroupOpen(false);
-        setPage(1);
         setStep("products");
-        if (!dbCode || !readStoredBranch(dbCode)) setAskBranch(true);
     };
 
     const chooseBranch = (shop) => {
@@ -555,17 +591,24 @@ const PartyOrder = () => {
             SHOPNAME: shop.SHOPNAME,
             SHOPALIAS: shop.SHOPALIAS
         };
+        const changed = String(saved.SHOPID) !== String(shopId ?? "");
         localStorage.setItem(BRANCH_STORAGE_KEY, JSON.stringify(saved));
         setAskBranch(false);
-        setPickedBranch(saved);
+        setBranch(saved);
         setProducts([]);
         setProductsError("");
-        setProductsLoading(true);
+        setProductsLoading(Boolean(changed));
         setProductQuery("");
         setGroupQuery("");
         setSelectedGroup("");
         setGroupOpen(false);
         setPage(1);
+        if (!changed) return;
+        setCart([]);
+        setCartDraft(null);
+        setCartDraftQty(1);
+        setNarration("");
+        setProductRequest((current) => current + 1);
     };
 
     const chooseGroup = (group) => {
@@ -632,6 +675,7 @@ const PartyOrder = () => {
         setCart([]);
         setCartDraft(null);
         setCartDraftQty(1);
+        setNarration("");
         setProductQuery("");
         setGroupQuery("");
         setSelectedGroup("");
@@ -868,10 +912,10 @@ const PartyOrder = () => {
                                         </div>
                                     </button>
                                     {selectedQty > 0 && (
-                                        <div className="po-product-qty">
-                                            <span>Qty</span>
-                                            <strong>{formatQty(selectedQty)}</strong>
-                                        </div>
+                                        <span className="po-in-cart">
+                                            <Check size={12} />
+                                            In Cart: {formatQty(selectedQty)}
+                                        </span>
                                     )}
                                 </article>
                             );
@@ -937,37 +981,19 @@ const PartyOrder = () => {
                     <div className="po-cart-list">
                         {cartItems.map((line) => (
                             <article key={line.id} className="po-cart-card">
-                                <ProductThumb product={line.product} />
-                                <div className="po-cart-info">
-                                    <h3>{line.product.name}</h3>
-                                    <p>Code: {line.product.code || "—"}</p>
-                                    <p>{formatMoney(line.product.srate)} each</p>
-                                    <div className="po-cart-qty">
-                                        <button
-                                            type="button"
-                                            aria-label={`Decrease quantity of ${line.product.name}`}
-                                            onClick={() => setCart((current) => current.map((item) => (
-                                                item.id === line.id
-                                                    ? { ...item, qty: Math.max(1, Math.round((item.qty - 1) * 100) / 100) }
-                                                    : item
-                                            )))}
-                                        >
-                                            <Minus size={14} />
-                                        </button>
-                                        <strong>{formatQty(line.qty)}</strong>
-                                        <button
-                                            type="button"
-                                            aria-label={`Increase quantity of ${line.product.name}`}
-                                            onClick={() => setCart((current) => current.map((item) => (
-                                                item.id === line.id
-                                                    ? { ...item, qty: Math.min(9999.99, Math.round((item.qty + 1) * 100) / 100) }
-                                                    : item
-                                            )))}
-                                        >
-                                            <Plus size={14} />
-                                        </button>
+                                <button
+                                    type="button"
+                                    className="po-cart-open"
+                                    onClick={() => openCartPopup(line.product, line.qty)}
+                                >
+                                    <ProductThumb product={line.product} />
+                                    <div className="po-cart-info">
+                                        <h3>{line.product.name}</h3>
+                                        <p>Code: {line.product.code || "—"}</p>
+                                        <p>{formatMoney(line.product.srate)} each</p>
+                                        <p className="po-cart-qty">Qty: {formatQty(line.qty)}</p>
                                     </div>
-                                </div>
+                                </button>
                                 <div className="po-cart-side">
                                     <strong>{formatMoney(line.product.srate * line.qty)}</strong>
                                     <button
@@ -1027,6 +1053,14 @@ const PartyOrder = () => {
                             >
                                 <Copy size={13} />
                             </button>
+                        </div>
+                        <div className="po-customer-address">
+                            <MapPin size={14} />
+                            <span>
+                                {[orderDetails.address1, orderDetails.address2]
+                                    .filter((part) => part && part !== "—")
+                                    .join(", ") || "—"}
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -1097,10 +1131,21 @@ const PartyOrder = () => {
                         <span>Total Quantity</span>
                         <strong>{formatQty(cartQty)} units</strong>
                     </div>
-                    <div className="po-total-amount">
-                        <span>Total Amount</span>
-                        <strong>{formatMoney(cartTotal)}</strong>
-                    </div>
+                </div>
+
+                <label className="po-narration">
+                    <span>Narration</span>
+                    <textarea
+                        value={narration}
+                        onChange={(event) => setNarration(event.target.value)}
+                        placeholder="Enter narration..."
+                        rows={3}
+                    />
+                </label>
+
+                <div className="po-total-amount">
+                    <span>Total Amount</span>
+                    <strong>{formatMoney(cartTotal)}</strong>
                 </div>
 
                 <button type="button" className="po-confirm-order" onClick={placePartyOrder}>
@@ -1132,7 +1177,21 @@ const PartyOrder = () => {
                 <div className="po-hero-copy">
                     <p className="po-kicker">{heroCopy.kicker}</p>
                     <h1>{heroCopy.title}</h1>
-                    <p>{heroCopy.subtitle}</p>
+                    <p className="po-hero-subtitle">{heroCopy.subtitle}</p>
+                    <p className="po-hero-shop">
+                        <MapPin size={isPhone ? 13 : 14} />
+                        <span>{shopName || (isPhone ? "Select a branch" : "Select a branch to start a party order")}</span>
+                        {branch && (
+                            <button
+                                type="button"
+                                className="po-hero-edit"
+                                onClick={() => setAskBranch(true)}
+                                aria-label="Update branch info"
+                            >
+                                <SquarePen size={isPhone ? 13 : 14} />
+                            </button>
+                        )}
+                    </p>
                 </div>
                 <PartyArt />
             </header>
@@ -1178,6 +1237,37 @@ const PartyOrder = () => {
                                     />
                                 </span>
                                 {errors.phone ? <em>{errors.phone}</em> : null}
+                            </label>
+
+                            <label className="po-field">
+                                <span>Street Address</span>
+                                <span className="po-control">
+                                    <MapPin className="po-icon-left" size={16} />
+                                    <input
+                                        type="text"
+                                        name="address1"
+                                        value={form.address1}
+                                        onChange={(event) => updateField("address1", event.target.value)}
+                                        placeholder="Enter house/building no. and street"
+                                        autoComplete="address-line1"
+                                    />
+                                </span>
+                                {errors.address1 ? <em>{errors.address1}</em> : null}
+                            </label>
+
+                            <label className="po-field">
+                                <span>Landmark / Area (Optional)</span>
+                                <span className="po-control">
+                                    <MapPin className="po-icon-left" size={16} />
+                                    <input
+                                        type="text"
+                                        name="address2"
+                                        value={form.address2}
+                                        onChange={(event) => updateField("address2", event.target.value)}
+                                        placeholder="Enter area, landmark, or city"
+                                        autoComplete="address-line2"
+                                    />
+                                </span>
                             </label>
                         </div>
                     </section>
