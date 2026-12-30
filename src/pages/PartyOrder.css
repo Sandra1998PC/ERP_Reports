@@ -292,21 +292,12 @@
     font-weight: 500;
 }
 
-.po-form-top {
-    display: flex;
-    justify-content: flex-end;
-    padding: 8px 16px 0;
-}
-
 .po-actions {
     display: flex;
     justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
     padding: 8px 16px 4px;
-}
-
-.po-form-top .po-refresh:hover {
-    border-color: var(--tone-line, #c4b5fd);
-    background: #f5f3ff;
 }
 
 .po-next {

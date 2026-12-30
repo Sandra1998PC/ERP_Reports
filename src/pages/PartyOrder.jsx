@@ -1139,18 +1139,6 @@ const PartyOrder = () => {
 
             {step === "details" ? (
                 <form className="po-form" onSubmit={handleNext} noValidate>
-                    {!isPhone ? (
-                        <div className="po-form-top">
-                            <button
-                                type="button"
-                                className="po-refresh"
-                                aria-label="Refresh"
-                                onClick={refreshForm}
-                            >
-                                <RefreshCw size={18} />
-                            </button>
-                        </div>
-                    ) : null}
                     <section className="po-section">
                         <div className="po-section-head">
                             <span className="po-section-icon" aria-hidden="true">
@@ -1304,6 +1292,16 @@ const PartyOrder = () => {
                     </section>
 
                     <div className="po-actions">
+                        {!isPhone ? (
+                            <button
+                                type="button"
+                                className="po-refresh"
+                                aria-label="Refresh"
+                                onClick={refreshForm}
+                            >
+                                <RefreshCw size={18} />
+                            </button>
+                        ) : null}
                         <button type="submit" className="po-next">
                             Next
                             <ArrowRight size={16} />
