@@ -254,7 +254,6 @@ const AppShell = () => {
 
                 <div className="home-container">
                     <AppNavbar
-                        onAccount={() => setShowModal(true)}
                         onMenu={() => setMenuOpen((open) => !open)}
                     />
 

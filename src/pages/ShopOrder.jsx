@@ -10,6 +10,7 @@ import {
     ChevronLeft,
     ChevronRight,
     CupSoda,
+    Factory,
     Funnel,
     Hand,
     Heart,
@@ -23,19 +24,30 @@ import {
     Search,
     ShoppingCart,
     SquarePen,
-    Trash2,
-    User
+    Trash2
 } from "lucide-react";
 import Swal from "sweetalert2";
 import "sweetalert2/dist/sweetalert2.min.css";
 import { AppShellContext } from "../components/AppShell";
 import BranchModal from "../components/BranchModal";
 import { getProductListAPI } from "../services/allAPIs";
+import shopOrderHero from "../assets/shop-order-hero.png";
 import "./ShopOrder.css";
 
 
 const BRANCH_STORAGE_KEY = "shopOrderBranch";
+const SHOP_SPARKLES = ["a", "b", "c", "d", "e", "f", "g", "h"];
+
+const ShopArt = () => (
+    <div className="so-hero-art" aria-hidden="true">
+        <img className="so-hero-cart" src={shopOrderHero} alt="" />
+        {SHOP_SPARKLES.map((id) => (
+            <span key={id} className={`so-sparkle so-sparkle-${id}`} />
+        ))}
+    </div>
+);
 const ORDER_TYPES = ["Shop Delivery / Counter Order", "Pickup", "Home Delivery"];
+const PRODUCTION_UNITS = ["Main Kitchen", "Cake Unit", "Bakery Unit"];
 const DESKTOP_PAGE_SIZE = 12;
 
 // DEMO ONLY: sample product images for 50 codes. Remove this array after the demonstration.
@@ -313,7 +325,7 @@ const QtyStepper = ({ value, onChange, label }) => {
 function ShopOrder() {
     const navigate = useNavigate();
     const location = useLocation();
-    const { databaseCode, openDatabase } = useContext(AppShellContext);
+    const { databaseCode } = useContext(AppShellContext);
     const isPhone = usePhoneLayout();
     const dbCode = location.state?.dbCode || databaseCode;
     const storedBranch = readStoredBranch();
@@ -331,13 +343,19 @@ function ShopOrder() {
     const [groupQuery, setGroupQuery] = useState("");
     const [selectedGroup, setSelectedGroup] = useState("");
     const [groupOpen, setGroupOpen] = useState(false);
+    const [unitOpen, setUnitOpen] = useState(false);
+    const [cartUnitOpen, setCartUnitOpen] = useState(false);
     const groupWrapRef = useRef(null);
+    const unitWrapRef = useRef(null);
+    const cartUnitWrapRef = useRef(null);
     const qtyRef = useRef(null);
+    const productSearchRef = useRef(null);
     const [wishlist, setWishlist] = useState([]);
     const [cart, setCart] = useState([]);
     const [cartDraft, setCartDraft] = useState(null);
     const [cartDraftQty, setCartDraftQty] = useState(1);
     const [orderType, setOrderType] = useState(ORDER_TYPES[0]);
+    const [productionUnit, setProductionUnit] = useState(PRODUCTION_UNITS[0]);
     const [remarks, setRemarks] = useState("");
     const [page, setPage] = useState(1);
 
@@ -432,6 +450,8 @@ function ShopOrder() {
         setGroupQuery("");
         setSelectedGroup("");
         setGroupOpen(false);
+        setUnitOpen(false);
+        setCartUnitOpen(false);
         setRemarks("");
         setPage(1);
     }, [dbCode, shopId]);
@@ -504,6 +524,26 @@ function ShopOrder() {
         document.addEventListener("mousedown", onPointer);
         return () => document.removeEventListener("mousedown", onPointer);
     }, [groupOpen]);
+
+    useEffect(() => {
+        if (!unitOpen && !cartUnitOpen) return undefined;
+        const onPointer = (event) => {
+            if (unitOpen && !unitWrapRef.current?.contains(event.target)) setUnitOpen(false);
+            if (cartUnitOpen && !cartUnitWrapRef.current?.contains(event.target)) setCartUnitOpen(false);
+        };
+        const onKey = (event) => {
+            if (event.key === "Escape") {
+                setUnitOpen(false);
+                setCartUnitOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", onPointer);
+        document.addEventListener("keydown", onKey);
+        return () => {
+            document.removeEventListener("mousedown", onPointer);
+            document.removeEventListener("keydown", onKey);
+        };
+    }, [unitOpen, cartUnitOpen]);
 
     useEffect(() => {
         if (shopId == null || shopId === "" || !dbCode) return undefined;
@@ -580,6 +620,15 @@ function ShopOrder() {
         setCartDraftQty(1);
     };
 
+    const focusProductSearch = () => {
+        requestAnimationFrame(() => {
+            const input = productSearchRef.current;
+            if (!input) return;
+            input.focus({ preventScroll: true });
+            input.select();
+        });
+    };
+
     const confirmCartPopup = () => {
         if (!cartDraft) return;
         const quantity = quantityValue(cartDraftQty);
@@ -589,6 +638,7 @@ function ShopOrder() {
             addToCart(cartDraft.id, quantity);
         }
         closeCartPopup();
+        if (tab === "browse") focusProductSearch();
     };
 
     const toggleWishlist = (id) => {
@@ -652,7 +702,7 @@ function ShopOrder() {
         if (!cartItems.length) return;
         const result = await Swal.fire({
             title: "Place shop order?",
-            text: `${cartCount} items · ${formatMoney(cartTotal)}`,
+            text: `${cartCount} items · ${formatMoney(cartTotal)} · ${productionUnit}`,
             icon: "question",
             showCancelButton: true,
             confirmButtonColor: "#7c3aed",
@@ -675,6 +725,29 @@ function ShopOrder() {
         setGroupQuery("");
         setGroupOpen(false);
     };
+
+    const chooseProductionUnit = (unit) => {
+        setProductionUnit(unit);
+        setUnitOpen(false);
+        setCartUnitOpen(false);
+    };
+
+    const productionUnitMenu = (open) => open && (
+        <div className="so-production-menu" role="listbox" aria-label="Production Unit">
+            {PRODUCTION_UNITS.map((unit) => (
+                <button
+                    type="button"
+                    role="option"
+                    aria-selected={productionUnit === unit}
+                    key={unit}
+                    className={productionUnit === unit ? "is-active" : ""}
+                    onClick={() => chooseProductionUnit(unit)}
+                >
+                    {unit}
+                </button>
+            ))}
+        </div>
+    );
 
     const clearBrowseFilters = () => {
         setProductQuery("");
@@ -702,6 +775,37 @@ function ShopOrder() {
         />
     );
 
+    const productionUnitField = (
+        <div className="so-production-unit-wrap" ref={unitWrapRef}>
+            <button
+                type="button"
+                className="so-production-unit"
+                aria-label="Production Unit"
+                aria-haspopup="listbox"
+                aria-expanded={unitOpen}
+                onClick={() => {
+                    setGroupOpen(false);
+                    setCartUnitOpen(false);
+                    setUnitOpen((open) => !open);
+                }}
+            >
+                <span className="so-production-icon" aria-hidden="true">
+                    <Factory size={22} />
+                </span>
+                <span className="so-production-copy">
+                    <span className="so-production-kicker">Production Unit</span>
+                    <strong>{productionUnit}</strong>
+                    <span className="so-production-status">
+                        <i aria-hidden="true" />
+                        Active
+                    </span>
+                </span>
+                <ChevronDown size={18} className={unitOpen ? "is-open" : ""} />
+            </button>
+            {productionUnitMenu(unitOpen)}
+        </div>
+    );
+
     const tabs = (
         <div className="so-tabs" role="tablist" aria-label="Shop order views">
             <button
@@ -709,7 +813,11 @@ function ShopOrder() {
                 role="tab"
                 aria-selected={tab === "browse"}
                 className={tab === "browse" ? "is-active" : ""}
-                onClick={() => setTab("browse")}
+                onClick={() => {
+                    setTab("browse");
+                    setUnitOpen(false);
+                    setCartUnitOpen(false);
+                }}
             >
                 <LayoutGrid size={16} />
                 Browse Products
@@ -719,7 +827,11 @@ function ShopOrder() {
                 role="tab"
                 aria-selected={tab === "wishlist"}
                 className={tab === "wishlist" ? "is-active" : ""}
-                onClick={() => setTab("wishlist")}
+                onClick={() => {
+                    setTab("wishlist");
+                    setUnitOpen(false);
+                    setCartUnitOpen(false);
+                }}
             >
                 <Heart size={16} />
                 Wishlist
@@ -730,7 +842,11 @@ function ShopOrder() {
                 role="tab"
                 aria-selected={tab === "cart"}
                 className={tab === "cart" ? "is-active" : ""}
-                onClick={() => setTab("cart")}
+                onClick={() => {
+                    setTab("cart");
+                    setUnitOpen(false);
+                    setCartUnitOpen(false);
+                }}
             >
                 <ShoppingCart size={16} />
                 Cart
@@ -790,6 +906,7 @@ function ShopOrder() {
                 <label className="so-search">
                     <Search size={16} />
                     <input
+                        ref={productSearchRef}
                         value={productQuery}
                         onChange={(event) => setProductQuery(event.target.value)}
                         placeholder="Search product code or name..."
@@ -827,6 +944,7 @@ function ShopOrder() {
             <label className="so-search">
                 <Search size={16} />
                 <input
+                    ref={productSearchRef}
                     value={productQuery}
                     onChange={(event) => setProductQuery(event.target.value)}
                     placeholder="Search product code or name..."
@@ -1030,6 +1148,27 @@ function ShopOrder() {
             <div className="so-summary-row"><span>Subtotal:</span><strong>{formatMoney(cartTotal)}</strong></div>
             <div className="so-summary-row"><span>Discount / Taxes:</span><strong>{formatMoney(0)}</strong></div>
             <div className="so-summary-row is-total"><span>Grand Total:</span><strong>{formatMoney(cartTotal)}</strong></div>
+            <div className="so-field">
+                <span>Production Unit</span>
+                <div className="so-unit-select" ref={cartUnitWrapRef}>
+                    <button
+                        type="button"
+                        className="so-unit-select-btn"
+                        aria-label="Production Unit"
+                        aria-haspopup="listbox"
+                        aria-expanded={cartUnitOpen}
+                        onClick={() => {
+                            setGroupOpen(false);
+                            setUnitOpen(false);
+                            setCartUnitOpen((open) => !open);
+                        }}
+                    >
+                        <span>{productionUnit}</span>
+                        <ChevronDown size={16} className={cartUnitOpen ? "is-open" : ""} />
+                    </button>
+                    {productionUnitMenu(cartUnitOpen)}
+                </div>
+            </div>
             <label className="so-field">
                 <span>Order Type</span>
                 <select value={orderType} onChange={(event) => setOrderType(event.target.value)}>
@@ -1157,67 +1296,31 @@ function ShopOrder() {
     return (
         <div className={`shop-order-page${isPhone ? " is-phone" : ""}`}>
             {branchModal}
-            {isPhone ? (
-                <header className="so-phone-bar">
-                    <button type="button" className="so-phone-back" onClick={goBack} aria-label="Back to home">
-                        <ArrowLeft size={20} />
-                    </button>
-                    <div className="so-phone-brand">
-                        <span className="so-phone-logo" aria-hidden="true">
-                            <svg width="22" height="22" viewBox="0 0 22 22">
-                                <rect x="2" y="11" width="4.2" height="9" rx="1.4" fill="#fb923c" />
-                                <rect x="8.9" y="6" width="4.2" height="14" rx="1.4" fill="#f43f5e" />
-                                <rect x="15.8" y="2" width="4.2" height="18" rx="1.4" fill="#818cf8" />
-                            </svg>
-                        </span>
-                        <div>
-                            <h1>Shop Order</h1>
-                            <p>
-                                <MapPin size={13} />
-                                <span>{shopName || "Select a branch"}</span>
-                                {branch && (
-                                    <button
-                                        type="button"
-                                        className="so-phone-edit"
-                                        onClick={() => setAskBranch(true)}
-                                        aria-label="Update branch info"
-                                    >
-                                        <SquarePen size={13} />
-                                    </button>
-                                )}
-                            </p>
-                        </div>
-                    </div>
-                    <button
-                        type="button"
-                        className="so-phone-user"
-                        onClick={openDatabase}
-                        aria-label="Switch database"
-                    >
-                        <User size={16} />
-                        <ChevronDown size={14} />
-                    </button>
-                </header>
-            ) : (
-                <header className="so-heading">
-                    <button type="button" className="so-back" onClick={goBack} aria-label="Back to home">
-                        <ArrowLeft size={18} />
-                    </button>
-                    <div>
-                        <p className="so-kicker">
-                            Transaction / Shop Order{tab === "wishlist" ? " / Wishlist" : tab === "cart" ? " / Cart" : ""}
-                        </p>
-                        <h1>Shop Order</h1>
-                        <p><MapPin size={14} /> {shopName || "Select a branch to start a shop order"}</p>
-                    </div>
-                    {branch && (
-                        <button type="button" className="so-update" onClick={() => setAskBranch(true)}>
-                            <SquarePen size={16} />
-                            Update branch info
-                        </button>
-                    )}
-                </header>
-            )}
+            <header className="so-hero">
+                <button type="button" className="so-hero-back" onClick={goBack} aria-label="Back to home">
+                    <ArrowLeft size={isPhone ? 20 : 18} />
+                </button>
+                <div className="so-hero-copy">
+                    <h1>Shop Order</h1>
+                    <p>
+                        <MapPin size={isPhone ? 13 : 14} />
+                        <span>{shopName || (isPhone ? "Select a branch" : "Select a branch to start a shop order")}</span>
+                        {branch && (
+                            <button
+                                type="button"
+                                className="so-hero-edit"
+                                onClick={() => setAskBranch(true)}
+                                aria-label="Update branch info"
+                            >
+                                <SquarePen size={isPhone ? 13 : 14} />
+                            </button>
+                        )}
+                    </p>
+                </div>
+                <ShopArt />
+            </header>
+
+            {productionUnitField}
 
             {tabs}
 

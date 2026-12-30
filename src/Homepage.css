@@ -298,6 +298,10 @@ body:has(.modal.show) .home-shell {
     color: var(--text-main);
 }
 
+.user-info.is-static {
+    cursor: default;
+}
+
 .user-avatar {
     width: 32px;
     height: 32px;
@@ -830,10 +834,6 @@ body:has(.modal.show) .home-shell {
         overflow: hidden;
     }
 
-    .home-shell:has(.shop-order-page.is-phone) .erp-navbar {
-        display: none;
-    }
-
     .home-main:has(.take-phone) > .take-phone,
     .home-main:has(.shop-order-page.is-phone) > .shop-order-page,
     .home-main:has(.party-order-page.is-phone) > .party-order-page {
@@ -845,6 +845,31 @@ body:has(.modal.show) .home-shell {
     .home-main:has(.shop-order-page.is-phone) > .app-footer,
     .home-main:has(.party-order-page.is-phone) > .app-footer {
         display: none;
+    }
+
+    .home-shell:has(.shop-order-page.is-phone) .navbar-shell {
+        min-height: 64px;
+        padding: 10px 14px;
+        gap: 10px;
+    }
+
+    .home-shell:has(.shop-order-page.is-phone) .navbar-menu {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+    }
+
+    .home-shell:has(.shop-order-page.is-phone) .user-info {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: none;
+        background: transparent;
+    }
+
+    .home-shell:has(.shop-order-page.is-phone) .user-avatar {
+        width: 36px;
+        height: 36px;
     }
 
     .welcome-section {

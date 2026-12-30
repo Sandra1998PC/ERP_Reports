@@ -1,11 +1,110 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Spinner } from "react-bootstrap";
+import Swal from "sweetalert2";
+import "sweetalert2/dist/sweetalert2.min.css";
+import {
+    ArrowLeft,
+    ArrowRight,
+    Cake,
+    Calendar,
+    CalendarCheck,
+    CalendarDays,
+    ChevronDown,
+    ChevronLeft,
+    ChevronRight,
+    Clock,
+    Copy,
+    CupSoda,
+    Funnel,
+    Hand,
+    Milk,
+    Minus,
+    Package,
+    PartyPopper,
+    Phone,
+    Plus,
+    RefreshCw,
+    Search,
+    ShoppingCart,
+    Sparkles,
+    SquarePen,
+    Star,
+    Trash2,
+    Truck,
+    User
+} from "lucide-react";
+import { AppShellContext } from "../components/AppShell";
+import BranchModal from "../components/BranchModal";
 import ReportDatePicker from "../components/ReportDatePicker";
+import { getProductListAPI } from "../services/allAPIs";
+import partyOrderGifts from "../assets/party-order-gifts.png";
 import "./PartyOrder.css";
 
 const OCCASIONS = ["Birth Day", "Wedding Anniversary", "Wedding Function", "Party", "Others"];
 const DELIVERY_TYPES = ["TAKE AWAY", "Home Delivery"];
+const DESKTOP_PAGE_SIZE = 12;
+const BRANCH_STORAGE_KEY = "partyOrderBranch";
+const SHOP_BRANCH_STORAGE_KEY = "shopOrderBranch";
+const CART_STORAGE_KEY = "partyOrderCart";
+
+// DEMO ONLY: sample product images for 50 codes. Remove this array after the demonstration.
+const DEMO_PRODUCT_IMAGES = [
+    { image: "/images/products/1076.jpg", code: "1076" },
+    { image: "/images/products/1572.jpg", code: "1572" },
+    { image: "/images/products/1175.jpg", code: "1175" },
+    { image: "/images/products/1512.jpg", code: "1512" },
+    { image: "/images/products/1062.jpg", code: "1062" },
+    { image: "/images/products/1022.jpg", code: "1022" },
+    { image: "/images/products/1484.jpg", code: "1484" },
+    { image: "/images/products/1470.jpg", code: "1470" },
+    { image: "/images/products/1526.jpg", code: "1526" },
+    { image: "/images/products/1037.jpg", code: "1037" },
+    { image: "/images/products/1270.jpg", code: "1270" },
+    { image: "/images/products/1083.jpg", code: "1083" },
+    { image: "/images/products/1229.jpg", code: "1229" },
+    { image: "/images/products/1047.jpg", code: "1047" },
+    { image: "/images/products/1296.jpg", code: "1296" },
+    { image: "/images/products/1371.jpg", code: "1371" },
+    { image: "/images/products/1086.jpg", code: "1086" },
+    { image: "/images/products/1088.jpg", code: "1088" },
+    { image: "/images/products/1249.jpg", code: "1249" },
+    { image: "/images/products/1260.jpg", code: "1260" },
+    { image: "/images/products/1038.jpg", code: "1038" },
+    { image: "/images/products/1208.jpg", code: "1208" },
+    { image: "/images/products/1525.jpg", code: "1525" },
+    { image: "/images/products/1300.jpg", code: "1300" },
+    { image: "/images/products/1433.jpg", code: "1433" },
+    { image: "/images/products/1012.jpg", code: "1012" },
+    { image: "/images/products/1079.jpg", code: "1079" },
+    { image: "/images/products/1104.jpg", code: "1104" },
+    { image: "/images/products/1498.jpg", code: "1498" },
+    { image: "/images/products/1087.jpg", code: "1087" },
+    { image: "/images/products/1513.jpg", code: "1513" },
+    { image: "/images/products/1476.jpg", code: "1476" },
+    { image: "/images/products/1150.jpg", code: "1150" },
+    { image: "/images/products/1019.jpg", code: "1019" },
+    { image: "/images/products/1297.jpg", code: "1297" },
+    { image: "/images/products/1115.jpg", code: "1115" },
+    { image: "/images/products/1032.jpg", code: "1032" },
+    { image: "/images/products/1530.jpg", code: "1530" },
+    { image: "/images/products/1310.jpg", code: "1310" },
+    { image: "/images/products/1066.jpg", code: "1066" },
+    { image: "/images/products/1570.jpg", code: "1570" },
+    { image: "/images/products/1510.jpg", code: "1510" },
+    { image: "/images/products/1201.jpg", code: "1201" },
+    { image: "/images/products/1075.jpg", code: "1075" },
+    { image: "/images/products/1252.jpg", code: "1252" },
+    { image: "/images/products/1423.jpg", code: "1423" },
+    { image: "/images/products/1155.jpg", code: "1155" },
+    { image: "/images/products/1160.jpg", code: "1160" },
+    { image: "/images/products/10579.jpg", code: "10579" },
+    { image: "/images/products/1044.jpg", code: "1044" }
+];
+
+const demoProductImage = (code) => (
+    DEMO_PRODUCT_IMAGES.find((item) => item.code === String(code || "").trim())?.image || ""
+);
 
 const emptyForm = {
     name: "",
@@ -16,6 +115,15 @@ const emptyForm = {
     occasion: "",
     deliveryType: ""
 };
+
+const PRODUCT_LOOKS = [
+    { test: /glove/i, Icon: Hand },
+    { test: /bin|garbage|trash/i, Icon: Trash2 },
+    { test: /cake|fondant|tier/i, Icon: Cake },
+    { test: /bottle|storys|syrup|essence/i, Icon: Milk },
+    { test: /glass|cup/i, Icon: CupSoda },
+    { test: /box|container|paper|basket/i, Icon: Package }
+];
 
 const usePhoneLayout = () => {
     const query = "(max-width: 768px)";
@@ -45,6 +153,184 @@ const toIsoDate = (date) => {
 
 const digitsOnly = (value) => value.replace(/\D/g, "").slice(0, 10);
 
+const getFinancialYearId = (date = new Date()) => {
+    const year = date.getFullYear();
+    return String(date.getMonth() >= 3 ? year : year - 1);
+};
+
+const readRows = (response) => {
+    const result = response?.data ?? response;
+    if (Array.isArray(result)) return result;
+    if (Array.isArray(result?.value)) return result.value;
+    if (Array.isArray(result?.data)) return result.data;
+    if (Array.isArray(result?.Data)) return result.Data;
+    return [];
+};
+
+const productImageSrc = (value) => {
+    const image = String(value || "").trim();
+    if (!image) return "";
+    if (/^(https?:|data:|\/)/i.test(image)) return image;
+    if (/^[A-Za-z0-9+/=\s]+$/.test(image) && image.replace(/\s/g, "").length > 80) {
+        return `data:image/jpeg;base64,${image.replace(/\s/g, "")}`;
+    }
+    return image;
+};
+
+const mapProduct = (row) => ({
+    id: String(row.PRDID ?? row.PRDCODE ?? "").trim(),
+    code: String(row.PRDCODE ?? "").trim(),
+    name: String(row.PRDNAME ?? "").trim(),
+    barcode: String(row.BARCODE ?? "").trim(),
+    group: String(row.GROUP ?? "").trim(),
+    stock: Number(row.STOCK) || 0,
+    mrp: Number(row.MRP) || 0,
+    srate: Number(row.SRATE) || 0,
+    image: productImageSrc(row.IMAGEDATA ?? row.IMAGE ?? row.IMAGEPATH ?? row.PRDIMAGE ?? "")
+});
+
+const formatMoney = (value) => `₹${Number(value || 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+})}`;
+
+const formatPopupMoney = (value) => `₹ ${Number(value || 0).toFixed(2)}`;
+
+const quantityValue = (value) => {
+    const amount = Number(String(value).replace(",", "."));
+    if (!Number.isFinite(amount) || amount <= 0) return 1;
+    return Math.min(9999.99, Math.round(amount * 100) / 100);
+};
+
+const stepQty = (value, delta) => {
+    const next = Math.round((quantityValue(value) + delta) * 100) / 100;
+    if (next > 9999.99) return 9999.99;
+    return next > 0 ? next : 0.01;
+};
+
+const formatQty = (value) => {
+    const amount = Number(value) || 0;
+    return Number.isInteger(amount) ? String(amount) : amount.toLocaleString("en-IN", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 2
+    });
+};
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+const formatCardDate = (value) => {
+    if (!value) return "—";
+    const date = value instanceof Date ? value : new Date(`${value}T00:00:00`);
+    if (Number.isNaN(date.getTime())) return "—";
+    return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+};
+
+const customerInitials = (name) => {
+    const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0 || parts[0] === "—") return "—";
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+};
+
+const formatDisplayTime = (value) => {
+    if (!value) return "—";
+    const [hourText, minuteText] = String(value).split(":");
+    const hour = Number(hourText);
+    if (!Number.isFinite(hour)) return value;
+    const suffix = hour >= 12 ? "PM" : "AM";
+    return `${hour % 12 || 12}:${minuteText || "00"} ${suffix}`;
+};
+
+const readStoredDetails = () => {
+    try {
+        const stored = JSON.parse(sessionStorage.getItem("partyOrderDetails") || "null");
+        return stored && typeof stored === "object" ? stored : null;
+    } catch {
+        return null;
+    }
+};
+
+const productIcon = (product) => {
+    const haystack = `${product.name} ${product.group}`;
+    return PRODUCT_LOOKS.find((item) => item.test.test(haystack))?.Icon || Package;
+};
+
+const stockTone = (stock) => {
+    if (stock <= 0) return "is-empty";
+    if (stock <= 5) return "is-low";
+    return "is-ok";
+};
+
+const stockLabel = (stock) => {
+    if (stock <= 0) return `Stock: ${formatQty(stock)} units`;
+    if (stock <= 5) return `Stock: ${formatQty(stock)} units`;
+    return `In Stock • ${formatQty(stock)} units`;
+};
+
+const readStoredBranch = (dbCode) => {
+    const keys = [BRANCH_STORAGE_KEY, SHOP_BRANCH_STORAGE_KEY];
+    for (const key of keys) {
+        try {
+            const stored = JSON.parse(localStorage.getItem(key) || "null");
+            if (stored?.dbCode === dbCode && stored.SHOPID != null && stored.SHOPID !== "") {
+                return stored;
+            }
+        } catch {
+            // Ignore unreadable branch storage and try the next key.
+        }
+    }
+    return null;
+};
+
+const readStoredCart = () => {
+    try {
+        const stored = JSON.parse(sessionStorage.getItem(CART_STORAGE_KEY) || "[]");
+        return Array.isArray(stored) ? stored : [];
+    } catch {
+        return [];
+    }
+};
+
+const ProductThumb = ({ product }) => {
+    const image = product.image || demoProductImage(product.code);
+    const [failedSrc, setFailedSrc] = useState("");
+    const Icon = productIcon(product);
+
+    if (image && failedSrc !== image) {
+        return (
+            <span className="po-thumb has-image">
+                <img
+                    src={image}
+                    alt=""
+                    onError={() => setFailedSrc(image)}
+                />
+            </span>
+        );
+    }
+
+    return (
+        <span className="po-thumb" aria-hidden="true">
+            {Icon === Cake ? <Cake size={32} />
+                : Icon === Milk ? <Milk size={32} />
+                    : Icon === CupSoda ? <CupSoda size={32} />
+                        : Icon === Hand ? <Hand size={32} />
+                            : Icon === Trash2 ? <Trash2 size={32} />
+                                : <Package size={32} />}
+        </span>
+    );
+};
+
+const PARTY_SPARKLES = ["a", "b", "c", "d", "e", "f", "g", "h"];
+
+const PartyArt = () => (
+    <div className="po-hero-art" aria-hidden="true">
+        <img className="po-hero-gifts" src={partyOrderGifts} alt="" />
+        {PARTY_SPARKLES.map((id) => (
+            <span key={id} className={`po-sparkle po-sparkle-${id}`} />
+        ))}
+    </div>
+);
+
 const validateForm = (form) => {
     const errors = {};
     if (!form.name.trim()) errors.name = "Enter the name.";
@@ -59,10 +345,157 @@ const validateForm = (form) => {
 
 const PartyOrder = () => {
     const navigate = useNavigate();
+    const location = useLocation();
+    const { databaseCode } = useContext(AppShellContext);
     const isPhone = usePhoneLayout();
+    const dbCode = location.state?.dbCode || databaseCode;
     const [form, setForm] = useState(emptyForm);
     const [errors, setErrors] = useState({});
+    const [step, setStep] = useState("details");
+    const [pickedBranch, setPickedBranch] = useState(null);
+    const [askBranch, setAskBranch] = useState(false);
+    const [products, setProducts] = useState([]);
+    const [productsLoading, setProductsLoading] = useState(false);
+    const [productsError, setProductsError] = useState("");
+    const [productRequest, setProductRequest] = useState(0);
+    const [productQuery, setProductQuery] = useState("");
+    const [groupQuery, setGroupQuery] = useState("");
+    const [selectedGroup, setSelectedGroup] = useState("");
+    const [groupOpen, setGroupOpen] = useState(false);
+    const [cart, setCart] = useState(readStoredCart);
+    const [cartDraft, setCartDraft] = useState(null);
+    const [cartDraftQty, setCartDraftQty] = useState(1);
+    const [page, setPage] = useState(1);
+    const groupWrapRef = useRef(null);
+    const qtyRef = useRef(null);
+    const productSearchRef = useRef(null);
     const today = startOfToday();
+    const storedBranch = readStoredBranch(dbCode);
+    const branch = pickedBranch?.dbCode === dbCode ? pickedBranch : storedBranch;
+    const shopId = branch?.SHOPID;
+    const shopName = branch?.SHOPNAME || "";
+    const catalogOpen = step !== "details";
+
+    const productMap = useMemo(() => {
+        const map = new Map();
+        products.forEach((product) => map.set(product.id, product));
+        return map;
+    }, [products]);
+
+    const allGroups = useMemo(
+        () => [...new Set(products.map((product) => product.group).filter(Boolean))]
+            .sort((left, right) => left.localeCompare(right)),
+        [products]
+    );
+
+    const matchingGroups = useMemo(() => {
+        const needle = groupQuery.trim().toLowerCase();
+        return needle
+            ? allGroups.filter((group) => group.toLowerCase().includes(needle))
+            : allGroups;
+    }, [allGroups, groupQuery]);
+
+    const visibleProducts = useMemo(() => {
+        const needle = productQuery.trim().toLowerCase();
+        return products.filter((product) => {
+            if (selectedGroup && product.group !== selectedGroup) return false;
+            if (!needle) return true;
+            return product.name.toLowerCase().includes(needle)
+                || product.code.toLowerCase().includes(needle)
+                || product.barcode.toLowerCase().includes(needle);
+        });
+    }, [products, productQuery, selectedGroup]);
+
+    const pageCount = Math.max(1, Math.ceil(visibleProducts.length / DESKTOP_PAGE_SIZE));
+    const currentPage = Math.min(page, pageCount);
+    const pageStart = (currentPage - 1) * DESKTOP_PAGE_SIZE;
+    const browseProducts = isPhone
+        ? visibleProducts
+        : visibleProducts.slice(pageStart, pageStart + DESKTOP_PAGE_SIZE);
+    const pageNumbers = useMemo(() => {
+        const windowSize = 5;
+        const endPage = Math.min(pageCount, Math.max(currentPage + 2, windowSize));
+        const startPage = Math.max(1, endPage - windowSize + 1);
+        return Array.from({ length: endPage - startPage + 1 }, (_, index) => startPage + index);
+    }, [currentPage, pageCount]);
+
+    const cartItems = cart
+        .map((line) => ({ ...line, product: productMap.get(line.id) }))
+        .filter((line) => line.product);
+    const cartQtyById = useMemo(() => {
+        const quantities = new Map();
+        cart.forEach((line) => quantities.set(line.id, line.qty));
+        return quantities;
+    }, [cart]);
+    const editingCartQty = Boolean(cartDraft && cartQtyById.has(cartDraft.id));
+    const cartCount = cartItems.length;
+    const cartQty = cartItems.reduce((sum, line) => sum + line.qty, 0);
+    const cartTotal = cartItems.reduce((sum, line) => sum + (line.product.srate * line.qty), 0);
+    const storedDetails = readStoredDetails();
+    const orderDetails = {
+        name: form.name.trim() || storedDetails?.name || "—",
+        phone: form.phone || storedDetails?.phone || "—",
+        deliveryDate: form.deliveryDate || storedDetails?.deliveryDate || "",
+        time: form.time || storedDetails?.time || "",
+        functionDate: form.functionDate || storedDetails?.functionDate || "",
+        occasion: form.occasion || storedDetails?.occasion || "—",
+        deliveryType: form.deliveryType || storedDetails?.deliveryType || "—"
+    };
+
+    useEffect(() => {
+        sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    }, [cart]);
+
+    useEffect(() => {
+        if (!groupOpen) return undefined;
+        const onPointer = (event) => {
+            if (!groupWrapRef.current?.contains(event.target)) setGroupOpen(false);
+        };
+        document.addEventListener("mousedown", onPointer);
+        return () => document.removeEventListener("mousedown", onPointer);
+    }, [groupOpen]);
+
+    useEffect(() => {
+        if (!cartDraft) return undefined;
+        const frame = requestAnimationFrame(() => {
+            qtyRef.current?.focus({ preventScroll: true });
+            qtyRef.current?.select();
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [cartDraft]);
+
+    useEffect(() => {
+        if (!catalogOpen || shopId == null || shopId === "" || !dbCode) return undefined;
+        let ignore = false;
+        const loadProducts = async () => {
+            setProductsLoading(true);
+            setProductsError("");
+            try {
+                const response = await getProductListAPI(dbCode, {
+                    MODE: "SAPRDNew",
+                    SHOPID: String(shopId),
+                    YEARID: getFinancialYearId()
+                });
+                if (ignore) return;
+                if (!response) throw new Error("No response");
+                setProducts(
+                    readRows(response)
+                        .map(mapProduct)
+                        .filter((product) => product.id && (product.code || product.name))
+                );
+            } catch {
+                if (ignore) return;
+                setProducts([]);
+                setProductsError("Could not load products.");
+            } finally {
+                if (!ignore) setProductsLoading(false);
+            }
+        };
+        loadProducts();
+        return () => {
+            ignore = true;
+        };
+    }, [catalogOpen, dbCode, productRequest, shopId]);
 
     const updateField = (field, value) => {
         setForm((current) => ({ ...current, [field]: value }));
@@ -70,6 +503,22 @@ const PartyOrder = () => {
             if (!current[field]) return current;
             const next = { ...current };
             delete next[field];
+            return next;
+        });
+    };
+
+    const updateDeliveryDate = (date) => {
+        const nextDate = date ? new Date(date.getTime()) : date;
+        setForm((current) => ({
+            ...current,
+            deliveryDate: nextDate,
+            functionDate: nextDate ? new Date(nextDate.getTime()) : current.functionDate
+        }));
+        setErrors((current) => {
+            if (!current.deliveryDate && !current.functionDate) return current;
+            const next = { ...current };
+            delete next.deliveryDate;
+            delete next.functionDate;
             return next;
         });
     };
@@ -89,132 +538,875 @@ const PartyOrder = () => {
             occasion: form.occasion,
             deliveryType: form.deliveryType
         }));
+        setProductQuery("");
+        setGroupQuery("");
+        setSelectedGroup("");
+        setGroupOpen(false);
+        setPage(1);
+        setStep("products");
+        if (!dbCode || !readStoredBranch(dbCode)) setAskBranch(true);
     };
 
-    return (
-        <div className={`party-order-page${isPhone ? " is-phone" : ""}`}>
-            {isPhone ? (
-                <header className="po-phone-bar">
-                    <button type="button" className="po-phone-back" onClick={() => navigate("/")} aria-label="Back to home">
-                        <ArrowLeft size={18} />
-                    </button>
-                    <div>
-                        <h1>Party Order</h1>
-                        <p>Enter party order details</p>
-                    </div>
-                </header>
-            ) : (
-                <header className="po-heading">
-                    <button type="button" className="po-back" onClick={() => navigate("/")} aria-label="Back to home">
-                        <ArrowLeft size={18} />
-                    </button>
-                    <div>
-                        <p className="po-kicker">Transaction</p>
-                        <h1>Party Order</h1>
-                        <p>Enter party order details</p>
-                    </div>
-                </header>
+    const chooseBranch = (shop) => {
+        const saved = {
+            dbCode,
+            SHOPID: shop.SHOPID,
+            SHOPCODE: shop.SHOPCODE,
+            SHOPNAME: shop.SHOPNAME,
+            SHOPALIAS: shop.SHOPALIAS
+        };
+        localStorage.setItem(BRANCH_STORAGE_KEY, JSON.stringify(saved));
+        setAskBranch(false);
+        setPickedBranch(saved);
+        setProducts([]);
+        setProductsError("");
+        setProductsLoading(true);
+        setProductQuery("");
+        setGroupQuery("");
+        setSelectedGroup("");
+        setGroupOpen(false);
+        setPage(1);
+    };
+
+    const chooseGroup = (group) => {
+        setSelectedGroup(group);
+        setGroupQuery("");
+        setGroupOpen(false);
+        setPage(1);
+    };
+
+    const refreshForm = () => {
+        sessionStorage.removeItem("partyOrderDetails");
+        setForm(emptyForm);
+        setErrors({});
+    };
+
+    const refreshProducts = () => {
+        if (!dbCode || shopId == null || shopId === "" || productsLoading) return;
+        setProductQuery("");
+        setGroupQuery("");
+        setSelectedGroup("");
+        setGroupOpen(false);
+        setPage(1);
+        setProductRequest((current) => current + 1);
+    };
+
+    const openCartPopup = (product, qty = 1) => {
+        setCartDraft(product);
+        setCartDraftQty(quantityValue(qty));
+    };
+
+    const closeCartPopup = () => {
+        setCartDraft(null);
+        setCartDraftQty(1);
+    };
+
+    const focusProductSearch = () => {
+        requestAnimationFrame(() => {
+            const input = productSearchRef.current;
+            if (!input) return;
+            input.focus({ preventScroll: true });
+            input.select();
+        });
+    };
+
+    const confirmCartPopup = () => {
+        if (!cartDraft) return;
+        const quantity = quantityValue(cartDraftQty);
+        setCart((current) => {
+            const existing = current.find((line) => line.id === cartDraft.id);
+            if (!existing) return [...current, { id: cartDraft.id, qty: quantity }];
+            return current.map((line) => (
+                line.id === cartDraft.id ? { ...line, qty: quantity } : line
+            ));
+        });
+        closeCartPopup();
+        if (step === "products") focusProductSearch();
+    };
+
+    const resetPartyOrder = () => {
+        sessionStorage.removeItem("partyOrderDetails");
+        sessionStorage.removeItem(CART_STORAGE_KEY);
+        setForm(emptyForm);
+        setErrors({});
+        setCart([]);
+        setCartDraft(null);
+        setCartDraftQty(1);
+        setProductQuery("");
+        setGroupQuery("");
+        setSelectedGroup("");
+        setGroupOpen(false);
+        setPage(1);
+        setStep("details");
+    };
+
+    const placePartyOrder = async () => {
+        if (!cartItems.length) {
+            await Swal.fire({
+                title: "Cart is empty",
+                text: "Add products before placing this party order.",
+                icon: "warning",
+                confirmButtonColor: "#7c3aed"
+            });
+            return;
+        }
+
+        const result = await Swal.fire({
+            title: "Confirm & Place Order?",
+            text: `${orderDetails.name} · ${cartCount} ${cartCount === 1 ? "item" : "items"} · ${formatQty(cartQty)} units · ${formatMoney(cartTotal)}`,
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonColor: "#7c3aed",
+            cancelButtonColor: "#64748b",
+            confirmButtonText: "Place Order",
+            cancelButtonText: "Cancel"
+        });
+        if (!result.isConfirmed) return;
+
+        await Swal.fire({
+            title: "Order confirmed",
+            text: `${orderDetails.name} · ${formatMoney(cartTotal)}`,
+            icon: "success",
+            confirmButtonColor: "#7c3aed"
+        });
+        resetPartyOrder();
+    };
+
+    const goBack = () => {
+        if (step === "cart") {
+            setStep("products");
+            return;
+        }
+        if (step === "products") {
+            setStep("details");
+            setGroupOpen(false);
+            return;
+        }
+        navigate("/");
+    };
+
+    const heroCopy = step === "cart"
+        ? {
+            kicker: "Transactions / Party Order / Cart",
+            title: "View Cart",
+            subtitle: "Review party details and the products selected for this order."
+        }
+        : step === "products"
+            ? {
+                kicker: "Transactions / Party Order / Products",
+                title: "Select Products",
+                subtitle: shopName
+                    ? `Search and add products for ${shopName}.`
+                    : "Search and add products for this party order."
+            }
+            : {
+                kicker: "Transactions / Create Party Order",
+                title: "Create Party Order",
+                subtitle: "Enter customer and event details to schedule a new party order."
+            };
+
+    const groupMenu = groupOpen && (
+        <div className="po-group-menu">
+            <label className="po-search">
+                <Search size={16} />
+                <input
+                    value={groupQuery}
+                    onChange={(event) => setGroupQuery(event.target.value)}
+                    placeholder="Search group name..."
+                    aria-label="Search group name"
+                />
+            </label>
+            <button
+                type="button"
+                className={!selectedGroup ? "is-active" : ""}
+                onClick={() => chooseGroup("")}
+            >
+                All Groups
+            </button>
+            {matchingGroups.length > 0 ? matchingGroups.map((group) => (
+                <button
+                    type="button"
+                    key={group}
+                    className={selectedGroup === group ? "is-active" : ""}
+                    onClick={() => chooseGroup(group)}
+                >
+                    {group}
+                </button>
+            )) : (
+                <p>{productsLoading ? "Loading groups..." : "No groups found"}</p>
             )}
+        </div>
+    );
 
-            <form className="po-form" onSubmit={handleNext} noValidate>
-                <div className="po-grid">
-                    <label className="po-field">
-                        <span>Name</span>
-                        <input
-                            type="text"
-                            name="name"
-                            value={form.name}
-                            onChange={(event) => updateField("name", event.target.value)}
-                            placeholder="Enter name"
-                            autoComplete="name"
-                        />
-                        {errors.name ? <em>{errors.name}</em> : null}
-                    </label>
+    const catalogFilters = isPhone ? (
+        <div className="po-phone-filters">
+            <div className="po-phone-search-row">
+                <label className="po-search">
+                    <Search size={16} />
+                    <input
+                        ref={productSearchRef}
+                        value={productQuery}
+                        onChange={(event) => {
+                            setProductQuery(event.target.value);
+                            setPage(1);
+                        }}
+                        placeholder="Search product code or name..."
+                        aria-label="Search product code or name"
+                    />
+                </label>
+                <div className="po-group-wrap" ref={groupWrapRef}>
+                    <button
+                        type="button"
+                        className="po-group-btn"
+                        onClick={() => setGroupOpen((open) => !open)}
+                    >
+                        <Funnel size={15} />
+                        <span>{selectedGroup || "All Groups"}</span>
+                        <ChevronDown size={15} />
+                    </button>
+                    {groupMenu}
+                </div>
+            </div>
+        </div>
+    ) : (
+        <div className="po-desktop-filters">
+            <div className="po-group-wrap" ref={groupWrapRef}>
+                <button
+                    type="button"
+                    className="po-group-btn"
+                    onClick={() => setGroupOpen((open) => !open)}
+                >
+                    <Funnel size={16} />
+                    <span>{selectedGroup || "Search or select group..."}</span>
+                    <ChevronDown size={16} />
+                </button>
+                {groupMenu}
+            </div>
+            <label className="po-search">
+                <Search size={16} />
+                <input
+                    ref={productSearchRef}
+                    value={productQuery}
+                    onChange={(event) => {
+                        setProductQuery(event.target.value);
+                        setPage(1);
+                    }}
+                    placeholder="Search product code or name..."
+                    aria-label="Search product code or name"
+                />
+            </label>
+            <button
+                type="button"
+                className={`po-refresh${productsLoading ? " is-loading" : ""}`}
+                aria-label="Refresh products"
+                onClick={refreshProducts}
+                disabled={productsLoading || !dbCode || shopId == null || shopId === ""}
+            >
+                <RefreshCw size={18} />
+            </button>
+            <button type="button" className="po-view-cart" onClick={() => setStep("cart")}>
+                <ShoppingCart size={16} />
+                View Cart ({cartCount})
+            </button>
+        </div>
+    );
 
-                    <label className="po-field">
-                        <span>Phone number</span>
-                        <input
-                            type="tel"
-                            name="phone"
-                            value={form.phone}
-                            onChange={(event) => updateField("phone", digitsOnly(event.target.value))}
-                            placeholder="Enter phone number"
-                            inputMode="numeric"
-                            autoComplete="tel"
-                        />
-                        {errors.phone ? <em>{errors.phone}</em> : null}
-                    </label>
+    const productList = (
+        <div className="po-catalog">
+            {!isPhone && catalogFilters}
+            {!dbCode ? (
+                <div className="po-status">Select a database to load products.</div>
+            ) : !branch ? (
+                <div className="po-status">Select a branch to load products.</div>
+            ) : productsLoading ? (
+                <div className="po-status"><Spinner animation="border" size="sm" /> Loading products...</div>
+            ) : productsError ? (
+                <div className="po-status is-error">{productsError}</div>
+            ) : visibleProducts.length === 0 ? (
+                <div className="po-status">No products found.</div>
+            ) : (
+                <>
+                    <div className="po-product-grid">
+                        {browseProducts.map((product) => {
+                            const selectedQty = cartQtyById.get(product.id) || 0;
+                            return (
+                                <article
+                                    key={product.id}
+                                    className={`po-product-card${selectedQty ? " is-selected" : ""}`}
+                                >
+                                    <button
+                                        type="button"
+                                        className="po-product-open"
+                                        onClick={() => openCartPopup(product, selectedQty || 1)}
+                                    >
+                                        <div className="po-product-media">
+                                            <ProductThumb product={product} />
+                                        </div>
+                                        <div className="po-product-body">
+                                            <h3>{product.name}</h3>
+                                            <p>Code: {product.code || "—"}</p>
+                                            {isPhone ? (
+                                                <>
+                                                    <div className="po-phone-price">
+                                                        <strong className="po-product-price">{formatMoney(product.srate)}</strong>
+                                                        <span className="po-product-mrp">MRP: {formatMoney(product.mrp)}</span>
+                                                    </div>
+                                                    <span className={`po-stock po-stock-pill ${stockTone(product.stock)}`}>
+                                                        Stock: {formatQty(product.stock)} units
+                                                    </span>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <strong className="po-product-price">{formatMoney(product.srate)}</strong>
+                                                    <span className="po-product-mrp">MRP: {formatMoney(product.mrp)}</span>
+                                                    <span className={`po-stock ${stockTone(product.stock)}`}>
+                                                        <i aria-hidden="true" />
+                                                        {stockLabel(product.stock)}
+                                                    </span>
+                                                </>
+                                            )}
+                                        </div>
+                                    </button>
+                                    {selectedQty > 0 && (
+                                        <div className="po-product-qty">
+                                            <span>Qty</span>
+                                            <strong>{formatQty(selectedQty)}</strong>
+                                        </div>
+                                    )}
+                                </article>
+                            );
+                        })}
+                    </div>
+                    {!isPhone && pageCount > 1 && (
+                        <nav className="po-pager" aria-label="Product pages">
+                            <p>
+                                Showing {pageStart + 1}–{pageStart + browseProducts.length} of {visibleProducts.length} products
+                            </p>
+                            <div className="po-pager-controls">
+                                <button
+                                    type="button"
+                                    onClick={() => setPage(currentPage - 1)}
+                                    disabled={currentPage === 1}
+                                    aria-label="Previous page"
+                                >
+                                    <ChevronLeft size={16} />
+                                </button>
+                                {pageNumbers.map((number) => (
+                                    <button
+                                        type="button"
+                                        key={number}
+                                        className={number === currentPage ? "is-current" : ""}
+                                        onClick={() => setPage(number)}
+                                        aria-label={`Page ${number}`}
+                                        aria-current={number === currentPage ? "page" : undefined}
+                                    >
+                                        {number}
+                                    </button>
+                                ))}
+                                <button
+                                    type="button"
+                                    onClick={() => setPage(currentPage + 1)}
+                                    disabled={currentPage === pageCount}
+                                    aria-label="Next page"
+                                >
+                                    <ChevronRight size={16} />
+                                </button>
+                            </div>
+                        </nav>
+                    )}
+                </>
+            )}
+        </div>
+    );
 
-                    <label className="po-field">
-                        <span>Delivery Date</span>
-                        <ReportDatePicker
-                            dialogTitle="Select Delivery Date"
-                            selected={form.deliveryDate}
-                            onConfirm={(date) => updateField("deliveryDate", date)}
-                            minDate={today}
-                            placeholderText="Select delivery date"
-                        />
-                        {errors.deliveryDate ? <em>{errors.deliveryDate}</em> : null}
-                    </label>
+    const cartView = (
+        <div className="po-cart-page">
+            <section className="po-catalog po-cart-main">
+                <div className="po-cart-head">
+                    <div>
+                        <h2>Selected products ({cartCount})</h2>
+                        <p>Review quantities before placing this party order.</p>
+                    </div>
+                    <button type="button" className="po-view-cart" onClick={() => setStep("products")}>
+                        Continue shopping
+                    </button>
+                </div>
+                {cartCount === 0 ? (
+                    <div className="po-status">No products in the cart yet.</div>
+                ) : (
+                    <div className="po-cart-list">
+                        {cartItems.map((line) => (
+                            <article key={line.id} className="po-cart-card">
+                                <ProductThumb product={line.product} />
+                                <div className="po-cart-info">
+                                    <h3>{line.product.name}</h3>
+                                    <p>Code: {line.product.code || "—"}</p>
+                                    <p>{formatMoney(line.product.srate)} each</p>
+                                    <div className="po-cart-qty">
+                                        <button
+                                            type="button"
+                                            aria-label={`Decrease quantity of ${line.product.name}`}
+                                            onClick={() => setCart((current) => current.map((item) => (
+                                                item.id === line.id
+                                                    ? { ...item, qty: Math.max(1, Math.round((item.qty - 1) * 100) / 100) }
+                                                    : item
+                                            )))}
+                                        >
+                                            <Minus size={14} />
+                                        </button>
+                                        <strong>{formatQty(line.qty)}</strong>
+                                        <button
+                                            type="button"
+                                            aria-label={`Increase quantity of ${line.product.name}`}
+                                            onClick={() => setCart((current) => current.map((item) => (
+                                                item.id === line.id
+                                                    ? { ...item, qty: Math.min(9999.99, Math.round((item.qty + 1) * 100) / 100) }
+                                                    : item
+                                            )))}
+                                        >
+                                            <Plus size={14} />
+                                        </button>
+                                    </div>
+                                </div>
+                                <div className="po-cart-side">
+                                    <strong>{formatMoney(line.product.srate * line.qty)}</strong>
+                                    <button
+                                        type="button"
+                                        className="po-icon-danger"
+                                        aria-label="Remove from cart"
+                                        onClick={() => setCart((current) => current.filter((item) => item.id !== line.id))}
+                                    >
+                                        <Trash2 size={15} />
+                                    </button>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+                )}
+            </section>
 
-                    <label className="po-field">
-                        <span>Time</span>
-                        <input
-                            type="time"
-                            name="time"
-                            value={form.time}
-                            onChange={(event) => updateField("time", event.target.value)}
-                        />
-                        {errors.time ? <em>{errors.time}</em> : null}
-                    </label>
+            <aside className="po-cart-details">
+                <div className="po-cart-details-head">
+                    <div>
+                        <h2>Party Details</h2>
+                        <p>Details entered on the first page</p>
+                    </div>
+                    <button
+                        type="button"
+                        className="po-edit-details"
+                        onClick={() => setStep("details")}
+                    >
+                        <SquarePen size={14} />
+                        Edit Details
+                    </button>
+                </div>
 
-                    <label className="po-field">
-                        <span>Function date</span>
-                        <ReportDatePicker
-                            dialogTitle="Select Function Date"
-                            selected={form.functionDate}
-                            onConfirm={(date) => updateField("functionDate", date)}
-                            minDate={today}
-                            placeholderText="Select function date"
-                        />
-                        {errors.functionDate ? <em>{errors.functionDate}</em> : null}
-                    </label>
+                <div className="po-customer-card">
+                    <span className="po-customer-avatar" aria-hidden="true">
+                        {customerInitials(orderDetails.name)}
+                        <span className="po-customer-badge">
+                            <User size={10} />
+                        </span>
+                    </span>
+                    <div className="po-customer-copy">
+                        <div className="po-customer-name">
+                            <strong>{orderDetails.name}</strong>
+                            <span>Customer</span>
+                        </div>
+                        <div className="po-customer-phone">
+                            <Phone size={14} />
+                            <span>{orderDetails.phone}</span>
+                            <button
+                                type="button"
+                                className="po-copy-phone"
+                                aria-label="Copy phone number"
+                                onClick={() => {
+                                    if (!orderDetails.phone || orderDetails.phone === "—") return;
+                                    navigator.clipboard?.writeText(orderDetails.phone);
+                                }}
+                            >
+                                <Copy size={13} />
+                            </button>
+                        </div>
+                    </div>
+                </div>
 
-                    <label className="po-field">
+                <div className="po-details-kicker">
+                    <Calendar size={14} />
+                    <span>Schedule & Timing</span>
+                </div>
+                <div className="po-schedule-grid">
+                    <div className="po-schedule-card">
+                        <div className="po-schedule-top">
+                            <span>Delivery</span>
+                            <CalendarDays size={15} />
+                        </div>
+                        <strong>{formatCardDate(orderDetails.deliveryDate)}</strong>
+                        <span className="po-time-pill">
+                            <Clock size={13} />
+                            {formatDisplayTime(orderDetails.time)}
+                        </span>
+                    </div>
+                    <div className="po-schedule-card">
+                        <div className="po-schedule-top">
+                            <span>Function</span>
+                            <CalendarDays size={15} />
+                        </div>
+                        <strong>{formatCardDate(orderDetails.functionDate)}</strong>
+                    </div>
+                </div>
+
+                <div className="po-details-kicker">
+                    <span>Event Details</span>
+                </div>
+                <div className="po-event-list">
+                    <div>
                         <span>Occasion</span>
-                        <select
-                            name="occasion"
-                            value={form.occasion}
-                            onChange={(event) => updateField("occasion", event.target.value)}
-                        >
-                            <option value="">Select occasion</option>
-                            {OCCASIONS.map((occasion) => (
-                                <option key={occasion} value={occasion}>{occasion}</option>
-                            ))}
-                        </select>
-                        {errors.occasion ? <em>{errors.occasion}</em> : null}
-                    </label>
-
-                    <label className="po-field">
-                        <span>Delivery type</span>
-                        <select
-                            name="deliveryType"
-                            value={form.deliveryType}
-                            onChange={(event) => updateField("deliveryType", event.target.value)}
-                        >
-                            <option value="">Select delivery type</option>
-                            {DELIVERY_TYPES.map((type) => (
-                                <option key={type} value={type}>{type}</option>
-                            ))}
-                        </select>
-                        {errors.deliveryType ? <em>{errors.deliveryType}</em> : null}
-                    </label>
+                        <em className="po-occasion-pill">
+                            <Sparkles size={13} />
+                            {orderDetails.occasion}
+                        </em>
+                    </div>
+                    <div>
+                        <span>Delivery Type</span>
+                        <em className="po-delivery-pill">
+                            <Truck size={13} />
+                            {orderDetails.deliveryType}
+                        </em>
+                    </div>
                 </div>
 
-                <div className="po-actions">
-                    <button type="submit" className="po-next">Next</button>
+                <div className="po-details-kicker">
+                    <span>Order Summary</span>
                 </div>
-            </form>
+                <div className="po-cart-summary">
+                    <div>
+                        <span>Selected Items</span>
+                        <strong>
+                            {cartCount} {cartCount === 1 ? "item" : "items"}
+                            <button
+                                type="button"
+                                className="po-view-list"
+                                onClick={() => document.querySelector(".po-cart-main")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                            >
+                                View list
+                            </button>
+                        </strong>
+                    </div>
+                    <div>
+                        <span>Total Quantity</span>
+                        <strong>{formatQty(cartQty)} units</strong>
+                    </div>
+                    <div className="po-total-amount">
+                        <span>Total Amount</span>
+                        <strong>{formatMoney(cartTotal)}</strong>
+                    </div>
+                </div>
+
+                <button type="button" className="po-confirm-order" onClick={placePartyOrder}>
+                    Confirm & Place Order
+                    <ArrowRight size={16} />
+                </button>
+            </aside>
+        </div>
+    );
+
+    return (
+        <div className={`party-order-page${isPhone ? " is-phone" : ""}${step !== "details" ? " is-catalog" : ""}`}>
+            <BranchModal
+                show={askBranch}
+                dbCode={dbCode}
+                dismissible={Boolean(branch)}
+                onClose={() => setAskBranch(false)}
+                onSelect={chooseBranch}
+            />
+            <header className="po-hero">
+                <button
+                    type="button"
+                    className="po-back"
+                    onClick={goBack}
+                    aria-label={step === "details" ? "Back to home" : "Back"}
+                >
+                    <ArrowLeft size={18} />
+                </button>
+                <div className="po-hero-copy">
+                    <p className="po-kicker">{heroCopy.kicker}</p>
+                    <h1>{heroCopy.title}</h1>
+                    <p>{heroCopy.subtitle}</p>
+                </div>
+                <PartyArt />
+            </header>
+
+            {step === "details" ? (
+                <form className="po-form" onSubmit={handleNext} noValidate>
+                    {!isPhone ? (
+                        <div className="po-form-top">
+                            <button
+                                type="button"
+                                className="po-refresh"
+                                aria-label="Refresh"
+                                onClick={refreshForm}
+                            >
+                                <RefreshCw size={18} />
+                            </button>
+                        </div>
+                    ) : null}
+                    <section className="po-section">
+                        <div className="po-section-head">
+                            <span className="po-section-icon" aria-hidden="true">
+                                <User size={16} />
+                            </span>
+                            <h2>01. Customer Information</h2>
+                        </div>
+                        <div className="po-grid">
+                            <label className="po-field">
+                                <span>Customer Name</span>
+                                <span className="po-control">
+                                    <User className="po-icon-left" size={16} />
+                                    <input
+                                        type="text"
+                                        name="name"
+                                        value={form.name}
+                                        onChange={(event) => updateField("name", event.target.value)}
+                                        placeholder="Enter customer name"
+                                        autoComplete="name"
+                                    />
+                                </span>
+                                {errors.name ? <em>{errors.name}</em> : null}
+                            </label>
+
+                            <label className="po-field">
+                                <span>Phone Number</span>
+                                <span className="po-control">
+                                    <Phone className="po-icon-left" size={16} />
+                                    <input
+                                        type="tel"
+                                        name="phone"
+                                        value={form.phone}
+                                        onChange={(event) => updateField("phone", digitsOnly(event.target.value))}
+                                        placeholder="Enter phone number"
+                                        inputMode="numeric"
+                                        autoComplete="tel"
+                                    />
+                                </span>
+                                {errors.phone ? <em>{errors.phone}</em> : null}
+                            </label>
+                        </div>
+                    </section>
+
+                    <section className="po-section">
+                        <div className="po-section-head">
+                            <span className="po-section-icon" aria-hidden="true">
+                                <CalendarDays size={16} />
+                            </span>
+                            <h2>02. Event Schedule</h2>
+                        </div>
+                        <div className="po-grid">
+                            <label className="po-field">
+                                <span>Delivery Date</span>
+                                <span className="po-control">
+                                    <CalendarCheck className="po-icon-left" size={16} />
+                                    <ReportDatePicker
+                                        dialogTitle="Select Delivery Date"
+                                        selected={form.deliveryDate}
+                                        onConfirm={updateDeliveryDate}
+                                        minDate={today}
+                                        placeholderText="Select delivery date"
+                                    />
+                                    <CalendarDays className="po-icon-right" size={16} />
+                                </span>
+                                {errors.deliveryDate ? <em>{errors.deliveryDate}</em> : null}
+                            </label>
+
+                            <label className="po-field">
+                                <span>Delivery Time</span>
+                                <span className="po-control">
+                                    <Clock className="po-icon-left" size={16} />
+                                    <input
+                                        type="time"
+                                        name="time"
+                                        className={form.time ? "" : "is-empty"}
+                                        value={form.time}
+                                        onChange={(event) => updateField("time", event.target.value)}
+                                    />
+                                    {!form.time ? <span className="po-time-placeholder">Select time</span> : null}
+                                    <Clock className="po-icon-right" size={16} />
+                                </span>
+                                {errors.time ? <em>{errors.time}</em> : null}
+                            </label>
+
+                            <label className="po-field">
+                                <span>Function Date</span>
+                                <span className="po-control">
+                                    <CalendarCheck className="po-icon-left" size={16} />
+                                    <ReportDatePicker
+                                        dialogTitle="Select Function Date"
+                                        selected={form.functionDate}
+                                        onConfirm={(date) => updateField("functionDate", date)}
+                                        minDate={today}
+                                        placeholderText="Select function date"
+                                    />
+                                    <CalendarDays className="po-icon-right" size={16} />
+                                </span>
+                                {errors.functionDate ? <em>{errors.functionDate}</em> : null}
+                            </label>
+                        </div>
+                    </section>
+
+                    <section className="po-section">
+                        <div className="po-section-head">
+                            <span className="po-section-icon" aria-hidden="true">
+                                <PartyPopper size={16} />
+                            </span>
+                            <h2>03. Event Details</h2>
+                        </div>
+                        <div className="po-grid">
+                            <label className="po-field">
+                                <span>Occasion</span>
+                                <span className="po-control">
+                                    <Star className="po-icon-left" size={16} />
+                                    <select
+                                        name="occasion"
+                                        className={form.occasion ? "" : "is-placeholder"}
+                                        value={form.occasion}
+                                        onChange={(event) => updateField("occasion", event.target.value)}
+                                    >
+                                        <option value="">Select occasion</option>
+                                        {OCCASIONS.map((occasion) => (
+                                            <option key={occasion} value={occasion}>{occasion}</option>
+                                        ))}
+                                    </select>
+                                    <ChevronDown className="po-icon-right" size={16} />
+                                </span>
+                                {errors.occasion ? <em>{errors.occasion}</em> : null}
+                            </label>
+
+                            <label className="po-field">
+                                <span>Delivery Type</span>
+                                <span className="po-control">
+                                    <Truck className="po-icon-left" size={16} />
+                                    <select
+                                        name="deliveryType"
+                                        className={form.deliveryType ? "" : "is-placeholder"}
+                                        value={form.deliveryType}
+                                        onChange={(event) => updateField("deliveryType", event.target.value)}
+                                    >
+                                        <option value="">Select delivery type</option>
+                                        {DELIVERY_TYPES.map((type) => (
+                                            <option key={type} value={type}>{type}</option>
+                                        ))}
+                                    </select>
+                                    <ChevronDown className="po-icon-right" size={16} />
+                                </span>
+                                {errors.deliveryType ? <em>{errors.deliveryType}</em> : null}
+                            </label>
+                        </div>
+                    </section>
+
+                    <div className="po-actions">
+                        <button type="submit" className="po-next">
+                            Next
+                            <ArrowRight size={16} />
+                        </button>
+                    </div>
+                </form>
+            ) : null}
+            {isPhone && step === "details" ? (
+                <button
+                    type="button"
+                    className="po-phone-refresh-fab"
+                    aria-label="Refresh"
+                    onClick={refreshForm}
+                >
+                    <RefreshCw size={22} />
+                </button>
+            ) : null}
+            {step !== "details" ? (
+                <>
+                    {isPhone && step === "products" ? catalogFilters : null}
+                    <div className="po-catalog-shell">
+                        {step === "products" ? productList : cartView}
+                    </div>
+                    {isPhone && step === "products" ? (
+                        <>
+                            <button
+                                type="button"
+                                className={`po-phone-refresh-fab${productsLoading ? " is-loading" : ""}`}
+                                aria-label="Refresh products"
+                                onClick={refreshProducts}
+                                disabled={productsLoading || !dbCode || shopId == null || shopId === ""}
+                            >
+                                <RefreshCw size={22} />
+                            </button>
+                            <div className="po-phone-footer">
+                                <div>
+                                    <p>{cartCount} {cartCount === 1 ? "Item" : "Items"} • {formatMoney(cartTotal)}</p>
+                                </div>
+                                <button type="button" className="po-next" onClick={() => setStep("cart")}>
+                                    View Cart ({cartCount})
+                                    <ArrowRight size={16} />
+                                </button>
+                            </div>
+                        </>
+                    ) : null}
+                </>
+            ) : null}
+
+            {cartDraft && (
+                <div className="po-cart-shade" role="presentation" onClick={closeCartPopup}>
+                    <div
+                        className="po-cart-dialog"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="po-cart-dialog-title"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <div className="po-cart-dialog-body">
+                            <h2 id="po-cart-dialog-title">{editingCartQty ? "Edit quantity" : "Add to cart"}</h2>
+                            <div className="po-cart-dialog-product">
+                                <strong>{cartDraft.name}</strong>
+                                <span>{formatPopupMoney(cartDraft.srate)}</span>
+                                <span>{cartDraft.code}</span>
+                            </div>
+                        </div>
+                        <div className="po-cart-stepper">
+                            <button
+                                type="button"
+                                className="is-minus"
+                                aria-label="Decrease quantity"
+                                onClick={() => setCartDraftQty((qty) => stepQty(qty, -1))}
+                            >
+                                <Minus size={18} />
+                            </button>
+                            <input
+                                ref={qtyRef}
+                                className="po-cart-qty-input"
+                                inputMode="decimal"
+                                aria-label="Quantity"
+                                value={cartDraftQty}
+                                onFocus={(event) => event.target.select()}
+                                onChange={(event) => {
+                                    const next = event.target.value.replace(",", ".");
+                                    if (next === "" || /^\d{0,4}(\.\d{0,2})?$/.test(next)) setCartDraftQty(next);
+                                }}
+                                onBlur={() => setCartDraftQty(quantityValue(cartDraftQty))}
+                            />
+                            <button
+                                type="button"
+                                className="is-plus"
+                                aria-label="Increase quantity"
+                                onClick={() => setCartDraftQty((qty) => stepQty(qty, 1))}
+                            >
+                                <Plus size={18} />
+                            </button>
+                        </div>
+                        <div className="po-cart-dialog-actions">
+                            <button type="button" onClick={closeCartPopup}>Cancel</button>
+                            <button type="button" onClick={confirmCartPopup}>{editingCartQty ? "Update" : "Add to cart"}</button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

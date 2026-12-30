@@ -1,6 +1,6 @@
-import { ChevronDown, Menu, User } from "lucide-react";
+import { Menu, User } from "lucide-react";
 
-const AppNavbar = ({ onAccount, onMenu }) => {
+const AppNavbar = ({ onMenu }) => {
     return (
         <header className="erp-navbar">
             <div className="navbar-shell">
@@ -28,12 +28,7 @@ const AppNavbar = ({ onAccount, onMenu }) => {
                 </div>
 
                 <div className="navbar-right">
-                    <button
-                        type="button"
-                        className="user-info"
-                        onClick={onAccount}
-                        title="Switch database"
-                    >
+                    <div className="user-info is-static">
                         <span className="user-avatar" aria-hidden="true">
                             <User size={16} />
                         </span>
@@ -41,8 +36,7 @@ const AppNavbar = ({ onAccount, onMenu }) => {
                             <span>Welcome,</span>
                             <strong>Administrator</strong>
                         </span>
-                        <ChevronDown size={16} />
-                    </button>
+                    </div>
                 </div>
             </div>
         </header>
