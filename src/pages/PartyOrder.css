@@ -1486,7 +1486,7 @@
 
     .party-order-page.is-phone .po-phone-filters {
         flex-shrink: 0;
-        margin: -28px 12px 0;
+        margin: -28px 16px 0 12px;
         padding: 10px 0 12px;
         position: relative;
         z-index: 2;
@@ -1517,8 +1517,8 @@
     }
 
     .party-order-page.is-phone .po-phone-search-row .po-group-wrap {
-        flex: 0 0 132px;
-        width: 132px;
+        flex: 0 0 128px;
+        width: 128px;
         display: flex;
         align-items: stretch;
     }
@@ -1550,7 +1550,7 @@
     .party-order-page.is-phone .po-catalog-shell {
         flex: 1;
         min-height: 0;
-        margin: -20px 12px 12px;
+        margin: -20px 16px 12px 12px;
         overflow: auto;
     }
 
