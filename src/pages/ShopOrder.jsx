@@ -17,7 +17,6 @@ import {
     Heart,
     LayoutGrid,
     MapPin,
-    MessageSquare,
     Milk,
     Minus,
     Package,
@@ -313,13 +312,12 @@ function ShopOrder() {
     const unitWrapRef = useRef(null);
     const cartUnitWrapRef = useRef(null);
     const qtyRef = useRef(null);
-    const noteRef = useRef(null);
     const productSearchRef = useRef(null);
     const [wishlist, setWishlist] = useState([]);
     const [cart, setCart] = useState([]);
     const [cartDraft, setCartDraft] = useState(null);
     const [cartDraftQty, setCartDraftQty] = useState(1);
-    const [noteDraft, setNoteDraft] = useState(null);
+    const [cartDraftNote, setCartDraftNote] = useState("");
     const [miniCartOpen, setMiniCartOpen] = useState(false);
     const [orderType, setOrderType] = useState(ORDER_TYPES[0]);
     const [productionUnit, setProductionUnit] = useState(PRODUCTION_UNITS[0]);
@@ -380,6 +378,14 @@ function ShopOrder() {
         cart.forEach((line) => quantities.set(line.id, line.qty));
         return quantities;
     }, [cart]);
+    const cartNoteById = useMemo(() => {
+        const notes = new Map();
+        cart.forEach((line) => {
+            const note = String(line.narration || "").trim();
+            if (note) notes.set(line.id, note);
+        });
+        return notes;
+    }, [cart]);
 
     const editingCartQty = Boolean(cartDraft && cartQtyById.has(cartDraft.id));
     const cartCount = cartItems.length;
@@ -424,7 +430,6 @@ function ShopOrder() {
         setUnitOpen(false);
         setCartUnitOpen(false);
         setNarration("");
-        setNoteDraft(null);
         setPage(1);
         setMiniCartOpen(false);
     }, [dbCode, shopId]);
@@ -453,14 +458,6 @@ function ShopOrder() {
     }, [cartDraft]);
 
     useEffect(() => {
-        if (!noteDraft) return undefined;
-        const frame = requestAnimationFrame(() => {
-            noteRef.current?.focus({ preventScroll: true });
-        });
-        return () => cancelAnimationFrame(frame);
-    }, [noteDraft]);
-
-    useEffect(() => {
         if (!cartDraft) return undefined;
         const root = document.documentElement;
         const viewport = window.visualViewport;
@@ -468,7 +465,7 @@ function ShopOrder() {
         const placeDialog = () => {
             const top = viewport ? Math.max(0, viewport.offsetTop) : 0;
             const visible = viewport?.height || window.innerHeight;
-            const card = 230;
+            const card = 390;
             const margin = 12;
             const preferred = (visible - card) * 0.32;
             const maxOffset = visible - card - margin;
@@ -576,7 +573,7 @@ function ShopOrder() {
         clearBrowseFilters();
         setCartDraft(null);
         setCartDraftQty(1);
-        setNoteDraft(null);
+        setCartDraftNote("");
         setProductRequest((current) => current + 1);
     };
 
@@ -588,40 +585,17 @@ function ShopOrder() {
         ));
     };
 
-    const addToCart = (id, qty = 1) => {
-        setCart((current) => upsertLine(current, id, qty));
-    };
-
     const openCartPopup = (product, qty = 1) => {
+        const existing = cart.find((line) => line.id === product.id);
         setCartDraft(product);
         setCartDraftQty(quantityValue(qty));
+        setCartDraftNote(String(existing?.narration || "").slice(0, ITEM_NOTE_LIMIT));
     };
 
     const closeCartPopup = () => {
         setCartDraft(null);
         setCartDraftQty(1);
-    };
-
-    const openItemNarration = (line) => {
-        setNoteDraft({
-            id: line.id,
-            name: line.product.name,
-            code: line.product.code || "",
-            text: String(line.narration || "").slice(0, ITEM_NOTE_LIMIT)
-        });
-    };
-
-    const closeItemNarration = () => {
-        setNoteDraft(null);
-    };
-
-    const saveItemNarration = () => {
-        if (!noteDraft) return;
-        const text = noteDraft.text.trim().slice(0, ITEM_NOTE_LIMIT);
-        setCart((current) => current.map((line) => (
-            line.id === noteDraft.id ? { ...line, narration: text } : line
-        )));
-        setNoteDraft(null);
+        setCartDraftNote("");
     };
 
     const focusProductSearch = () => {
@@ -636,11 +610,14 @@ function ShopOrder() {
     const confirmCartPopup = () => {
         if (!cartDraft) return;
         const quantity = quantityValue(cartDraftQty);
-        if (cartQtyById.has(cartDraft.id)) {
-            updateCartQty(cartDraft.id, quantity);
-        } else {
-            addToCart(cartDraft.id, quantity);
-        }
+        const note = cartDraftNote.trim().slice(0, ITEM_NOTE_LIMIT);
+        setCart((current) => {
+            const existing = current.find((line) => line.id === cartDraft.id);
+            if (!existing) return [...current, { id: cartDraft.id, qty: quantity, narration: note }];
+            return current.map((line) => (
+                line.id === cartDraft.id ? { ...line, qty: quantity, narration: note } : line
+            ));
+        });
         closeCartPopup();
         if (tab === "browse") focusProductSearch();
     };
@@ -651,12 +628,6 @@ function ShopOrder() {
                 ? current.filter((line) => line.id !== id)
                 : [...current, { id, qty: 1 }]
         ));
-    };
-
-    const updateCartQty = (id, qty) => {
-        setCart((current) => current.map((line) => (
-            line.id === id ? { ...line, qty: Math.max(1, qty) } : line
-        )));
     };
 
     const addAllWishlistToCart = () => {
@@ -699,7 +670,6 @@ function ShopOrder() {
         if (!cart.length) return;
         if (await confirmClear("Clear cart?", "Cart items will be removed.")) {
             setCart([]);
-            setNoteDraft(null);
             setMiniCartOpen(false);
         }
     };
@@ -717,7 +687,6 @@ function ShopOrder() {
         if (!result.isConfirmed) return;
         setCart([]);
         setNarration("");
-        setNoteDraft(null);
         await Swal.fire({
             title: "Order saved on this screen",
             text: "The shop order layout is ready. Connect the save API when it is available.",
@@ -979,6 +948,7 @@ function ShopOrder() {
                     {browseProducts.map((product) => {
                         const wished = wishlist.some((line) => line.id === product.id);
                         const selectedQty = cartQtyById.get(product.id) || 0;
+                        const selectedNote = cartNoteById.get(product.id) || "";
                         return (
                             <article
                                 key={product.id}
@@ -994,27 +964,32 @@ function ShopOrder() {
                                     </div>
                                     <div className="so-product-body">
                                         <h3>{product.name}</h3>
-                                        <p>Code: {product.code || "—"}</p>
-                                        {isPhone ? (
-                                            <>
-                                                <div className="so-phone-price">
-                                                    <strong className="so-product-price">{formatMoney(product.srate)}</strong>
-                                                    <span className="so-product-mrp">MRP: {formatMoney(product.mrp)}</span>
-                                                </div>
-                                                <span className={`so-stock so-stock-pill ${stockTone(product.stock)}`}>
-                                                    Stock: {formatQty(product.stock)} units
-                                                </span>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <strong className="so-product-price">{formatMoney(product.srate)}</strong>
-                                                <span className="so-product-mrp">MRP: {formatMoney(product.mrp)}</span>
-                                                <span className={`so-stock ${stockTone(product.stock)}`}>
-                                                    <i aria-hidden="true" />
-                                                    {stockLabel(product.stock)}
-                                                </span>
-                                            </>
-                                        )}
+                                        <div className={`so-product-details${selectedNote ? " has-note" : ""}`}>
+                                            <div className="so-product-details-main">
+                                                <p>Code: {product.code || "—"}</p>
+                                                {isPhone ? (
+                                                    <>
+                                                        <div className="so-phone-price">
+                                                            <strong className="so-product-price">{formatMoney(product.srate)}</strong>
+                                                            <span className="so-product-mrp">MRP: {formatMoney(product.mrp)}</span>
+                                                        </div>
+                                                        <span className={`so-stock so-stock-pill ${stockTone(product.stock)}`}>
+                                                            Stock: {formatQty(product.stock)} units
+                                                        </span>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <strong className="so-product-price">{formatMoney(product.srate)}</strong>
+                                                        <span className="so-product-mrp">MRP: {formatMoney(product.mrp)}</span>
+                                                        <span className={`so-stock ${stockTone(product.stock)}`}>
+                                                            <i aria-hidden="true" />
+                                                            {stockLabel(product.stock)}
+                                                        </span>
+                                                    </>
+                                                )}
+                                            </div>
+                                            {selectedNote ? <p className="so-product-note">{selectedNote}</p> : null}
+                                        </div>
                                     </div>
                                 </button>
                                 {selectedQty > 0 && (
@@ -1107,6 +1082,7 @@ function ShopOrder() {
                                     <span className="so-wish-info">
                                         <h3>{index + 1}. {line.product.name}</h3>
                                         <p>Code: {line.product.code || "—"}</p>
+                                        {cartNoteById.get(line.id) ? <p className="so-product-note">{cartNoteById.get(line.id)}</p> : null}
                                     </span>
                                 </span>
                                 <span className="so-price-row">
@@ -1242,14 +1218,6 @@ function ShopOrder() {
                                     <div className="so-cart-actions">
                                         <button
                                             type="button"
-                                            className="so-ghost so-note-btn"
-                                            onClick={() => openItemNarration(line)}
-                                        >
-                                            <MessageSquare size={14} />
-                                            {line.narration ? "Edit Narration" : "Add Narration"}
-                                        </button>
-                                        <button
-                                            type="button"
                                             className="so-ghost"
                                             aria-label="Move to Wishlist"
                                             onClick={() => moveCartToWishlist(line.id)}
@@ -1381,6 +1349,7 @@ function ShopOrder() {
                                 <h3>{line.product.name}</h3>
                                 <p>Code: {line.product.code || "—"}</p>
                                 <p>Qty: {formatQty(line.qty)} • {formatMoney(line.product.srate * line.qty)}</p>
+                                {line.narration ? <p className="so-cart-note">{line.narration}</p> : null}
                             </div>
                             <button
                                 type="button"
@@ -1474,75 +1443,6 @@ function ShopOrder() {
             {cartDock}
             {miniCartPanel}
 
-            {noteDraft && (
-                <div
-                    className={`so-note-shade${isPhone ? " is-phone" : ""}`}
-                    role="presentation"
-                    onClick={closeItemNarration}
-                >
-                    <div
-                        className={`so-note-dialog${isPhone ? " is-phone" : ""}`}
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="so-note-dialog-title"
-                        onClick={(event) => event.stopPropagation()}
-                    >
-                        {isPhone ? <span className="so-note-handle" aria-hidden="true" /> : null}
-                        <div className="so-note-head">
-                            <div>
-                                <h2 id="so-note-dialog-title">Add Narration</h2>
-                                <p>{noteDraft.name}{noteDraft.code ? ` • Code: ${noteDraft.code}` : ""}</p>
-                            </div>
-                            <button
-                                type="button"
-                                className="so-note-close"
-                                aria-label="Close narration"
-                                onClick={closeItemNarration}
-                            >
-                                <X size={18} />
-                            </button>
-                        </div>
-                        <label className="so-note-field">
-                            <span>{isPhone ? "Add notes or special instructions" : "Narration / Special Instructions"}</span>
-                            <textarea
-                                ref={noteRef}
-                                value={noteDraft.text}
-                                maxLength={ITEM_NOTE_LIMIT}
-                                rows={isPhone ? 4 : 3}
-                                placeholder="Add notes, packing instructions, or specific requirements for this item..."
-                                onChange={(event) => setNoteDraft((current) => (
-                                    current ? { ...current, text: event.target.value.slice(0, ITEM_NOTE_LIMIT) } : current
-                                ))}
-                            />
-                        </label>
-                        <p className="so-note-count">
-                            {noteDraft.text.length} / {ITEM_NOTE_LIMIT}{isPhone ? "" : " characters"}
-                        </p>
-                        <div className="so-note-actions">
-                            {isPhone ? (
-                                <>
-                                    <button type="button" className="so-note-save" onClick={saveItemNarration}>
-                                        Save Narration
-                                    </button>
-                                    <button type="button" className="so-note-cancel" onClick={closeItemNarration}>
-                                        Cancel
-                                    </button>
-                                </>
-                            ) : (
-                                <>
-                                    <button type="button" className="so-note-cancel" onClick={closeItemNarration}>
-                                        Cancel
-                                    </button>
-                                    <button type="button" className="so-note-save" onClick={saveItemNarration}>
-                                        Save Narration
-                                    </button>
-                                </>
-                            )}
-                        </div>
-                    </div>
-                </div>
-            )}
-
             {cartDraft && (
                 <div className="so-cart-shade" role="presentation" onClick={closeCartPopup}>
                     <div
@@ -1591,6 +1491,17 @@ function ShopOrder() {
                                 <Plus size={18} />
                             </button>
                         </div>
+                        <label className="so-cart-dialog-note">
+                            <span>Narration</span>
+                            <textarea
+                                value={cartDraftNote}
+                                maxLength={ITEM_NOTE_LIMIT}
+                                rows={3}
+                                placeholder="Add notes, packing instructions, or specific requirements for this item..."
+                                onChange={(event) => setCartDraftNote(event.target.value.slice(0, ITEM_NOTE_LIMIT))}
+                            />
+                            <em>{cartDraftNote.length} / {ITEM_NOTE_LIMIT}{isPhone ? "" : " characters"}</em>
+                        </label>
                         <div className="so-cart-dialog-actions">
                             <button type="button" onClick={closeCartPopup}>Cancel</button>
                             <button type="button" onClick={confirmCartPopup}>{editingCartQty ? "Update" : "Add to cart"}</button>
