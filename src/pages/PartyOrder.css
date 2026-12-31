@@ -455,6 +455,11 @@
 .po-group-btn {
     justify-content: space-between;
     text-align: left;
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 0;
+    font: inherit;
+    cursor: pointer;
 }
 
 .po-group-menu {
@@ -1489,36 +1494,51 @@
 
     .party-order-page.is-phone .po-phone-search-row {
         display: flex;
-        align-items: center;
+        align-items: stretch;
         gap: 8px;
+    }
+
+    .party-order-page.is-phone .po-phone-search-row .po-search,
+    .party-order-page.is-phone .po-phone-search-row .po-group-btn {
+        height: 40px;
+        min-height: 40px;
+        box-sizing: border-box;
     }
 
     .party-order-page.is-phone .po-phone-search-row .po-search {
         flex: 1;
-        min-height: 40px;
         padding: 0 10px;
     }
 
     .party-order-page.is-phone .po-phone-search-row .po-search input {
+        height: 100%;
         font-size: 13px;
+        line-height: 40px;
     }
 
     .party-order-page.is-phone .po-phone-search-row .po-group-wrap {
-        flex: 0 0 auto;
+        flex: 0 0 132px;
         width: 132px;
+        display: flex;
+        align-items: stretch;
     }
 
     .party-order-page.is-phone .po-phone-search-row .po-group-btn {
-        min-height: 40px;
+        width: 100%;
         padding: 0 8px;
         gap: 4px;
     }
 
     .party-order-page.is-phone .po-phone-search-row .po-group-btn span {
         font-size: 12px;
+        line-height: 1;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+    }
+
+    .party-order-page.is-phone .po-phone-search-row .po-group-btn svg {
+        flex-shrink: 0;
     }
 
     .party-order-page.is-phone .po-phone-search-row .po-group-menu {
