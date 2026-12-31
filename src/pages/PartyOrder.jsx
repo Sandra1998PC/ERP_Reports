@@ -20,6 +20,7 @@ import {
     Funnel,
     Hand,
     MapPin,
+    MessageSquare,
     Milk,
     Minus,
     Package,
@@ -34,7 +35,8 @@ import {
     Star,
     Trash2,
     Truck,
-    User
+    User,
+    X
 } from "lucide-react";
 import { AppShellContext } from "../components/AppShell";
 import BranchModal from "../components/BranchModal";
@@ -46,6 +48,7 @@ import "./PartyOrder.css";
 const OCCASIONS = ["Birth Day", "Wedding Anniversary", "Wedding Function", "Party", "Others"];
 const DELIVERY_TYPES = ["TAKE AWAY", "Home Delivery"];
 const DESKTOP_PAGE_SIZE = 12;
+const ITEM_NOTE_LIMIT = 250;
 const BRANCH_STORAGE_KEY = "partyOrderBranch";
 const CART_STORAGE_KEY = "partyOrderCart";
 
@@ -374,10 +377,12 @@ const PartyOrder = () => {
     const [cart, setCart] = useState(readStoredCart);
     const [cartDraft, setCartDraft] = useState(null);
     const [cartDraftQty, setCartDraftQty] = useState(1);
+    const [noteDraft, setNoteDraft] = useState(null);
     const [narration, setNarration] = useState("");
     const [page, setPage] = useState(1);
     const groupWrapRef = useRef(null);
     const qtyRef = useRef(null);
+    const noteRef = useRef(null);
     const productSearchRef = useRef(null);
     const productsLoadKeyRef = useRef("");
     const today = startOfToday();
@@ -496,6 +501,14 @@ const PartyOrder = () => {
     }, [cartDraft]);
 
     useEffect(() => {
+        if (!noteDraft) return undefined;
+        const frame = requestAnimationFrame(() => {
+            noteRef.current?.focus({ preventScroll: true });
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [noteDraft]);
+
+    useEffect(() => {
         if (!catalogOpen || shopId == null || shopId === "" || !dbCode) return undefined;
         const loadKey = `${dbCode}:${shopId}:${productRequest}`;
         if (productsLoadKeyRef.current === loadKey) return undefined;
@@ -607,6 +620,7 @@ const PartyOrder = () => {
         setCart([]);
         setCartDraft(null);
         setCartDraftQty(1);
+        setNoteDraft(null);
         setNarration("");
         setProductRequest((current) => current + 1);
     };
@@ -644,6 +658,28 @@ const PartyOrder = () => {
         setCartDraftQty(1);
     };
 
+    const openItemNarration = (line) => {
+        setNoteDraft({
+            id: line.id,
+            name: line.product.name,
+            code: line.product.code || "",
+            text: String(line.narration || "").slice(0, ITEM_NOTE_LIMIT)
+        });
+    };
+
+    const closeItemNarration = () => {
+        setNoteDraft(null);
+    };
+
+    const saveItemNarration = () => {
+        if (!noteDraft) return;
+        const text = noteDraft.text.trim().slice(0, ITEM_NOTE_LIMIT);
+        setCart((current) => current.map((line) => (
+            line.id === noteDraft.id ? { ...line, narration: text } : line
+        )));
+        setNoteDraft(null);
+    };
+
     const focusProductSearch = () => {
         requestAnimationFrame(() => {
             const input = productSearchRef.current;
@@ -675,6 +711,7 @@ const PartyOrder = () => {
         setCart([]);
         setCartDraft(null);
         setCartDraftQty(1);
+        setNoteDraft(null);
         setNarration("");
         setProductQuery("");
         setGroupQuery("");
@@ -992,18 +1029,29 @@ const PartyOrder = () => {
                                         <p>Code: {line.product.code || "—"}</p>
                                         <p>{formatMoney(line.product.srate)} each</p>
                                         <p className="po-cart-qty">Qty: {formatQty(line.qty)}</p>
+                                        {line.narration ? <p className="po-cart-note">{line.narration}</p> : null}
                                     </div>
                                 </button>
                                 <div className="po-cart-side">
                                     <strong>{formatMoney(line.product.srate * line.qty)}</strong>
-                                    <button
-                                        type="button"
-                                        className="po-icon-danger"
-                                        aria-label="Remove from cart"
-                                        onClick={() => setCart((current) => current.filter((item) => item.id !== line.id))}
-                                    >
-                                        <Trash2 size={15} />
-                                    </button>
+                                    <div className="po-cart-actions">
+                                        <button
+                                            type="button"
+                                            className="po-note-btn"
+                                            onClick={() => openItemNarration(line)}
+                                        >
+                                            <MessageSquare size={14} />
+                                            {line.narration ? "Edit Narration" : "Add Narration"}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="po-icon-danger"
+                                            aria-label="Remove from cart"
+                                            onClick={() => setCart((current) => current.filter((item) => item.id !== line.id))}
+                                        >
+                                            <Trash2 size={15} />
+                                        </button>
+                                    </div>
                                 </div>
                             </article>
                         ))}
@@ -1439,6 +1487,75 @@ const PartyOrder = () => {
                     ) : null}
                 </>
             ) : null}
+
+            {noteDraft && (
+                <div
+                    className={`po-note-shade${isPhone ? " is-phone" : ""}`}
+                    role="presentation"
+                    onClick={closeItemNarration}
+                >
+                    <div
+                        className={`po-note-dialog${isPhone ? " is-phone" : ""}`}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="po-note-dialog-title"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        {isPhone ? <span className="po-note-handle" aria-hidden="true" /> : null}
+                        <div className="po-note-head">
+                            <div>
+                                <h2 id="po-note-dialog-title">Add Narration</h2>
+                                <p>{noteDraft.name}{noteDraft.code ? ` • Code: ${noteDraft.code}` : ""}</p>
+                            </div>
+                            <button
+                                type="button"
+                                className="po-note-close"
+                                aria-label="Close narration"
+                                onClick={closeItemNarration}
+                            >
+                                <X size={18} />
+                            </button>
+                        </div>
+                        <label className="po-note-field">
+                            <span>{isPhone ? "Add notes or special instructions" : "Narration / Special Instructions"}</span>
+                            <textarea
+                                ref={noteRef}
+                                value={noteDraft.text}
+                                maxLength={ITEM_NOTE_LIMIT}
+                                rows={isPhone ? 4 : 3}
+                                placeholder="Add notes, packing instructions, or specific requirements for this item..."
+                                onChange={(event) => setNoteDraft((current) => (
+                                    current ? { ...current, text: event.target.value.slice(0, ITEM_NOTE_LIMIT) } : current
+                                ))}
+                            />
+                        </label>
+                        <p className="po-note-count">
+                            {noteDraft.text.length} / {ITEM_NOTE_LIMIT}{isPhone ? "" : " characters"}
+                        </p>
+                        <div className="po-note-actions">
+                            {isPhone ? (
+                                <>
+                                    <button type="button" className="po-note-save" onClick={saveItemNarration}>
+                                        Save Narration
+                                    </button>
+                                    <button type="button" className="po-note-cancel" onClick={closeItemNarration}>
+                                        Cancel
+                                    </button>
+                                </>
+                            ) : (
+                                <>
+                                    <button type="button" className="po-note-cancel" onClick={closeItemNarration}>
+                                        Cancel
+                                    </button>
+                                    <button type="button" className="po-note-save" onClick={saveItemNarration}>
+                                        Save Narration
+                                    </button>
+                                </>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {cartDraft && (
                 <div className="po-cart-shade" role="presentation" onClick={closeCartPopup}>

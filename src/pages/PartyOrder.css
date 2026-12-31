@@ -613,6 +613,7 @@
 .po-product-card h3 {
     display: -webkit-box;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
     min-height: 2.6em;
@@ -1166,14 +1167,10 @@
     border: 1px solid #e4dcf5;
     border-radius: 8px;
     background: #ffffff;
-    color: #4c1d95;
+    color: #be123c;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-}
-
-.po-icon-danger {
-    color: #be123c;
 }
 
 .po-cart-side {
@@ -1182,14 +1179,35 @@
     gap: 10px;
 }
 
-.po-cart-total {
+.po-cart-actions {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 12px 4px 4px;
-    color: #334155;
-    font-size: 14px;
-    font-weight: 500;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.po-note-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 0 10px;
+    border: 1px solid #ddd6fe;
+    border-radius: 8px;
+    background: #f5f3ff;
+    color: var(--tone);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.po-cart-note {
+    margin-top: 6px;
+    color: #6d28d9;
+    font-size: 12px;
+    line-height: 1.4;
 }
 
 .po-cart-shade {
@@ -1208,11 +1226,17 @@
     flex-direction: column;
     width: auto;
     max-width: 420px;
+    max-height: calc(100dvh - 18vh - 12px);
     margin: 0 auto;
     overflow: hidden;
     border-radius: 6px;
     background: #ffffff;
     box-shadow: 0 18px 40px rgba(15, 23, 42, 0.24);
+}
+
+.po-cart-dialog-body {
+    min-height: 0;
+    overflow: auto;
 }
 
 .po-cart-dialog h2 {
@@ -1290,6 +1314,7 @@
 .po-cart-dialog-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    flex-shrink: 0;
 }
 
 .po-cart-dialog-actions button {
@@ -1471,6 +1496,11 @@
     .party-order-page.is-phone .po-phone-search-row .po-search {
         flex: 1;
         min-height: 40px;
+        padding: 0 10px;
+    }
+
+    .party-order-page.is-phone .po-phone-search-row .po-search input {
+        font-size: 13px;
     }
 
     .party-order-page.is-phone .po-phone-search-row .po-group-wrap {
@@ -1812,5 +1842,174 @@
 
     .party-order-page.is-phone .po-cart-dialog {
         top: 12vh;
+        max-height: calc(100dvh - 12vh - 12px);
     }
+
+    .party-order-page.is-phone .po-cart-card {
+        flex-wrap: wrap;
+    }
+
+    .party-order-page.is-phone .po-cart-side {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .party-order-page.is-phone .po-cart-actions {
+        margin-left: auto;
+    }
+}
+
+.po-note-shade {
+    position: fixed;
+    inset: 0;
+    z-index: 42;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.45);
+}
+
+.po-note-dialog {
+    width: min(440px, 100%);
+    padding: 20px 20px 16px;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.24);
+}
+
+.po-note-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.po-note-head h2 {
+    margin: 0;
+    color: #1e1b4b;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.po-note-head p {
+    margin: 4px 0 0;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.po-note-close {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: #64748b;
+}
+
+.po-note-field {
+    display: grid;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.po-note-field span {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.po-note-field textarea {
+    width: 100%;
+    min-height: 96px;
+    padding: 12px;
+    border: 1px solid #c4b5fd;
+    border-radius: 12px;
+    resize: vertical;
+    color: #0f172a;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.po-note-field textarea:focus {
+    outline: none;
+    border-color: var(--tone);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.16);
+}
+
+.po-note-count {
+    margin: 8px 0 0;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.po-note-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.po-note-cancel,
+.po-note-save {
+    min-height: 38px;
+    padding: 0 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.po-note-cancel {
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #475569;
+}
+
+.po-note-save {
+    border: none;
+    background: var(--tone);
+    color: #ffffff;
+}
+
+.po-note-shade.is-phone {
+    align-items: flex-end;
+    padding: 0;
+}
+
+.po-note-dialog.is-phone {
+    width: 100%;
+    padding: 10px 16px 18px;
+    border-radius: 20px 20px 0 0;
+}
+
+.po-note-handle {
+    display: block;
+    width: 42px;
+    height: 4px;
+    margin: 2px auto 12px;
+    border-radius: 999px;
+    background: #e2e8f0;
+}
+
+.po-note-dialog.is-phone .po-note-actions {
+    flex-direction: column;
+    gap: 8px;
+}
+
+.po-note-dialog.is-phone .po-note-save,
+.po-note-dialog.is-phone .po-note-cancel {
+    width: 100%;
+    min-height: 44px;
+}
+
+.po-note-dialog.is-phone .po-note-cancel {
+    border: none;
+    background: transparent;
 }

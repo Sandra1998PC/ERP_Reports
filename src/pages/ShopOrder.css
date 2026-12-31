@@ -951,7 +951,21 @@
 .so-cart-actions {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
     gap: 8px;
+}
+
+.so-note-btn {
+    background: #f5f3ff;
+    border-color: #ddd6fe;
+}
+
+.so-cart-note {
+    margin-top: 6px;
+    color: #6d28d9;
+    font-size: 12px;
+    line-height: 1.4;
 }
 
 .so-summary-row {
@@ -1664,14 +1678,37 @@
     }
 
     .so-cart-card {
+        position: relative;
         flex-wrap: wrap;
+    }
+
+    .so-cart-info {
+        padding-right: 64px;
     }
 
     .so-cart-side {
         width: 100%;
         flex-direction: row;
-        justify-content: space-between;
+        justify-content: flex-start;
         align-items: center;
+        gap: 8px;
+    }
+
+    .so-cart-side > strong {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+    }
+
+    .so-cart-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .so-cart-actions .so-ghost {
+        min-height: 34px;
+        padding: 0 10px;
+        font-size: 12px;
     }
 
     .shop-order-page.is-phone .so-phone-footer .so-ghost {
@@ -1889,4 +1926,157 @@
     color: #475569;
     font-size: 13px;
     font-weight: 700;
+}
+
+.so-note-shade {
+    position: fixed;
+    inset: 0;
+    z-index: 42;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.45);
+}
+
+.so-note-dialog {
+    width: min(440px, 100%);
+    padding: 20px 20px 16px;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.24);
+}
+
+.so-note-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.so-note-head h2 {
+    margin: 0;
+    color: #1e1b4b;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.so-note-head p {
+    margin: 4px 0 0;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.so-note-close {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: #64748b;
+}
+
+.so-note-field {
+    display: grid;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.so-note-field span {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.so-note-field textarea {
+    width: 100%;
+    min-height: 96px;
+    padding: 12px;
+    border: 1px solid #c4b5fd;
+    border-radius: 12px;
+    resize: vertical;
+    color: #0f172a;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.so-note-field textarea:focus {
+    outline: none;
+    border-color: var(--tone);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.16);
+}
+
+.so-note-count {
+    margin: 8px 0 0;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.so-note-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.so-note-cancel,
+.so-note-save {
+    min-height: 38px;
+    padding: 0 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.so-note-cancel {
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #475569;
+}
+
+.so-note-save {
+    border: none;
+    background: var(--tone);
+    color: #ffffff;
+}
+
+.so-note-shade.is-phone {
+    align-items: flex-end;
+    padding: 0;
+}
+
+.so-note-dialog.is-phone {
+    width: 100%;
+    padding: 10px 16px 18px;
+    border-radius: 20px 20px 0 0;
+}
+
+.so-note-handle {
+    display: block;
+    width: 42px;
+    height: 4px;
+    margin: 2px auto 12px;
+    border-radius: 999px;
+    background: #e2e8f0;
+}
+
+.so-note-dialog.is-phone .so-note-actions {
+    flex-direction: column;
+    gap: 8px;
+}
+
+.so-note-dialog.is-phone .so-note-save,
+.so-note-dialog.is-phone .so-note-cancel {
+    width: 100%;
+    min-height: 44px;
+}
+
+.so-note-dialog.is-phone .so-note-cancel {
+    border: none;
+    background: transparent;
 }
