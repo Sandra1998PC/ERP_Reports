@@ -24,6 +24,7 @@ import {
     Minus,
     Package,
     PartyPopper,
+    Pencil,
     Phone,
     Plus,
     RefreshCw,
@@ -31,6 +32,7 @@ import {
     ShoppingCart,
     Sparkles,
     SquarePen,
+    StickyNote,
     Star,
     Trash2,
     Truck,
@@ -905,22 +907,34 @@ const PartyOrder = () => {
                                         </div>
                                         <div className="po-product-body">
                                             <h3>{product.name}</h3>
-                                            <div className={`po-product-details${selectedNote ? " has-note" : ""}`}>
+                                            <div className="po-product-details">
                                                 <div className="po-product-details-main">
                                                     <p>Code: {product.code || "—"}</p>
                                                     {isPhone ? (
                                                         <>
-                                                            <div className="po-phone-price">
+                                                            <div className={`po-phone-price${selectedQty ? " is-cart" : ""}`}>
                                                                 <strong className="po-product-price">{formatMoney(product.srate)}</strong>
-                                                                <span className="po-product-mrp">MRP: {formatMoney(product.mrp)}</span>
+                                                                {selectedQty ? (
+                                                                    <span className="po-qty-pill">Qty: {formatQty(selectedQty)}</span>
+                                                                ) : (
+                                                                    <span className="po-product-mrp">MRP: {formatMoney(product.mrp)}</span>
+                                                                )}
                                                             </div>
+                                                            {selectedQty ? (
+                                                                <span className="po-product-mrp">MRP: {formatMoney(product.mrp)}</span>
+                                                            ) : null}
                                                             <span className={`po-stock po-stock-pill ${stockTone(product.stock)}`}>
                                                                 Stock: {formatQty(product.stock)} units
                                                             </span>
                                                         </>
                                                     ) : (
                                                         <>
-                                                            <strong className="po-product-price">{formatMoney(product.srate)}</strong>
+                                                            <div className="po-price-qty">
+                                                                <strong className="po-product-price">{formatMoney(product.srate)}</strong>
+                                                                {selectedQty ? (
+                                                                    <span className="po-qty-pill">Qty: {formatQty(selectedQty)}</span>
+                                                                ) : null}
+                                                            </div>
                                                             <span className="po-product-mrp">MRP: {formatMoney(product.mrp)}</span>
                                                             <span className={`po-stock ${stockTone(product.stock)}`}>
                                                                 <i aria-hidden="true" />
@@ -929,9 +943,15 @@ const PartyOrder = () => {
                                                         </>
                                                     )}
                                                 </div>
-                                                {selectedNote ? <p className="po-product-note">{selectedNote}</p> : null}
                                             </div>
                                         </div>
+                                        {selectedNote ? (
+                                            <div className="po-product-note-bar">
+                                                <StickyNote size={14} />
+                                                <span>Note: {selectedNote}</span>
+                                                <Pencil size={13} />
+                                            </div>
+                                        ) : null}
                                     </button>
                                     {selectedQty > 0 && (
                                         <span className="po-in-cart">

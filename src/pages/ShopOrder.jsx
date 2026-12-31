@@ -20,11 +20,13 @@ import {
     Milk,
     Minus,
     Package,
+    Pencil,
     Plus,
     RefreshCw,
     Search,
     ShoppingCart,
     SquarePen,
+    StickyNote,
     Trash2,
     X
 } from "lucide-react";
@@ -964,22 +966,34 @@ function ShopOrder() {
                                     </div>
                                     <div className="so-product-body">
                                         <h3>{product.name}</h3>
-                                        <div className={`so-product-details${selectedNote ? " has-note" : ""}`}>
+                                        <div className="so-product-details">
                                             <div className="so-product-details-main">
                                                 <p>Code: {product.code || "—"}</p>
                                                 {isPhone ? (
                                                     <>
-                                                        <div className="so-phone-price">
+                                                        <div className={`so-phone-price${selectedQty ? " is-cart" : ""}`}>
                                                             <strong className="so-product-price">{formatMoney(product.srate)}</strong>
-                                                            <span className="so-product-mrp">MRP: {formatMoney(product.mrp)}</span>
+                                                            {selectedQty ? (
+                                                                <span className="so-qty-pill">Qty: {formatQty(selectedQty)}</span>
+                                                            ) : (
+                                                                <span className="so-product-mrp">MRP: {formatMoney(product.mrp)}</span>
+                                                            )}
                                                         </div>
+                                                        {selectedQty ? (
+                                                            <span className="so-product-mrp">MRP: {formatMoney(product.mrp)}</span>
+                                                        ) : null}
                                                         <span className={`so-stock so-stock-pill ${stockTone(product.stock)}`}>
                                                             Stock: {formatQty(product.stock)} units
                                                         </span>
                                                     </>
                                                 ) : (
                                                     <>
-                                                        <strong className="so-product-price">{formatMoney(product.srate)}</strong>
+                                                        <div className="so-price-qty">
+                                                            <strong className="so-product-price">{formatMoney(product.srate)}</strong>
+                                                            {selectedQty ? (
+                                                                <span className="so-qty-pill">Qty: {formatQty(selectedQty)}</span>
+                                                            ) : null}
+                                                        </div>
                                                         <span className="so-product-mrp">MRP: {formatMoney(product.mrp)}</span>
                                                         <span className={`so-stock ${stockTone(product.stock)}`}>
                                                             <i aria-hidden="true" />
@@ -988,9 +1002,15 @@ function ShopOrder() {
                                                     </>
                                                 )}
                                             </div>
-                                            {selectedNote ? <p className="so-product-note">{selectedNote}</p> : null}
                                         </div>
                                     </div>
+                                    {selectedNote ? (
+                                        <div className="so-product-note-bar">
+                                            <StickyNote size={14} />
+                                            <span>Note: {selectedNote}</span>
+                                            <Pencil size={13} />
+                                        </div>
+                                    ) : null}
                                 </button>
                                 {selectedQty > 0 && (
                                     <span className="so-in-cart">

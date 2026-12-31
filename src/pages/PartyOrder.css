@@ -545,21 +545,23 @@
 .po-in-cart {
     position: absolute;
     top: 10px;
-    left: 10px;
+    left: 50%;
     z-index: 1;
     display: inline-flex;
     align-items: center;
     gap: 4px;
     height: 24px;
-    padding: 0 8px;
-    border: 1px solid var(--tone);
+    padding: 0 10px;
+    border: none;
     border-radius: 999px;
-    background: #ffffff;
-    color: var(--tone);
+    background: var(--tone);
+    color: #ffffff;
     font-size: 11px;
     font-weight: 700;
     line-height: 1;
     pointer-events: none;
+    transform: translateX(-50%);
+    white-space: nowrap;
 }
 
 .po-product-open {
@@ -632,11 +634,55 @@
     font-weight: 400;
 }
 
+.po-price-qty {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
 .po-product-price {
     margin-top: 4px;
     color: var(--tone);
     font-size: 18px;
     font-weight: 600;
+}
+
+.po-qty-pill {
+    flex-shrink: 0;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #f3e8ff;
+    color: var(--tone);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.po-product-note-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 10px 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #f5f3ff;
+    color: #6d28d9;
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+.po-product-note-bar span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.po-product-note-bar svg {
+    flex-shrink: 0;
 }
 
 .po-product-mrp {
@@ -1211,12 +1257,6 @@
     min-width: 0;
 }
 
-.po-product-details.has-note {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-    gap: 8px;
-}
-
 .po-product-card .po-product-note {
     margin: 0;
     color: #6d28d9;
@@ -1656,9 +1696,9 @@
 
     .party-order-page.is-phone .po-in-cart {
         top: 8px;
-        left: 8px;
+        left: 50%;
         height: 22px;
-        padding: 0 7px;
+        padding: 0 8px;
         font-size: 10px;
     }
 
@@ -1683,26 +1723,6 @@
     .party-order-page.is-phone .po-product-details,
     .party-order-page.is-phone .po-product-details-main {
         gap: 2px;
-    }
-
-    .party-order-page.is-phone .po-product-details.has-note {
-        gap: 6px;
-        grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
-    }
-
-    .party-order-page.is-phone .po-product-details.has-note .po-phone-price {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0;
-    }
-
-    .party-order-page.is-phone .po-product-details.has-note .po-phone-price .po-product-mrp::before {
-        content: none;
-    }
-
-    .party-order-page.is-phone .po-product-details.has-note .po-product-mrp,
-    .party-order-page.is-phone .po-product-details.has-note .po-stock-pill {
-        white-space: nowrap;
     }
 
     .party-order-page.is-phone .po-product-card .po-product-note {
@@ -1731,6 +1751,18 @@
     .party-order-page.is-phone .po-phone-price .po-product-mrp::before {
         content: "• ";
         color: #cbd5e1;
+    }
+
+    .party-order-page.is-phone .po-phone-price.is-cart {
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+    }
+
+    .party-order-page.is-phone .po-product-note-bar {
+        margin: 0 8px 8px;
+        padding: 6px 8px;
+        font-size: 11px;
     }
 
     .party-order-page.is-phone .po-stock-pill {
