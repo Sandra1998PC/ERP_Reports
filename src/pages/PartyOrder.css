@@ -1486,7 +1486,7 @@
 
     .party-order-page.is-phone .po-phone-filters {
         flex-shrink: 0;
-        margin: -28px 16px 0 12px;
+        margin: -28px 20px 0 12px;
         padding: 10px 0 12px;
         position: relative;
         z-index: 2;
@@ -1496,6 +1496,8 @@
         display: flex;
         align-items: stretch;
         gap: 8px;
+        min-width: 0;
+        width: 100%;
     }
 
     .party-order-page.is-phone .po-phone-search-row .po-search,
@@ -1507,7 +1509,8 @@
 
     .party-order-page.is-phone .po-phone-search-row .po-search {
         flex: 1;
-        padding: 0 10px;
+        min-width: 0;
+        padding: 0 8px;
     }
 
     .party-order-page.is-phone .po-phone-search-row .po-search input {
@@ -1525,7 +1528,7 @@
 
     .party-order-page.is-phone .po-phone-search-row .po-group-btn {
         width: 100%;
-        padding: 0 8px;
+        padding: 0 10px 0 8px;
         gap: 4px;
     }
 
@@ -1550,7 +1553,7 @@
     .party-order-page.is-phone .po-catalog-shell {
         flex: 1;
         min-height: 0;
-        margin: -20px 16px 12px 12px;
+        margin: -20px 20px 12px 12px;
         overflow: auto;
     }
 
