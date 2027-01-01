@@ -454,7 +454,6 @@ function ShopOrder() {
         if (!cartDraft) return undefined;
         const frame = requestAnimationFrame(() => {
             qtyRef.current?.focus({ preventScroll: true });
-            qtyRef.current?.select();
         });
         return () => cancelAnimationFrame(frame);
     }, [cartDraft]);
@@ -467,7 +466,7 @@ function ShopOrder() {
         const placeDialog = () => {
             const top = viewport ? Math.max(0, viewport.offsetTop) : 0;
             const visible = viewport?.height || window.innerHeight;
-            const card = 390;
+            const card = 560;
             const margin = 12;
             const preferred = (visible - card) * 0.32;
             const maxOffset = visible - card - margin;
@@ -1102,7 +1101,6 @@ function ShopOrder() {
                                     <span className="so-wish-info">
                                         <h3>{index + 1}. {line.product.name}</h3>
                                         <p>Code: {line.product.code || "—"}</p>
-                                        {cartNoteById.get(line.id) ? <p className="so-product-note">{cartNoteById.get(line.id)}</p> : null}
                                     </span>
                                 </span>
                                 <span className="so-price-row">
@@ -1230,7 +1228,6 @@ function ShopOrder() {
                                         <p>Code: {line.product.code || "—"}</p>
                                         <p>{formatMoney(line.product.srate)} each</p>
                                         <p className="so-cart-qty">Qty: {formatQty(line.qty)}</p>
-                                        {line.narration ? <p className="so-cart-note">{line.narration}</p> : null}
                                     </div>
                                 </button>
                                 <div className="so-cart-side">
@@ -1255,6 +1252,17 @@ function ShopOrder() {
                                         </button>
                                     </div>
                                 </div>
+                                {line.narration ? (
+                                    <button
+                                        type="button"
+                                        className="so-cart-note-bar"
+                                        onClick={() => openCartPopup(line.product, line.qty)}
+                                    >
+                                        <StickyNote size={14} />
+                                        <span><strong>Note:</strong> {line.narration}</span>
+                                        <Pencil size={13} />
+                                    </button>
+                                ) : null}
                             </article>
                         ))}
                     </div>
@@ -1368,8 +1376,17 @@ function ShopOrder() {
                             <div>
                                 <h3>{line.product.name}</h3>
                                 <p>Code: {line.product.code || "—"}</p>
-                                <p>Qty: {formatQty(line.qty)} • {formatMoney(line.product.srate * line.qty)}</p>
-                                {line.narration ? <p className="so-cart-note">{line.narration}</p> : null}
+                                <p className="so-mini-cart-qty-row">
+                                    <span className="so-cart-qty">Qty: {formatQty(line.qty)}</span>
+                                    <span>{formatMoney(line.product.srate * line.qty)}</span>
+                                </p>
+                                {line.narration ? (
+                                    <div className="so-cart-note-bar">
+                                        <StickyNote size={14} />
+                                        <span><strong>Note:</strong> {line.narration}</span>
+                                        <Pencil size={13} />
+                                    </div>
+                                ) : null}
                             </div>
                             <button
                                 type="button"
@@ -1472,59 +1489,85 @@ function ShopOrder() {
                         aria-labelledby="so-cart-dialog-title"
                         onClick={(event) => event.stopPropagation()}
                     >
-                        <div className="so-cart-dialog-body">
-                            <h2 id="so-cart-dialog-title">{editingCartQty ? "Edit quantity" : "Add to cart"}</h2>
-                            <div className="so-cart-dialog-product">
-                                <strong>{cartDraft.name}</strong>
-                                <span>{formatPopupMoney(cartDraft.srate)}</span>
-                                <span>{cartDraft.code}</span>
+                        <div className="so-cart-dialog-head">
+                            <div className="so-cart-dialog-title">
+                                <span className="so-cart-dialog-mark" aria-hidden="true">
+                                    <ShoppingCart size={24} />
+                                    <Plus size={11} strokeWidth={3} />
+                                </span>
+                                <i aria-hidden="true" />
+                                <h2 id="so-cart-dialog-title">{editingCartQty ? "Edit Quantity" : "Add to Cart"}</h2>
                             </div>
-                        </div>
-                        <div className="so-cart-stepper">
-                            <button
-                                type="button"
-                                className="is-minus"
-                                aria-label="Decrease quantity"
-                                onClick={() => setCartDraftQty((qty) => stepQty(qty, -1))}
-                            >
-                                <Minus size={18} />
-                            </button>
-                            <input
-                                ref={qtyRef}
-                                className="so-cart-qty-input"
-                                inputMode="decimal"
-                                aria-label="Quantity"
-                                value={cartDraftQty}
-                                onFocus={(event) => event.target.select()}
-                                onChange={(event) => {
-                                    const next = event.target.value.replace(",", ".");
-                                    if (next === "" || /^\d{0,4}(\.\d{0,2})?$/.test(next)) setCartDraftQty(next);
-                                }}
-                                onBlur={() => setCartDraftQty(quantityValue(cartDraftQty))}
-                            />
-                            <button
-                                type="button"
-                                className="is-plus"
-                                aria-label="Increase quantity"
-                                onClick={() => setCartDraftQty((qty) => stepQty(qty, 1))}
-                            >
-                                <Plus size={18} />
+                            <button type="button" className="so-cart-dialog-close" aria-label="Close" onClick={closeCartPopup}>
+                                <X size={18} />
                             </button>
                         </div>
-                        <label className="so-cart-dialog-note">
-                            <span>Narration</span>
-                            <textarea
-                                value={cartDraftNote}
-                                maxLength={ITEM_NOTE_LIMIT}
-                                rows={3}
-                                placeholder="Add notes, packing instructions, or specific requirements for this item..."
-                                onChange={(event) => setCartDraftNote(event.target.value.slice(0, ITEM_NOTE_LIMIT))}
-                            />
-                            <em>{cartDraftNote.length} / {ITEM_NOTE_LIMIT}{isPhone ? "" : " characters"}</em>
-                        </label>
+                        <div className="so-cart-dialog-body">
+                            <div className="so-cart-dialog-product">
+                                <div className="so-cart-dialog-thumb">
+                                    <ProductThumb product={cartDraft} />
+                                </div>
+                                <div className="so-cart-dialog-info">
+                                    <strong>{cartDraft.name}</strong>
+                                    <span className="so-cart-dialog-price">{formatPopupMoney(cartDraft.srate)}</span>
+                                    <span className="so-cart-dialog-code">Product Code: {cartDraft.code}</span>
+                                </div>
+                            </div>
+                            <div className="so-cart-qty-block">
+                                <span>Quantity</span>
+                                <div className="so-cart-stepper">
+                                    <button
+                                        type="button"
+                                        className="is-minus"
+                                        aria-label="Decrease quantity"
+                                        onClick={() => setCartDraftQty((qty) => stepQty(qty, -1))}
+                                    >
+                                        <Minus size={18} />
+                                    </button>
+                                    <input
+                                        ref={qtyRef}
+                                        className="so-cart-qty-input"
+                                        inputMode="decimal"
+                                        aria-label="Quantity"
+                                        value={cartDraftQty}
+                                        onFocus={(event) => event.target.select()}
+                                        onChange={(event) => {
+                                            const next = event.target.value.replace(",", ".");
+                                            if (next === "" || /^\d{0,4}(\.\d{0,2})?$/.test(next)) setCartDraftQty(next);
+                                        }}
+                                        onBlur={() => setCartDraftQty(quantityValue(cartDraftQty))}
+                                    />
+                                    <button
+                                        type="button"
+                                        className="is-plus"
+                                        aria-label="Increase quantity"
+                                        onClick={() => setCartDraftQty((qty) => stepQty(qty, 1))}
+                                    >
+                                        <Plus size={18} />
+                                    </button>
+                                </div>
+                            </div>
+                            <label className="so-cart-dialog-note">
+                                <span><Pencil size={15} /> Narration</span>
+                                <textarea
+                                    value={cartDraftNote}
+                                    maxLength={ITEM_NOTE_LIMIT}
+                                    rows={3}
+                                    placeholder="Add notes, packing instructions, or specific requirements for this item..."
+                                    onChange={(event) => setCartDraftNote(event.target.value.slice(0, ITEM_NOTE_LIMIT))}
+                                />
+                                <em><i aria-hidden="true">i</i>{cartDraftNote.length} / {ITEM_NOTE_LIMIT} characters</em>
+                            </label>
+                        </div>
                         <div className="so-cart-dialog-actions">
-                            <button type="button" onClick={closeCartPopup}>Cancel</button>
-                            <button type="button" onClick={confirmCartPopup}>{editingCartQty ? "Update" : "Add to cart"}</button>
+                            <button type="button" className="is-cancel" onClick={closeCartPopup}>
+                                <X size={18} />
+                                Cancel
+                            </button>
+                            <button type="button" className="is-confirm" onClick={confirmCartPopup}>
+                                <ShoppingCart size={18} />
+                                {editingCartQty ? "Update" : "Add to Cart"}
+                            </button>
                         </div>
                     </div>
                 </div>
