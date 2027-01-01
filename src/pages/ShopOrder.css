@@ -1202,20 +1202,19 @@ button.so-cart-note-bar {
     position: fixed;
     inset: 0;
     z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
     background: rgba(76, 29, 149, 0.28);
 }
 
 .so-cart-dialog {
-    position: fixed;
-    top: calc(var(--so-vv-top, 0px) + var(--so-dialog-offset, 8vh));
-    left: 16px;
-    right: 16px;
     display: flex;
     flex-direction: column;
-    width: auto;
-    max-width: 500px;
-    max-height: calc(var(--so-vv-height, 100dvh) - var(--so-dialog-offset, 8vh) - 12px);
-    margin: 0 auto;
+    width: min(500px, 100%);
+    max-height: 100%;
+    min-height: 0;
     overflow: hidden;
     border-radius: 24px;
     background: #ffffff;
@@ -1302,8 +1301,12 @@ button.so-cart-note-bar {
 }
 
 .so-cart-dialog-body {
+    flex: 1 1 auto;
     min-height: 0;
-    overflow: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     padding: 18px 20px 8px;
 }
 
@@ -1457,6 +1460,7 @@ button.so-cart-note-bar {
     font: inherit;
     font-size: 13px;
     line-height: 1.45;
+    scroll-margin-block: 16px;
 }
 
 .so-cart-dialog-note textarea::placeholder {

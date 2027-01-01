@@ -168,6 +168,13 @@ const stepQty = (value, delta) => {
     return next > 0 ? next : 0.01;
 };
 
+const scrollNoteIntoView = (event) => {
+    const field = event.currentTarget;
+    const reveal = () => field.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+    reveal();
+    window.setTimeout(reveal, 300);
+};
+
 const formatQty = (value) => {
     const amount = Number(value) || 0;
     return Number.isInteger(amount) ? String(amount) : amount.toLocaleString("en-IN", {
@@ -456,43 +463,6 @@ function ShopOrder() {
             qtyRef.current?.focus({ preventScroll: true });
         });
         return () => cancelAnimationFrame(frame);
-    }, [cartDraft]);
-
-    useEffect(() => {
-        if (!cartDraft) return undefined;
-        const root = document.documentElement;
-        const viewport = window.visualViewport;
-        const keyboard = navigator.virtualKeyboard;
-        const placeDialog = () => {
-            const top = viewport ? Math.max(0, viewport.offsetTop) : 0;
-            const visible = viewport?.height || window.innerHeight;
-            const card = 560;
-            const margin = 12;
-            const preferred = (visible - card) * 0.32;
-            const maxOffset = visible - card - margin;
-            const offset = maxOffset < margin
-                ? margin
-                : Math.min(Math.max(preferred, margin), maxOffset);
-            root.style.setProperty("--so-vv-top", `${Math.round(top)}px`);
-            root.style.setProperty("--so-vv-height", `${Math.round(visible)}px`);
-            root.style.setProperty("--so-dialog-offset", `${Math.round(offset)}px`);
-        };
-        if (keyboard) keyboard.overlaysContent = true;
-        placeDialog();
-        keyboard?.addEventListener("geometrychange", placeDialog);
-        viewport?.addEventListener("resize", placeDialog);
-        viewport?.addEventListener("scroll", placeDialog);
-        const later = [window.setTimeout(placeDialog, 300), window.setTimeout(placeDialog, 700)];
-        return () => {
-            later.forEach((id) => window.clearTimeout(id));
-            keyboard?.removeEventListener("geometrychange", placeDialog);
-            viewport?.removeEventListener("resize", placeDialog);
-            viewport?.removeEventListener("scroll", placeDialog);
-            if (keyboard) keyboard.overlaysContent = false;
-            root.style.removeProperty("--so-vv-top");
-            root.style.removeProperty("--so-vv-height");
-            root.style.removeProperty("--so-dialog-offset");
-        };
     }, [cartDraft]);
 
     useEffect(() => {
@@ -1554,6 +1524,7 @@ function ShopOrder() {
                                     maxLength={ITEM_NOTE_LIMIT}
                                     rows={3}
                                     placeholder="Add notes, packing instructions, or specific requirements for this item..."
+                                    onFocus={scrollNoteIntoView}
                                     onChange={(event) => setCartDraftNote(event.target.value.slice(0, ITEM_NOTE_LIMIT))}
                                 />
                                 <em><i aria-hidden="true">i</i>{cartDraftNote.length} / {ITEM_NOTE_LIMIT} characters</em>

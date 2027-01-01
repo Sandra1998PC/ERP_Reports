@@ -217,6 +217,13 @@ const stepQty = (value, delta) => {
     return next > 0 ? next : 0.01;
 };
 
+const scrollNoteIntoView = (event) => {
+    const field = event.currentTarget;
+    const reveal = () => field.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+    reveal();
+    window.setTimeout(reveal, 300);
+};
+
 const formatQty = (value) => {
     const amount = Number(value) || 0;
     return Number.isInteger(amount) ? String(amount) : amount.toLocaleString("en-IN", {
@@ -1539,6 +1546,7 @@ const PartyOrder = () => {
                                     maxLength={ITEM_NOTE_LIMIT}
                                     rows={3}
                                     placeholder="Add notes, packing instructions, or specific requirements for this item..."
+                                    onFocus={scrollNoteIntoView}
                                     onChange={(event) => setCartDraftNote(event.target.value.slice(0, ITEM_NOTE_LIMIT))}
                                 />
                                 <em><i aria-hidden="true">i</i>{cartDraftNote.length} / {ITEM_NOTE_LIMIT} characters</em>
