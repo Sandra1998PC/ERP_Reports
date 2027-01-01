@@ -605,17 +605,45 @@
     white-space: nowrap;
 }
 
+.so-note-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: calc(100% - 20px);
+    margin: 0 10px 10px;
+    padding: 8px 10px;
+    border: 1.5px solid #c4b5fd;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #6d28d9;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+.so-note-btn.is-cart {
+    width: 100%;
+    margin: 0;
+}
+
 .so-product-note-bar {
     display: flex;
     align-items: center;
     gap: 6px;
+    width: calc(100% - 20px);
     margin: 0 10px 10px;
     padding: 8px 10px;
+    border: none;
     border-radius: 10px;
     background: #f5f3ff;
     color: #6d28d9;
+    font: inherit;
     font-size: 12px;
     line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
 }
 
 .so-product-note-bar span {
@@ -1027,6 +1055,10 @@
     gap: 8px;
 }
 
+.so-cart-actions .so-note-action {
+    white-space: nowrap;
+}
+
 .so-cart-note-bar {
     display: flex;
     align-items: center;
@@ -1087,6 +1119,7 @@ button.so-cart-note-bar {
     overflow: hidden;
 }
 
+.so-mini-cart-item .so-note-btn.is-cart,
 .so-mini-cart-item .so-cart-note-bar {
     margin-top: 6px;
     padding: 6px 8px;
@@ -1474,12 +1507,38 @@ button.so-cart-note-bar {
 }
 
 .so-cart-dialog-note em {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+    display: block;
     color: #7c6aa8;
     font-size: 12px;
     font-style: normal;
+    text-align: right;
+}
+
+.so-note-dialog-product {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #f5f3ff;
+    color: #1e1b4b;
+    font-size: 14px;
+    line-height: 1.35;
+}
+
+.so-note-dialog-product strong {
+    font-weight: 700;
+}
+
+.so-note-dialog-product span {
+    color: #7c6aa8;
+    font-weight: 500;
+}
+
+.so-cart-dialog-mark.is-note svg + svg {
+    display: none;
 }
 
 .so-cart-dialog-note em i {
@@ -1835,7 +1894,20 @@ button.so-cart-note-bar {
         flex-wrap: nowrap;
     }
 
+    .so-note-btn {
+        width: calc(100% - 16px);
+        margin: 0 8px 8px;
+        padding: 7px 8px;
+        font-size: 11px;
+    }
+
+    .so-note-btn.is-cart {
+        width: 100%;
+        margin: 0;
+    }
+
     .so-product-note-bar {
+        width: calc(100% - 16px);
         margin: 0 8px 8px;
         padding: 6px 8px;
         font-size: 11px;
@@ -2064,6 +2136,12 @@ button.so-cart-note-bar {
     }
 
     .so-cart-actions .so-ghost {
+        min-height: 34px;
+        padding: 0 10px;
+        font-size: 12px;
+    }
+
+    .so-cart-actions .so-note-action {
         min-height: 34px;
         padding: 0 10px;
         font-size: 12px;
