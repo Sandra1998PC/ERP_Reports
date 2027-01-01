@@ -169,7 +169,7 @@
     white-space: nowrap;
 }
 
-.ss-search {
+.sales-statement-page .ss-search {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -185,7 +185,7 @@
     box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
 }
 
-.ss-search input {
+.sales-statement-page .ss-search input {
     flex: 1;
     min-width: 0;
     border: none;
@@ -337,7 +337,7 @@
         font-size: 22px;
     }
 
-    .ss-search {
+    .sales-statement-page .ss-search {
         width: 100%;
     }
 

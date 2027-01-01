@@ -1750,20 +1750,13 @@ button.so-cart-note-bar {
         top: 44px;
         z-index: 7;
         flex-shrink: 0;
-        width: 100%;
-        max-width: 100%;
-        min-width: 0;
         margin: 0;
         padding: 10px 12px 16px;
         background: #f4f6fb;
-        box-sizing: border-box;
     }
 
     .so-phone-search-row {
         gap: 8px;
-        width: 100%;
-        max-width: 100%;
-        min-width: 0;
     }
 
     .so-product-grid {
@@ -1777,46 +1770,30 @@ button.so-cart-note-bar {
     }
 
     .so-phone-search-row .so-search {
-        flex: 1 1 auto;
-        min-width: 0;
-        width: auto;
+        flex: 1;
         min-height: 42px;
         padding: 0 14px;
         border-radius: 999px;
     }
 
-    .so-phone-search-row .so-search input {
-        min-width: 0;
-    }
-
     .so-phone-search-row .so-group-wrap {
-        flex: 0 0 128px;
-        width: 128px;
-        min-width: 0;
-        display: flex;
-        align-items: stretch;
+        flex: 0 0 auto;
+        width: 138px;
     }
 
     .so-phone-search-row .so-group-btn {
-        width: 100%;
         min-height: 42px;
-        padding: 0 10px 0 8px;
-        gap: 4px;
+        padding: 0 12px;
+        gap: 6px;
         border-radius: 999px;
-        box-sizing: border-box;
     }
 
     .so-phone-search-row .so-group-btn span {
         font-size: 12px;
         font-weight: 600;
-        line-height: 1;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-    }
-
-    .so-phone-search-row .so-group-btn svg {
-        flex-shrink: 0;
     }
 
     .so-phone-search-row .so-group-menu {
