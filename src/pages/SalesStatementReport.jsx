@@ -53,6 +53,20 @@ const formatApiDate = (date) => {
     return `${day}/${MONTHS[Number(month) - 1]}/${year}`;
 };
 
+const formatFileDate = (date) => {
+    if (!date) return "";
+    const [year, month, day] = date.split("-");
+    return `${day}-${MONTHS[Number(month) - 1]}-${year}`;
+};
+
+const salesStatementFileName = (name, from, to) => {
+    const shop = String(name || "Shop")
+        .replace(/[^A-Za-z0-9]+/g, "")
+        .replace(/^OHMYCAKE/i, "OMC")
+        .toUpperCase() || "Shop";
+    return `${shop}_Sales_Statement_${formatFileDate(from)}_to_${formatFileDate(to)}`;
+};
+
 const formatAmount = (value) => (
     new Intl.NumberFormat("en-IN", {
         minimumFractionDigits: 2,
@@ -476,9 +490,14 @@ function SalesStatementReport() {
 
     const handlePrint = () => {
         const previousTitle = document.title;
-        document.title = "\u00a0";
+        const restoreTitle = () => {
+            document.title = previousTitle;
+            window.removeEventListener("afterprint", restoreTitle);
+        };
+        document.title = salesStatementFileName(shopName, fromDate, toDate);
+        window.addEventListener("afterprint", restoreTitle);
         window.print();
-        document.title = previousTitle;
+        restoreTitle();
     };
 
     return (
