@@ -650,6 +650,21 @@ function ShopOrder() {
         setCart((current) => current.filter((item) => item.id !== id));
     };
 
+    const removeCartItem = async (line) => {
+        const result = await Swal.fire({
+            title: "Remove item?",
+            text: `${line.product.name} will be removed from the cart.`,
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#7c3aed",
+            cancelButtonColor: "#64748b",
+            confirmButtonText: "Remove",
+            cancelButtonText: "Cancel"
+        });
+        if (!result.isConfirmed) return;
+        setCart((current) => current.filter((item) => item.id !== line.id));
+    };
+
     const confirmClear = async (title, text) => {
         const result = await Swal.fire({
             title,
@@ -1020,7 +1035,7 @@ function ShopOrder() {
                                         onClick={() => openNotePopup(product)}
                                     >
                                         <StickyNote size={14} />
-                                        {selectedNote ? "Edit Narration" : "Add Narration"}
+                                        {selectedNote ? "Edit Note" : "Add Note"}
                                     </button>
                                 ) : null}
                                 {selectedNote ? (
@@ -1232,7 +1247,7 @@ function ShopOrder() {
                     <div className="so-status">Your cart is empty.</div>
                 ) : (
                     <div className="so-stack">
-                        {cartItems.map((line, index) => (
+                        {cartItems.map((line) => (
                             <article key={line.id} className="so-cart-card">
                                 <button
                                     type="button"
@@ -1241,39 +1256,43 @@ function ShopOrder() {
                                 >
                                     <ProductThumb product={line.product} />
                                     <div className="so-cart-info">
-                                        <h3>{index + 1}. {line.product.name}</h3>
+                                        <h3>{line.product.name}</h3>
                                         <p>Code: {line.product.code || "—"}</p>
-                                        <p>{formatMoney(line.product.srate)} each</p>
+                                        <p className="so-cart-each">{formatMoney(line.product.srate)} each</p>
                                         <p className="so-cart-qty">Qty: {formatQty(line.qty)}</p>
                                     </div>
                                 </button>
-                                <div className="so-cart-side">
-                                    <strong>{formatMoney(line.product.srate * line.qty)}</strong>
+                                <strong className="so-cart-total">{formatMoney(line.product.srate * line.qty)}</strong>
+                                <div className="so-cart-toolbar">
+                                    <p className="so-cart-qty so-cart-qty-phone">
+                                        <Package size={13} />
+                                        Qty: {formatQty(line.qty)}
+                                    </p>
                                     <div className="so-cart-actions">
                                         <button
                                             type="button"
-                                            className="so-ghost"
+                                            className="so-cart-wish"
                                             aria-label="Move to Wishlist"
                                             onClick={() => moveCartToWishlist(line.id)}
                                         >
                                             <Heart size={14} />
-                                            {isPhone ? "Wishlist" : "Move to Wishlist"}
+                                            <span>Move to Wishlist</span>
                                         </button>
                                         <button
                                             type="button"
-                                            className="so-ghost so-note-action"
+                                            className="so-cart-narration"
                                             onClick={() => openNotePopup(line.product)}
                                         >
-                                            <StickyNote size={14} />
-                                            {line.narration ? "Edit Narration" : "Add Narration"}
+                                            <Pencil size={13} />
+                                            Add Note
                                         </button>
                                         <button
                                             type="button"
                                             className="so-icon-danger"
                                             aria-label="Remove from cart"
-                                            onClick={() => setCart((current) => current.filter((item) => item.id !== line.id))}
+                                            onClick={() => removeCartItem(line)}
                                         >
-                                            <Trash2 size={15} />
+                                            <Trash2 size={16} />
                                         </button>
                                     </div>
                                 </div>
@@ -1284,7 +1303,10 @@ function ShopOrder() {
                                         onClick={() => openNotePopup(line.product)}
                                     >
                                         <StickyNote size={14} />
-                                        <span><strong>Note:</strong> {line.narration}</span>
+                                        <span>
+                                            <strong>Note:</strong>{" "}
+                                            <span className="so-cart-note-text">{line.narration}</span>
+                                        </span>
                                         <Pencil size={13} />
                                     </button>
                                 ) : null}
@@ -1396,43 +1418,68 @@ function ShopOrder() {
                 </div>
                 <div className="so-mini-cart-list">
                     {cartItems.map((line) => (
-                        <article key={line.id} className="so-mini-cart-item">
-                            <ProductThumb product={line.product} />
-                            <div>
-                                <h3>{line.product.name}</h3>
-                                <p>Code: {line.product.code || "—"}</p>
-                                <p className="so-mini-cart-qty-row">
-                                    <span className="so-cart-qty">Qty: {formatQty(line.qty)}</span>
-                                    <span>{formatMoney(line.product.srate * line.qty)}</span>
+                        <article key={line.id} className="so-cart-card">
+                            <button
+                                type="button"
+                                className="so-cart-open"
+                                onClick={() => openCartPopup(line.product, line.qty)}
+                            >
+                                <ProductThumb product={line.product} />
+                                <div className="so-cart-info">
+                                    <h3>{line.product.name}</h3>
+                                    <p>Code: {line.product.code || "—"}</p>
+                                    <p className="so-cart-each">{formatMoney(line.product.srate)} each</p>
+                                    <p className="so-cart-qty">Qty: {formatQty(line.qty)}</p>
+                                </div>
+                            </button>
+                            <strong className="so-cart-total">{formatMoney(line.product.srate * line.qty)}</strong>
+                            <div className="so-cart-toolbar">
+                                <p className="so-cart-qty so-cart-qty-phone">
+                                    <Package size={13} />
+                                    Qty: {formatQty(line.qty)}
                                 </p>
+                                <div className="so-cart-actions">
+                                    <button
+                                        type="button"
+                                        className="so-cart-wish"
+                                        aria-label="Move to Wishlist"
+                                        onClick={() => moveCartToWishlist(line.id)}
+                                    >
+                                        <Heart size={14} />
+                                        <span>Move to Wishlist</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="so-cart-narration"
+                                        onClick={() => openNotePopup(line.product)}
+                                    >
+                                        <Pencil size={13} />
+                                        Add Note
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="so-icon-danger"
+                                        aria-label={`Remove ${line.product.name} from cart`}
+                                        onClick={() => removeCartItem(line)}
+                                    >
+                                        <Trash2 size={16} />
+                                    </button>
+                                </div>
+                            </div>
+                            {line.narration ? (
                                 <button
                                     type="button"
-                                    className="so-note-btn is-cart"
+                                    className="so-cart-note-bar"
                                     onClick={() => openNotePopup(line.product)}
                                 >
                                     <StickyNote size={14} />
-                                    {line.narration ? "Edit Narration" : "Add Narration"}
+                                    <span>
+                                        <strong>Note:</strong>{" "}
+                                        <span className="so-cart-note-text">{line.narration}</span>
+                                    </span>
+                                    <Pencil size={13} />
                                 </button>
-                                {line.narration ? (
-                                    <button
-                                        type="button"
-                                        className="so-cart-note-bar"
-                                        onClick={() => openNotePopup(line.product)}
-                                    >
-                                        <StickyNote size={14} />
-                                        <span><strong>Note:</strong> {line.narration}</span>
-                                        <Pencil size={13} />
-                                    </button>
-                                ) : null}
-                            </div>
-                            <button
-                                type="button"
-                                className="so-icon-danger"
-                                aria-label={`Remove ${line.product.name} from cart`}
-                                onClick={() => setCart((current) => current.filter((item) => item.id !== line.id))}
-                            >
-                                <Trash2 size={15} />
-                            </button>
+                            ) : null}
                         </article>
                     ))}
                 </div>

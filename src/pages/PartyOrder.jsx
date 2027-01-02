@@ -30,7 +30,7 @@ import {
     Plus,
     RefreshCw,
     Search,
-    Settings,
+    ShoppingBag,
     ShoppingCart,
     SquarePen,
     StickyNote,
@@ -47,6 +47,64 @@ import ReportDatePicker from "../components/ReportDatePicker";
 import { getProductListAPI } from "../services/allAPIs";
 import partyOrderGifts from "../assets/party-order-gifts.png";
 import "./PartyOrder.css";
+
+function ViewEditDetailsIcon({ size = 22 }) {
+    return (
+        <svg
+            width={size}
+            height={size}
+            viewBox="0 0 64 64"
+            fill="none"
+            aria-hidden="true"
+        >
+            <path
+                d="M6.4 31.6C13.6 19.6 22.4 13.6 32 13.6s18.4 6 25.6 18"
+                stroke="currentColor"
+                strokeWidth="4.2"
+                strokeLinecap="round"
+            />
+            <path
+                d="M6.4 31.6c5.4 8.6 12.8 14.1 22.2 15.4"
+                stroke="currentColor"
+                strokeWidth="4.2"
+                strokeLinecap="round"
+            />
+            <circle
+                cx="30.4"
+                cy="31.6"
+                r="6.4"
+                stroke="currentColor"
+                strokeWidth="4.2"
+            />
+            <g transform="translate(44.8 41.6) rotate(45) scale(1.12)">
+                <rect
+                    x="-3.35"
+                    y="-11.4"
+                    width="6.7"
+                    height="15.2"
+                    rx="3.35"
+                    stroke="currentColor"
+                    strokeWidth="3.4"
+                />
+                <path
+                    d="M-3.35 3.8 0 9.1 3.35 3.8"
+                    stroke="currentColor"
+                    strokeWidth="3.4"
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                />
+                <ellipse
+                    cx="0"
+                    cy="-7.15"
+                    rx="1.15"
+                    ry="1.85"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                />
+            </g>
+        </svg>
+    );
+}
 
 const OCCASIONS = ["Birth Day", "Wedding Anniversary", "Wedding Function", "Party", "Others"];
 const DELIVERY_TYPES = ["TAKE AWAY", "Home Delivery"];
@@ -348,7 +406,6 @@ const validateForm = (form) => {
     const errors = {};
     if (!form.name.trim()) errors.name = "Enter the name.";
     if (!/^\d{10}$/.test(form.phone)) errors.phone = "Enter a 10-digit phone number.";
-    if (!form.address1.trim()) errors.address1 = "Enter the street address.";
     if (!form.deliveryDate) errors.deliveryDate = "Select the delivery date.";
     if (!form.time) errors.time = "Select the time.";
     if (!form.functionDate) errors.functionDate = "Select the function date.";
@@ -383,6 +440,7 @@ const PartyOrder = () => {
     const [noteDraft, setNoteDraft] = useState(null);
     const [cartDraftNote, setCartDraftNote] = useState("");
     const [narration, setNarration] = useState("");
+    const [detailsOpen, setDetailsOpen] = useState(false);
     const [page, setPage] = useState(1);
     const groupWrapRef = useRef(null);
     const qtyRef = useRef(null);
@@ -719,6 +777,21 @@ const PartyOrder = () => {
         closeNotePopup();
     };
 
+    const removeCartItem = async (line) => {
+        const result = await Swal.fire({
+            title: "Remove item?",
+            text: `${line.product.name} will be removed from the cart.`,
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#7c3aed",
+            cancelButtonColor: "#64748b",
+            confirmButtonText: "Remove",
+            cancelButtonText: "Cancel"
+        });
+        if (!result.isConfirmed) return;
+        setCart((current) => current.filter((item) => item.id !== line.id));
+    };
+
     const resetPartyOrder = () => {
         sessionStorage.removeItem("partyOrderDetails");
         sessionStorage.removeItem(CART_STORAGE_KEY);
@@ -730,6 +803,7 @@ const PartyOrder = () => {
         setNoteDraft(null);
         setCartDraftNote("");
         setNarration("");
+        setDetailsOpen(false);
         setProductQuery("");
         setGroupQuery("");
         setSelectedGroup("");
@@ -1056,137 +1130,108 @@ const PartyOrder = () => {
     );
 
     const cartView = (
-        <div className="po-cart-page">
-            <section className="po-catalog po-cart-main">
-                <div className="po-cart-head">
+        <section className="po-checkout-card">
+            <div className="po-checkout-head">
+                <div className="po-checkout-title">
+                    <ShoppingBag size={22} />
+                    <i aria-hidden="true" />
                     <div>
-                        <h2>Selected products ({cartCount})</h2>
+                        <h2>Selected Products ({cartCount})</h2>
                         <p>Review quantities before placing this party order.</p>
                     </div>
-                    <button type="button" className="po-view-cart" onClick={() => setStep("products")}>
-                        Continue shopping
-                    </button>
                 </div>
-                {cartCount === 0 ? (
-                    <div className="po-status">No products in the cart yet.</div>
-                ) : (
-                    <div className="po-cart-list">
-                        {cartItems.map((line) => (
-                            <article key={line.id} className="po-cart-card">
-                                <button
-                                    type="button"
-                                    className="po-cart-open"
-                                    onClick={() => openCartPopup(line.product, line.qty)}
-                                >
-                                    <ProductThumb product={line.product} />
-                                    <div className="po-cart-info">
-                                        <h3>{line.product.name}</h3>
-                                        <p>Code: {line.product.code || "—"}</p>
-                                        <p>{formatMoney(line.product.srate)} each</p>
-                                        <p className="po-cart-qty">Qty: {formatQty(line.qty)}</p>
-                                    </div>
-                                </button>
-                                <div className="po-cart-side">
-                                    <strong>{formatMoney(line.product.srate * line.qty)}</strong>
-                                    <div className="po-cart-actions">
-                                        <button
-                                            type="button"
-                                            className="po-icon-danger"
-                                            aria-label="Remove from cart"
-                                            onClick={() => setCart((current) => current.filter((item) => item.id !== line.id))}
-                                        >
-                                            <Trash2 size={15} />
-                                        </button>
-                                    </div>
-                                </div>
-                                <button
-                                    type="button"
-                                    className="po-note-btn is-cart"
-                                    onClick={() => openNotePopup(line.product)}
-                                >
-                                    <StickyNote size={14} />
-                                    {line.narration ? "Edit Narration" : "Add Narration"}
-                                </button>
-                                {line.narration ? (
+            </div>
+
+            <div className="po-checkout-body">
+                <div className="po-checkout-products">
+                    {cartCount === 0 ? (
+                        <div className="po-status">No products in the cart yet.</div>
+                    ) : (
+                        <div className="po-cart-list">
+                            {cartItems.map((line) => (
+                                <article key={line.id} className="po-cart-card">
                                     <button
                                         type="button"
-                                        className="po-cart-note-bar"
-                                        onClick={() => openNotePopup(line.product)}
+                                        className="po-cart-open"
+                                        onClick={() => openCartPopup(line.product, line.qty)}
                                     >
-                                        <StickyNote size={14} />
-                                        <span><strong>Note:</strong> {line.narration}</span>
-                                        <Pencil size={13} />
+                                        <ProductThumb product={line.product} />
+                                        <div className="po-cart-info">
+                                            <h3>{line.product.name}</h3>
+                                            <p>Code: {line.product.code || "—"}</p>
+                                            <p className="po-cart-each">{formatMoney(line.product.srate)} each</p>
+                                            <p className="po-cart-qty">Qty: {formatQty(line.qty)}</p>
+                                        </div>
                                     </button>
-                                ) : null}
-                            </article>
-                        ))}
-                    </div>
-                )}
-            </section>
-
-            <aside className="po-cart-details">
-                <div className="po-cart-details-head">
-                    <div className="po-cart-details-title">
-                        <Users size={22} />
-                        <i aria-hidden="true" />
-                        <h2>Party Details</h2>
-                    </div>
+                                    <strong className="po-cart-total">{formatMoney(line.product.srate * line.qty)}</strong>
+                                    <div className="po-cart-toolbar">
+                                        <p className="po-cart-qty po-cart-qty-phone">
+                                            <Package size={13} />
+                                            Qty: {formatQty(line.qty)}
+                                        </p>
+                                        <div className="po-cart-actions">
+                                            <button
+                                                type="button"
+                                                className="po-cart-narration"
+                                                onClick={() => openNotePopup(line.product)}
+                                            >
+                                                <Pencil size={13} />
+                                                Add Note
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="po-icon-danger"
+                                                aria-label="Remove from cart"
+                                                onClick={() => removeCartItem(line)}
+                                            >
+                                                <Trash2 size={16} />
+                                            </button>
+                                        </div>
+                                    </div>
+                                    {line.narration ? (
+                                        <button
+                                            type="button"
+                                            className="po-cart-note-bar"
+                                            onClick={() => openNotePopup(line.product)}
+                                        >
+                                            <StickyNote size={14} />
+                                            <span>
+                                                <strong>Note:</strong>{" "}
+                                                <span className="po-cart-note-text">{line.narration}</span>
+                                            </span>
+                                            <Pencil size={13} />
+                                        </button>
+                                    ) : null}
+                                </article>
+                            ))}
+                        </div>
+                    )}
+                    <button type="button" className="po-add-more" onClick={() => setStep("products")}>
+                        <Plus size={16} />
+                        Add More Items
+                    </button>
                 </div>
 
-                <div className="po-cart-details-body">
+                <aside className="po-checkout-side">
+                    <div className="po-checkout-side-title">
+                        <Users size={18} />
+                        <h2>Party Details</h2>
+                    </div>
                     <div className="po-party-hero">
                         <div className="po-party-customer">
                             <span className="po-party-avatar" aria-hidden="true">
-                                <Users size={22} />
+                                <User size={16} />
                             </span>
-                            <div>
-                                <strong>
-                                    {orderDetails.name}
-                                    <button
-                                        type="button"
-                                        className="po-edit-details"
-                                        aria-label="Edit Details"
-                                        onClick={() => setStep("details")}
-                                    >
-                                        <SquarePen size={16} />
-                                    </button>
-                                </strong>
-                                <span>
-                                    <Phone size={13} />
-                                    {orderDetails.phone}
-                                </span>
-                                <span>
-                                    <MapPin size={13} />
-                                    {[orderDetails.address1, orderDetails.address2]
-                                        .filter((part) => part && part !== "—")
-                                        .join(" ") || "—"}
-                                </span>
-                                <span>
-                                    <Cake size={13} />
-                                    Occasion: {orderDetails.occasion}
-                                </span>
-                                <span>
-                                    <Truck size={13} />
-                                    Type: {orderDetails.deliveryType}
-                                </span>
-                            </div>
+                            <strong>{orderDetails.name}</strong>
                         </div>
-                        <div className="po-party-schedule">
-                            <div>
-                                <Calendar size={16} />
-                                <span>
-                                    Delivery
-                                    <strong>{formatCardDate(orderDetails.deliveryDate)} • {formatDisplayTime(orderDetails.time)}</strong>
-                                </span>
-                            </div>
-                            <div>
-                                <Settings size={16} />
-                                <span>
-                                    Function
-                                    <strong>{formatCardDate(orderDetails.functionDate)}</strong>
-                                </span>
-                            </div>
-                        </div>
+                        <button
+                            type="button"
+                            className="po-view-details"
+                            aria-label="View & Edit Details"
+                            onClick={() => setDetailsOpen(true)}
+                        >
+                            <ViewEditDetailsIcon size={22} />
+                        </button>
                     </div>
 
                     <div className="po-summary-card">
@@ -1195,16 +1240,6 @@ const PartyOrder = () => {
                                 <ShoppingCart size={16} />
                                 Order Summary
                             </span>
-                            {isPhone ? (
-                                <button
-                                    type="button"
-                                    className="po-view-list"
-                                    onClick={() => document.querySelector(".po-cart-main")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-                                >
-                                    View List
-                                    <ChevronDown size={16} />
-                                </button>
-                            ) : null}
                         </div>
                         <p>
                             {cartCount} {cartCount === 1 ? "Item" : "Items"} ({formatQty(cartQty)} {cartQty === 1 ? "Unit" : "Units"})
@@ -1225,7 +1260,11 @@ const PartyOrder = () => {
                         />
                         <em>{narration.length} / {ITEM_NOTE_LIMIT}</em>
                     </label>
+                </aside>
+            </div>
 
+            {!isPhone ? (
+                <div className="po-checkout-footer">
                     <div className="po-total-amount">
                         <span>
                             <IndianRupee size={18} />
@@ -1233,15 +1272,14 @@ const PartyOrder = () => {
                         </span>
                         <strong>{formatMoney(cartTotal)}</strong>
                     </div>
-
                     <button type="button" className="po-confirm-order" onClick={placePartyOrder}>
                         <CircleCheck size={18} />
                         Confirm & Place Order
                         <ArrowRight size={16} />
                     </button>
                 </div>
-            </aside>
-        </div>
+            ) : null}
+        </section>
     );
 
     return (
@@ -1328,7 +1366,7 @@ const PartyOrder = () => {
                             </label>
 
                             <label className="po-field">
-                                <span>Street Address</span>
+                                <span>Address line 1 (Optional)</span>
                                 <span className="po-control">
                                     <MapPin className="po-icon-left" size={16} />
                                     <input
@@ -1336,15 +1374,14 @@ const PartyOrder = () => {
                                         name="address1"
                                         value={form.address1}
                                         onChange={(event) => updateField("address1", event.target.value)}
-                                        placeholder="Enter house/building no. and street"
+                                        placeholder="Enter address line 1"
                                         autoComplete="address-line1"
                                     />
                                 </span>
-                                {errors.address1 ? <em>{errors.address1}</em> : null}
                             </label>
 
                             <label className="po-field">
-                                <span>Landmark / Area (Optional)</span>
+                                <span>Address line 2 (Optional)</span>
                                 <span className="po-control">
                                     <MapPin className="po-icon-left" size={16} />
                                     <input
@@ -1352,7 +1389,7 @@ const PartyOrder = () => {
                                         name="address2"
                                         value={form.address2}
                                         onChange={(event) => updateField("address2", event.target.value)}
-                                        placeholder="Enter area, landmark, or city"
+                                        placeholder="Enter address line 2"
                                         autoComplete="address-line2"
                                     />
                                 </span>
@@ -1525,6 +1562,17 @@ const PartyOrder = () => {
                             </div>
                         </>
                     ) : null}
+                    {isPhone && step === "cart" ? (
+                        <div className="po-phone-footer is-cart">
+                            <div>
+                                <p>Total Qty: {formatQty(cartQty)}</p>
+                                <strong>{formatMoney(cartTotal)}</strong>
+                            </div>
+                            <button type="button" className="po-confirm-order" onClick={placePartyOrder} disabled={!cartCount}>
+                                Confirm & Place Order
+                            </button>
+                        </div>
+                    ) : null}
                 </>
             ) : null}
 
@@ -1601,6 +1649,105 @@ const PartyOrder = () => {
                             </button>
                             <button type="button" className="is-confirm" onClick={confirmCartPopup}>
                                 {editingCartQty ? "Update Quantity" : "Add to Cart"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {detailsOpen && (
+                <div className="po-cart-shade" role="presentation" onClick={() => setDetailsOpen(false)}>
+                    <div
+                        className="po-cart-dialog po-details-dialog"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="po-details-dialog-title"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <div className="po-cart-dialog-head">
+                            <div className="po-cart-dialog-title">
+                                <span className="po-cart-dialog-mark" aria-hidden="true">
+                                    <Users size={22} />
+                                </span>
+                                <i aria-hidden="true" />
+                                <h2 id="po-details-dialog-title">Party Details</h2>
+                            </div>
+                            <button
+                                type="button"
+                                className="po-cart-dialog-close"
+                                aria-label="Close"
+                                onClick={() => setDetailsOpen(false)}
+                            >
+                                <X size={18} />
+                            </button>
+                        </div>
+                        <div className="po-cart-dialog-body">
+                            <section className="po-details-block">
+                                <p className="po-details-kicker">
+                                    <Users size={14} />
+                                    Customer Info
+                                </p>
+                                <p className="po-details-identity">
+                                    <User size={15} />
+                                    <strong>{orderDetails.name}</strong>
+                                    <span aria-hidden="true">•</span>
+                                    <Phone size={15} />
+                                    <strong>{orderDetails.phone}</strong>
+                                </p>
+                                <p className="po-details-address">
+                                    <MapPin size={15} />
+                                    {[orderDetails.address1, orderDetails.address2]
+                                        .filter((part) => part && part !== "—")
+                                        .join(" ") || "—"}
+                                </p>
+                            </section>
+                            <section className="po-details-block">
+                                <p className="po-details-kicker">
+                                    <Calendar size={14} />
+                                    Schedule &amp; Timing
+                                </p>
+                                <div className="po-details-pills">
+                                    <span>
+                                        <Clock size={14} />
+                                        Delivery: {formatCardDate(orderDetails.deliveryDate)} • {formatDisplayTime(orderDetails.time)}
+                                    </span>
+                                    <span>
+                                        <Calendar size={14} />
+                                        Function: {formatCardDate(orderDetails.functionDate)}
+                                    </span>
+                                </div>
+                            </section>
+                            <section className="po-details-block">
+                                <p className="po-details-kicker">
+                                    <Cake size={14} />
+                                    Event &amp; Delivery
+                                </p>
+                                <div className="po-details-pills">
+                                    <span className="is-occasion">
+                                        <Cake size={14} />
+                                        Occasion: {orderDetails.occasion}
+                                    </span>
+                                    <span className="is-type">
+                                        <Truck size={14} />
+                                        Type: {orderDetails.deliveryType}
+                                    </span>
+                                </div>
+                            </section>
+                        </div>
+                        <div className="po-cart-dialog-actions">
+                            <button type="button" className="is-cancel" onClick={() => setDetailsOpen(false)}>
+                                Close
+                            </button>
+                            <button
+                                type="button"
+                                className="is-confirm"
+                                onClick={() => {
+                                    setDetailsOpen(false);
+                                    setStep("details");
+                                }}
+                            >
+                                <Pencil size={16} />
+                                Edit Details
                             </button>
                         </div>
                     </div>
